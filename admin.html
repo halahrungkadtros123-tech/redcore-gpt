@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>RedCore Admin</title>
+<style>
+:root {
+  --bg: #0f0f0e;
+  --surface: #181816;
+  --surface2: #222220;
+  --border: #2e2e2b;
+  --text: #f2f1ef;
+  --muted: #9a9890;
+  --accent: #d97757;
+  --accent-hover: #e88b6a;
+  --success: #3d9a6a;
+  --danger: #c44;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,.35);
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f5f3;
+    --surface: #ffffff;
+    --surface2: #f0efec;
+    --border: #e0ded8;
+    --text: #1a1917;
+    --muted: #6b6962;
+    --shadow: 0 4px 24px rgba(0,0,0,.08);
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100dvh;
+  padding-bottom: 48px;
+}
+a { color: var(--accent); text-decoration: none; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.top .logo {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, #d97757, #c45a3a);
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 14px; color: #fff;
+}
+.top h1 { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+.top .badge {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 999px; margin-left: auto;
+}
+
+/* Layout */
+.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px; }
+.section { margin-bottom: 28px; }
+.section-title {
+  font-size: 12px; font-weight: 650; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--muted); margin-bottom: 10px;
+  padding-left: 2px;
+}
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 12px; }
+.card h3 {
+  font-size: 15px; font-weight: 650; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card h3 .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+}
+
+/* Form */
+label {
+  display: block; font-size: 12.5px; font-weight: 550;
+  color: var(--muted); margin: 12px 0 5px;
+}
+label:first-child { margin-top: 0; }
+input, textarea, select {
+  width: 100%;
+  font: inherit; font-size: 14.5px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+textarea { min-height: 80px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* Toggle */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: 0; }
+.toggle-row span { font-size: 14px; font-weight: 500; }
+.sw {
+  position: relative; width: 44px; height: 26px; flex-shrink: 0;
+  background: var(--border); border-radius: 13px; cursor: pointer;
+  transition: background .2s;
+}
+.sw::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  transition: transform .2s;
+}
+.sw.on { background: var(--accent); }
+.sw.on::after { transform: translateX(18px); }
+input[type="checkbox"] { display: none; }
+
+/* Buttons */
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 13.5px; font-weight: 600;
+  padding: 11px 16px; border-radius: 9px; border: 0;
+  cursor: pointer; transition: background .15s, transform .1s, opacity .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost {
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--border); }
+.btn-danger { background: color-mix(in srgb, var(--danger) 18%, var(--surface2)); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.btn-block { width: 100%; }
+
+/* Status / toast */
+.status {
+  font-size: 13px; margin-top: 12px; padding: 10px 12px;
+  border-radius: 8px; background: var(--surface2);
+  border: 1px solid var(--border); color: var(--muted);
+  white-space: pre-wrap; word-break: break-word;
+  display: none;
+}
+.status.show { display: block; }
+.status.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+.status.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+
+/* History */
+.hist-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  background: var(--surface2); margin-bottom: 6px;
+}
+.hist-item .meta { flex: 1; font-size: 13px; }
+.hist-item .meta small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.hist-item .btn { padding: 7px 12px; font-size: 12px; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
+  background: var(--text); color: var(--bg);
+  font-size: 13.5px; font-weight: 600;
+  padding: 12px 20px; border-radius: 999px;
+  box-shadow: var(--shadow); z-index: 200;
+  transition: transform .3s cubic-bezier(.2,.9,.3,1);
+  max-width: 90vw; text-align: center;
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Color swatch */
+.color-wrap { display: flex; align-items: center; gap: 10px; }
+.color-wrap input[type="color"] {
+  width: 42px; height: 42px; padding: 3px; border-radius: 8px;
+  cursor: pointer; flex-shrink: 0;
+}
+.color-wrap input[type="text"] { flex: 1; }
+
+/* Divider */
+.hr { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* Empty */
+.empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">R</div>
+  <h1>RedCore Admin</h1>
+  <span class="badge">config.json</span>
+</header>
+
+<div class="wrap">
+
+  <!-- GitHub -->
+  <div class="section">
+    <div class="section-title">Koneksi GitHub</div>
+    <div class="card">
+      <h3><span class="dot"></span> Repository</h3>
+      <div class="grid2">
+        <div>
+          <label>Owner</label>
+          <input id="gh-owner" value="halahrungkadotros123-tech" autocomplete="off">
+        </div>
+        <div>
+          <label>Repo</label>
+          <input id="gh-repo" value="redcore-gpt" autocomplete="off">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label>Branch</label>
+          <input id="gh-branch" value="main" autocomplete="off">
+        </div>
+        <div>
+          <label>File</label>
+          <input id="gh-file" value="config.json" autocomplete="off">
+        </div>
+      </div>
+      <label>Personal Access Token</label>
+      <input id="gh-token" type="password" placeholder="ghp_···· ····" autocomplete="off">
+      <p style="font-size:12px;color:var(--muted);margin-top:6px">Hanya disimpan di browser (localStorage). Scope: Contents Read &amp; Write.</p>
+      <div class="btns">
+        <button class="btn btn-ghost" id="btn-load" onclick="loadRemote()">Muat dari GitHub</button>
+        <button class="btn btn-primary" id="btn-pub" onclick="publish()">Publish</button>
+      </div>
+      <div class="status" id="gh-status"></div>
+    </div>
+  </div>
+
+  <!-- Keys -->
+  <div class="section">
+    <div class="section-title">API & Model</div>
+    <div class="card">
+      <h3><span class="dot"></span> Kredensial</h3>
+      <label>API Key (Gemini / OpenAI / Groq / OpenRouter / dll)</label>
+      <input id="c-apiKey" type="password" placeholder="AIza… / sk-… / gsk_…" autocomplete="off">
+      <label>Token / Bearer (Hanterx atau provider lain)</label>
+      <input id="c-hanterxToken" type="password" placeholder="opsional" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label>Model (bebas diketik)</label>
+          <input id="c-model" value="gemini-2.0-flash" placeholder="gemini-2.5-flash-lite / gpt-4o-mini / llama-3.3-70b" autocomplete="off">
+        </div>
+        <div>
+          <label>Endpoint (kosong = Gemini default)</label>
+          <input id="c-endpoint" placeholder="https://api.openai.com / https://api.groq.com …" autocomplete="off">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label>Auth Header</label>
+          <input id="c-authHeader" value="Authorization" autocomplete="off">
+        </div>
+        <div>
+          <label>Auth Prefix</label>
+          <input id="c-authPrefix" value="Bearer " autocomplete="off">
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="toggle-row">
+        <span>Remote Config aktif</span>
+        <div class="sw on" id="sw-enabled" onclick="tog(this,'c-enabled')"></div>
+        <input type="checkbox" id="c-enabled" checked>
+      </div>
+      <div class="toggle-row">
+        <span>Tampilkan tombol 🔑 di app</span>
+        <div class="sw on" id="sw-showKey" onclick="tog(this,'c-showKeyButton')"></div>
+        <input type="checkbox" id="c-showKeyButton" checked>
+      </div>
+      <div class="toggle-row">
+        <span>Token ke semua request</span>
+        <div class="sw" id="sw-applyAll" onclick="tog(this,'c-applyTokenToAll')"></div>
+        <input type="checkbox" id="c-applyTokenToAll">
+      </div>
+      <label>Notice</label>
+      <input id="c-notice" placeholder="Pesan singkat (opsional)" autocomplete="off">
+      <div class="btns">
+        <button class="btn btn-ghost" onclick="testKey()">Tes Key</button>
+      </div>
+      <div class="status" id="key-status"></div>
+    </div>
+  </div>
+
+  <!-- Banner -->
+  <div class="section">
+    <div class="section-title">Banner</div>
+    <div class="card">
+      <div class="toggle-row" style="border:0;padding-top:0">
+        <span style="font-weight:650">Aktifkan banner</span>
+        <div class="sw" id="sw-banner" onclick="tog(this,'b-on')"></div>
+        <input type="checkbox" id="b-on">
+      </div>
+      <div class="grid2">
+        <div>
+          <label>ID (untuk dismiss)</label>
+          <input id="b-id" placeholder="banner-1" autocomplete="off">
+        </div>
+        <div>
+          <label>Warna</label>
+          <div class="color-wrap">
+            <input type="color" id="b-color-pick" value="#e5532a" oninput="document.getElementById('b-color').value=this.value">
+            <input type="text" id="b-color" value="#e5532a" autocomplete="off" oninput="try{document.getElementById('b-color-pick').value=this.value}catch(e){}">
+          </div>
+        </div>
+      </div>
+      <label>Teks banner</label>
+      <textarea id="b-text" placeholder="Pengumuman singkat…"></textarea>
+      <div class="toggle-row">
+        <span>Bisa ditutup pengguna</span>
+        <div class="sw on" id="sw-dismiss" onclick="tog(this,'b-dismissible')"></div>
+        <input type="checkbox" id="b-dismissible" checked>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance -->
+  <div class="section">
+    <div class="section-title">Pemeliharaan</div>
+    <div class="card">
+      <div class="toggle-row" style="border:0;padding-top:0">
+        <span style="font-weight:650">Mode pemeliharaan</span>
+        <div class="sw" id="sw-maint" onclick="tog(this,'m-on')"></div>
+        <input type="checkbox" id="m-on">
+      </div>
+      <label>Judul</label>
+      <input id="m-title" placeholder="Sedang dalam pemeliharaan" autocomplete="off">
+      <label>Pesan</label>
+      <textarea id="m-message" placeholder="Kami akan segera kembali…"></textarea>
+      <div class="toggle-row">
+        <span>Tampilkan tombol Coba lagi</span>
+        <div class="sw on" id="sw-retry" onclick="tog(this,'m-allowRetry')"></div>
+        <input type="checkbox" id="m-allowRetry" checked>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update -->
+  <div class="section">
+    <div class="section-title">Ajakan Update APK</div>
+    <div class="card">
+      <div class="toggle-row" style="border:0;padding-top:0">
+        <span style="font-weight:650">Tampilkan dialog update</span>
+        <div class="sw" id="sw-update" onclick="tog(this,'u-on')"></div>
+        <input type="checkbox" id="u-on">
+      </div>
+      <div class="grid2">
+        <div>
+          <label>Versi</label>
+          <input id="u-version" value="1" autocomplete="off">
+        </div>
+        <div>
+          <label>Teks tombol</label>
+          <input id="u-button" value="Perbarui" autocomplete="off">
+        </div>
+      </div>
+      <label>Judul</label>
+      <input id="u-title" placeholder="Pembaruan tersedia" autocomplete="off">
+      <label>Pesan</label>
+      <textarea id="u-message" placeholder="Versi baru sudah siap diunduh."></textarea>
+      <label>URL unduh</label>
+      <input id="u-url" placeholder="https://github.com/…/releases/…" autocomplete="off">
+      <div class="toggle-row">
+        <span>Paksa (tidak bisa ditutup)</span>
+        <div class="sw" id="sw-force" onclick="tog(this,'u-force')"></div>
+        <input type="checkbox" id="u-force">
+      </div>
+    </div>
+  </div>
+
+  <!-- Audience -->
+  <div class="section">
+    <div class="section-title">Audiens</div>
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <label>Mode</label>
+          <select id="a-mode">
+            <option value="percent">Persentase</option>
+            <option value="all">Semua pengguna</option>
+          </select>
+        </div>
+        <div>
+          <label>Persen (0–100)</label>
+          <input id="a-percent" type="number" min="0" max="100" value="100">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version & actions -->
+  <div class="section">
+    <div class="section-title">Versi & Aksi</div>
+    <div class="card">
+      <label>Version config</label>
+      <input id="c-version" type="number" value="1" min="1">
+      <div class="btns">
+        <button class="btn btn-primary btn-block" onclick="publish()">Publish ke GitHub</button>
+        <button class="btn btn-ghost" onclick="resetDefault()">Kembali ke bawaan</button>
+        <button class="btn btn-danger" onclick="stopRemote()">Hentikan remote</button>
+      </div>
+      <div class="status" id="pub-status"></div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="section">
+    <div class="section-title">Riwayat lokal</div>
+    <div class="card">
+      <div id="history"><div class="empty">Belum ada riwayat publish di perangkat ini.</div></div>
+      <div class="btns">
+        <button class="btn btn-ghost" onclick="renderHistory()">Muat ulang</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const LS_TOKEN = 'rc_admin_gh_token';
+const LS_HIST = 'rc_admin_history';
+
+function $(id) { return document.getElementById(id); }
+function val(id) { return ($(id) || {}).value || ''; }
+function chk(id) { return !!($(id) || {}).checked; }
+function setVal(id, v) { const e = $(id); if (e) e.value = v == null ? '' : v; }
+function setChk(id, v) {
+  const e = $(id); if (e) e.checked = !!v;
+  const sw = document.querySelector('[onclick*="' + id + '"]');
+  if (sw) sw.classList.toggle('on', !!v);
+}
+function tog(el, id) {
+  const c = $(id); if (!c) return;
+  c.checked = !c.checked;
+  el.classList.toggle('on', c.checked);
+}
+function showStatus(id, msg, type) {
+  const el = $(id); if (!el) return;
+  el.textContent = msg;
+  el.className = 'status show' + (type ? ' ' + type : '');
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+$('gh-token').value = localStorage.getItem(LS_TOKEN) || '';
+$('gh-token').addEventListener('change', function () {
+  localStorage.setItem(LS_TOKEN, this.value);
+});
+
+function gather() {
+  return {
+    version: parseInt(val('c-version'), 10) || 1,
+    enabled: chk('c-enabled'),
+    apiKey: val('c-apiKey'),
+    hanterxToken: val('c-hanterxToken'),
+    model: val('c-model') || 'gemini-2.0-flash',
+    endpoint: val('c-endpoint'),
+    authHeader: val('c-authHeader') || 'Authorization',
+    authPrefix: val('c-authPrefix'),
+    customHeaders: {},
+    applyTokenToAll: chk('c-applyTokenToAll'),
+    showKeyButton: chk('c-showKeyButton'),
+    notice: val('c-notice'),
+    banner: {
+      on: chk('b-on'),
+      id: val('b-id'),
+      text: val('b-text'),
+      color: val('b-color') || '#e5532a',
+      dismissible: chk('b-dismissible')
+    },
+    maintenance: {
+      on: chk('m-on'),
+      title: val('m-title'),
+      message: val('m-message'),
+      allowRetry: chk('m-allowRetry')
+    },
+    update: {
+      on: chk('u-on'),
+      version: val('u-version') || '1',
+      force: chk('u-force'),
+      title: val('u-title'),
+      message: val('u-message'),
+      url: val('u-url'),
+      button: val('u-button') || 'Perbarui'
+    },
+    audience: {
+      mode: val('a-mode') || 'percent',
+      percent: parseInt(val('a-percent'), 10) || 100
+    }
+  };
+}
+
+function fill(c) {
+  if (!c) return;
+  setVal('c-version', c.version || 1);
+  setChk('c-enabled', c.enabled !== false);
+  setVal('c-apiKey', c.apiKey || '');
+  setVal('c-hanterxToken', c.hanterxToken || '');
+  setVal('c-model', c.model || 'gemini-2.0-flash');
+  setVal('c-endpoint', c.endpoint || '');
+  setVal('c-authHeader', c.authHeader || 'Authorization');
+  setVal('c-authPrefix', c.authPrefix != null ? c.authPrefix : 'Bearer ');
+  setChk('c-applyTokenToAll', !!c.applyTokenToAll);
+  setChk('c-showKeyButton', c.showKeyButton !== false);
+  setVal('c-notice', c.notice || '');
+  const b = c.banner || {};
+  setChk('b-on', !!b.on);
+  setVal('b-id', b.id || '');
+  setVal('b-text', b.text || '');
+  setVal('b-color', b.color || '#e5532a');
+  try { $('b-color-pick').value = b.color || '#e5532a'; } catch (e) {}
+  setChk('b-dismissible', b.dismissible !== false);
+  const m = c.maintenance || {};
+  setChk('m-on', !!m.on);
+  setVal('m-title', m.title || '');
+  setVal('m-message', m.message || '');
+  setChk('m-allowRetry', m.allowRetry !== false);
+  const u = c.update || {};
+  setChk('u-on', !!u.on);
+  setVal('u-version', u.version || '1');
+  setChk('u-force', !!u.force);
+  setVal('u-title', u.title || '');
+  setVal('u-message', u.message || '');
+  setVal('u-url', u.url || '');
+  setVal('u-button', u.button || 'Perbarui');
+  const a = c.audience || {};
+  setVal('a-mode', a.mode || 'percent');
+  setVal('a-percent', a.percent != null ? a.percent : 100);
+}
+
+function pushHistory(c) {
+  try {
+    const h = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+    h.unshift({ t: Date.now(), c: c });
+    while (h.length > 12) h.pop();
+    localStorage.setItem(LS_HIST, JSON.stringify(h));
+  } catch (e) {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = $('history');
+  if (!el) return;
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem(LS_HIST) || '[]'); } catch (e) {}
+  if (!h.length) {
+    el.innerHTML = '<div class="empty">Belum ada riwayat publish di perangkat ini.</div>';
+    return;
+  }
+  el.innerHTML = h.map(function (item, i) {
+    const d = new Date(item.t).toLocaleString('id-ID');
+    return '<div class="hist-item"><div class="meta">v' + (item.c.version || '?') +
+      '<small>' + d + '</small></div>' +
+      '<button class="btn btn-ghost" onclick="rollback(' + i + ')">Rollback</button></div>';
+  }).join('');
+}
+
+function rollback(i) {
+  try {
+    const h = JSON.parse(localStorage.getItem(LS_HIST) || '[]');
+    if (h[i]) {
+      fill(h[i].c);
+      toast('Config v' + (h[i].c.version || '') + ' dimuat ke form');
+    }
+  } catch (e) {}
+}
+
+async function ghHeaders() {
+  const t = val('gh-token');
+  if (!t) throw new Error('Token GitHub masih kosong');
+  return {
+    'Authorization': 'Bearer ' + t,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json'
+  };
+}
+
+function ghPath() {
+  return 'https://api.github.com/repos/' + val('gh-owner') + '/' + val('gh-repo') + '/contents/' + val('gh-file');
+}
+
+async function loadRemote() {
+  showStatus('gh-status', 'Memuat config dari GitHub…');
+  $('btn-load').disabled = true;
+  try {
+    const h = await ghHeaders();
+    const res = await fetch(ghPath() + '?ref=' + encodeURIComponent(val('gh-branch')), { headers: h });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + (await res.text()).slice(0, 180));
+    const j = await res.json();
+    const text = decodeURIComponent(escape(atob((j.content || '').replace(/\n/g, ''))));
+    const c = JSON.parse(text);
+    fill(c);
+    window.__sha = j.sha;
+    showStatus('gh-status', 'Berhasil dimuat · sha ' + (j.sha || '').slice(0, 8), 'ok');
+    toast('Config berhasil dimuat');
+  } catch (e) {
+    showStatus('gh-status', 'Gagal: ' + (e.message || e), 'err');
+    toast('Gagal memuat');
+  } finally {
+    $('btn-load').disabled = false;
+  }
+}
+
+async function publish() {
+  showStatus('pub-status', 'Mempublish…');
+  $('btn-pub').disabled = true;
+  try {
+    const c = gather();
+    const body = JSON.stringify(c, null, 2);
+    const h = await ghHeaders();
+    let sha = window.__sha;
+    if (!sha) {
+      const r0 = await fetch(ghPath() + '?ref=' + encodeURIComponent(val('gh-branch')), { headers: h });
+      if (r0.ok) { const j0 = await r0.json(); sha = j0.sha; }
+    }
+    const payload = {
+      message: 'chore: update config.json v' + c.version,
+      content: btoa(unescape(encodeURIComponent(body))),
+      branch: val('gh-branch')
+    };
+    if (sha) payload.sha = sha;
+    const res = await fetch(ghPath(), { method: 'PUT', headers: h, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + (await res.text()).slice(0, 220));
+    const j = await res.json();
+    window.__sha = j.content && j.content.sha;
+    pushHistory(c);
+    const raw = 'https://raw.githubusercontent.com/' + val('gh-owner') + '/' + val('gh-repo') + '/' + val('gh-branch') + '/' + val('gh-file');
+    showStatus('pub-status', 'Published ✓ v' + c.version + '\n' + raw, 'ok');
+    toast('Config v' + c.version + ' berhasil dipublish');
+  } catch (e) {
+    showStatus('pub-status', 'Gagal: ' + (e.message || e), 'err');
+    toast('Publish gagal');
+  } finally {
+    $('btn-pub').disabled = false;
+  }
+}
+
+function resetDefault() {
+  fill({
+    version: 1, enabled: true, apiKey: '', hanterxToken: '', model: 'gemini-2.0-flash',
+    endpoint: '', authHeader: 'Authorization', authPrefix: 'Bearer ', customHeaders: {},
+    applyTokenToAll: false, showKeyButton: true, notice: '',
+    banner: { on: false, id: '', text: '', color: '#e5532a', dismissible: true },
+    maintenance: { on: false, title: '', message: '', allowRetry: true },
+    update: { on: false, version: '1', force: false, title: '', message: '', url: '', button: 'Perbarui' },
+    audience: { mode: 'percent', percent: 100 }
+  });
+  showStatus('pub-status', 'Form direset ke bawaan. Klik Publish untuk menerapkan.');
+  toast('Form direset');
+}
+
+function stopRemote() {
+  const c = gather();
+  c.enabled = false;
+  fill(c);
+  setChk('c-enabled', false);
+  showStatus('pub-status', 'enabled = false. Klik Publish agar app berhenti memakai remote config.');
+  toast('Remote akan dihentikan setelah publish');
+}
+
+async function testKey() {
+  const k = val('c-apiKey');
+  const ep = val('c-endpoint');
+  if (!k) {
+    showStatus('key-status', 'API Key masih kosong', 'err');
+    return;
+  }
+  showStatus('key-status', 'Menguji key…');
+  try {
+    if (!ep || /googleapis\.com/i.test(ep)) {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k), {
+        headers: { 'x-goog-api-key': k }
+      });
+      if (res.ok) {
+        showStatus('key-status', 'Key Gemini valid ✓', 'ok');
+        toast('API Key valid');
+      } else {
+        showStatus('key-status', 'Gagal · HTTP ' + res.status, 'err');
+        toast('Key tidak valid');
+      }
+    } else {
+      const hName = val('c-authHeader') || 'Authorization';
+      const prefix = val('c-authPrefix') != null ? val('c-authPrefix') : 'Bearer ';
+      const headers = {};
+      headers[hName] = prefix + k;
+      const testUrl = ep.replace(/\/$/, '') + '/models';
+      const res = await fetch(testUrl, { headers });
+      showStatus('key-status', res.ok ? 'Key custom valid ✓' : 'Endpoint HTTP ' + res.status + ' (cek manual bila bukan error auth)', res.ok ? 'ok' : 'err');
+      toast(res.ok ? 'Key custom OK' : 'Cek response HTTP ' + res.status);
+    }
+  } catch (e) {
+    showStatus('key-status', 'Error: ' + (e.message || e), 'err');
+  }
+}
+
+renderHistory();
+</script>
+</body>
+</html>

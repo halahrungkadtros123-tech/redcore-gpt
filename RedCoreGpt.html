@@ -4177,5 +4177,130 @@ window.fixChk=function(i){
 })();
 
 </script>
+
+<!-- ===== RedCore Remote Config (tempel sebelum </body>) ===== -->
+<script>
+(function () {
+  var CFG_URL = "https://raw.githubusercontent.com/halahrungkadotros123-tech/redcore-gpt/main/config.json";
+  var KEY_CFG = "rc_remote_cfg", KEY_DEV = "rc_device_pct", KEY_B = "rc_banner_closed", KEY_U = "rc_update_seen";
+  var LS = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var pct = parseInt(LS.get(KEY_DEV), 10);
+  if (isNaN(pct)) { pct = Math.floor(Math.random() * 100); LS.set(KEY_DEV, String(pct)); }
+
+  function el(tag, css, html) { var d = document.createElement(tag); if (css) d.style.cssText = css; if (html != null) d.innerHTML = html; return d; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function open(u) {
+    try { if (window.AndroidBridge && AndroidBridge.openUrl) return AndroidBridge.openUrl(u); } catch (e) {}
+    try { window.open(u, "_blank"); } catch (e) {}
+  }
+  function inAudience(c) {
+    var a = c.audience || {};
+    return a.mode === "percent" ? pct < (Number(a.percent) || 0) : true;
+  }
+  function remove(id) { var o = document.getElementById(id); if (o && o.parentNode) o.parentNode.removeChild(o); }
+
+  function showBanner(b) {
+    remove("rc-banner");
+    if (!b || !b.on || !b.text) return;
+    if (b.dismissible !== false && LS.get(KEY_B) === String(b.id || "")) return;
+    var bar = el("div", "position:fixed;left:0;right:0;top:0;z-index:2147483000;display:flex;gap:10px;align-items:center;" +
+      "padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;background:" + esc(b.color || "#e5532a") +
+      ";color:#fff;font:600 13px/1.35 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)");
+    bar.id = "rc-banner";
+    bar.appendChild(el("div", "flex:1", esc(b.text)));
+    if (b.dismissible !== false) {
+      var x = el("button", "background:none;border:0;color:#fff;font-size:20px;line-height:1;padding:0 4px", "&times;");
+      x.onclick = function () { LS.set(KEY_B, String(b.id || "")); remove("rc-banner"); };
+      bar.appendChild(x);
+    }
+    document.body.appendChild(bar);
+  }
+
+  function overlay(id, inner) {
+    remove(id);
+    var o = el("div", "position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;" +
+      "padding:24px;background:rgba(0,0,0,.82);font-family:system-ui,sans-serif");
+    o.id = id;
+    var card = el("div", "max-width:420px;width:100%;background:#1f1f1c;color:#f2f2ee;border-radius:20px;padding:24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)", inner);
+    o.appendChild(card);
+    document.body.appendChild(o);
+    return card;
+  }
+  var BTN = "display:inline-block;margin:6px 4px 0;padding:11px 22px;border:0;border-radius:999px;font:600 14px system-ui;cursor:pointer;";
+
+  function showMaintenance(m) {
+    remove("rc-maint");
+    if (!m || !m.on) return;
+    var card = overlay("rc-maint",
+      '<div style="font-size:42px">🛠️</div><h2 style="margin:10px 0 6px;font-size:20px">' + esc(m.title || "Sedang pemeliharaan") +
+      '</h2><p style="margin:0 0 14px;opacity:.8;font-size:14px;line-height:1.5">' + esc(m.message) + "</p>");
+    if (m.allowRetry !== false) {
+      var b = el("button", BTN + "background:#e5532a;color:#fff", "Coba lagi");
+      b.onclick = function () { b.textContent = "Memeriksa…"; load(true); };
+      card.appendChild(b);
+    }
+  }
+
+  function showUpdate(u) {
+    remove("rc-update");
+    if (!u || !u.on) return;
+    var ver = String(u.version || "1");
+    if (!u.force && LS.get(KEY_U) === ver) return;
+    var card = overlay("rc-update",
+      '<div style="font-size:42px">⬆️</div><h2 style="margin:10px 0 6px;font-size:20px">' + esc(u.title || "Pembaruan tersedia") +
+      '</h2><p style="margin:0 0 14px;opacity:.8;font-size:14px;line-height:1.5">' + esc(u.message) + "</p>");
+    var go = el("button", BTN + "background:#e5532a;color:#fff", esc(u.button || "Perbarui"));
+    go.onclick = function () { if (u.url) open(u.url); if (!u.force) { LS.set(KEY_U, ver); remove("rc-update"); } };
+    card.appendChild(go);
+    if (!u.force) {
+      var later = el("button", BTN + "background:#3a3a35;color:#f2f2ee", "Nanti");
+      later.onclick = function () { LS.set(KEY_U, ver); remove("rc-update"); };
+      card.appendChild(later);
+    }
+  }
+
+  function apply(c) {
+    try {
+      if (!c || c.enabled === false || !inAudience(c)) { remove("rc-banner"); remove("rc-maint"); remove("rc-update"); return; }
+      showBanner(c.banner);
+      showUpdate(c.update);
+      showMaintenance(c.maintenance);
+    } catch (e) {}
+  }
+
+  var busy = false;
+  function load(manual) {
+    if (busy) return; busy = true;
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch(CFG_URL + "?t=" + Date.now(), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (c) { LS.set(KEY_CFG, JSON.stringify(c)); apply(c); })
+      .catch(function () { try { apply(JSON.parse(LS.get(KEY_CFG) || "null")); } catch (e) {} })
+      .then(function () { clearTimeout(to); busy = false; if (manual) location.reload(); });
+  }
+
+  function start() {
+    try { apply(JSON.parse(LS.get(KEY_CFG) || "null")); } catch (e) {}
+    load();
+    setInterval(function () { if (!document.hidden) load(); }, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+    window.addEventListener("online", function () { load(); });
+  }
+
+  window.RedCoreRemote = {
+    getConfig: function () { try { return JSON.parse(LS.get(KEY_CFG) || "{}"); } catch (e) { return {}; } },
+    refresh: function () { load(true); },
+    reload: function () { load(true); }
+  };
+
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+</script>
+<!-- ===== /RedCore Remote Config ===== -->
+
 </body>
 </html>

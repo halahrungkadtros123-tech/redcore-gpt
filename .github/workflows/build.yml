@@ -111,7 +111,6 @@ jobs:
               </style>
           </resources>
           EOF
-          # ikon aplikasi: ambil logo PNG dari HTML (validasi dulu; kalau gagal pakai ikon bawaan Android)
           grep -o 'data:image/png;base64,[^"]*' RedCoreGpt.html | head -1 | cut -d, -f2 | base64 -d > /tmp/logo.png 2>/dev/null || true
           if [ -s /tmp/logo.png ] && head -c 8 /tmp/logo.png | grep -q $'\x89PNG'; then
             if command -v convert >/dev/null 2>&1; then

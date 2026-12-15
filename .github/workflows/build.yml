@@ -1,0 +1,416 @@
+name: Build APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Buat proyek Android
+        run: |
+          set -e
+          test -f RedCoreGpt.html
+          P=app/src/main/java/com/hannproject/redcoregpt
+          mkdir -p $P app/src/main/assets app/src/main/res/values app/src/main/res/mipmap-anydpi-v26 app/src/main/res/drawable
+          cp RedCoreGpt.html app/src/main/assets/RedCoreGpt.html
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "RedCoreGpt"
+          include(":app")
+          EOF
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx3g
+          EOF
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.hannproject.redcoregpt"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.hannproject.redcoregpt"
+                  minSdk = 29
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "2.0.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          dependencies {
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.activity:activity-ktx:1.9.3")
+              implementation("androidx.core:core-ktx:1.13.1")
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+              <queries>
+                  <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+              </queries>
+              <application
+                  android:allowBackup="false"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="RedCoreGpt"
+                  android:theme="@style/Theme.App"
+                  android:usesCleartextTraffic="false">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/res/values/themes.xml <<'EOF'
+          <resources>
+              <style name="Theme.App" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="android:statusBarColor">@android:color/black</item>
+                  <item name="android:navigationBarColor">@android:color/black</item>
+              </style>
+          </resources>
+          EOF
+          # ikon aplikasi: ambil logo dari HTML kamu (kalau gagal, pakai ikon bawaan Android)
+          grep -o 'data:image/png;base64,[^"]*' RedCoreGpt.html | head -1 | cut -d, -f2 | base64 -d > app/src/main/res/drawable/logo.png || true
+          if [ -s app/src/main/res/drawable/logo.png ]; then
+            cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/black"/>
+              <foreground>
+                  <inset android:drawable="@drawable/logo" android:inset="20%"/>
+              </foreground>
+          </adaptive-icon>
+          EOF
+            mkdir -p app/src/main/res/mipmap-mdpi && cp app/src/main/res/drawable/logo.png app/src/main/res/mipmap-mdpi/ic_launcher.png
+          else
+            printf '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@android:drawable/sym_def_app_icon"/></adaptive-icon>\n' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            mkdir -p app/src/main/res/mipmap-mdpi && cp /dev/null /tmp/x
+            cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-mdpi/ic_launcher.xml
+          fi
+          cat > $P/AndroidBridge.kt <<'KTEOF'
+          package com.hannproject.redcoregpt
+
+          // Jembatan WebView <-> Android untuk RedCoreGpt (Kotlin, Android 10 / API 29 ke atas).
+          // Fungsi: simpan file (foto/video -> Galeri, audio -> Musik, lainnya -> Download),
+          // suara cadangan TextToSpeech Android, buka tautan.
+          // Pasang di MainActivity: webView.addJavascriptInterface(AndroidBridge(this, webView), "AndroidBridge")
+
+          import android.app.Activity
+          import android.content.ContentValues
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Environment
+          import android.provider.MediaStore
+          import android.speech.tts.TextToSpeech
+          import android.speech.tts.UtteranceProgressListener
+          import android.util.Base64
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebView
+          import android.widget.Toast
+          import java.util.Locale
+
+          class AndroidBridge(private val act: Activity, private val web: WebView) {
+
+              // ---------- Simpan file ----------
+              @JavascriptInterface
+              fun save(name: String, text: String) = write(name, "text/plain", text.toByteArray(Charsets.UTF_8))
+
+              @JavascriptInterface
+              fun saveBase64(name: String, mime: String, b64: String) =
+                  write(name, mime, Base64.decode(b64, Base64.DEFAULT))
+
+              // Toast hanya untuk pesan gagal. Pesan sukses sengaja tidak ditampilkan.
+              @JavascriptInterface
+              fun toast(m: String) { act.runOnUiThread { Toast.makeText(act, m, Toast.LENGTH_SHORT).show() } }
+
+              @JavascriptInterface
+              fun openUrl(u: String) {
+                  act.runOnUiThread { try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (_: Exception) {} }
+              }
+
+              private fun write(name: String, mime: String, bytes: ByteArray) {
+                  try {
+                      val (collection, folder) = when {
+                          mime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_PICTURES}/RedCore"
+                          mime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_MOVIES}/RedCore"
+                          mime.startsWith("audio/") -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to "${Environment.DIRECTORY_MUSIC}/RedCore"
+                          else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_DOWNLOADS
+                      }
+                      val r = act.contentResolver
+                      val v = ContentValues().apply {
+                          put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                          put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                          put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
+                          put(MediaStore.MediaColumns.IS_PENDING, 1)
+                      }
+                      val uri = r.insert(collection, v) ?: throw IllegalStateException("tidak bisa membuat file")
+                      r.openOutputStream(uri)?.use { it.write(bytes) }
+                      v.clear(); v.put(MediaStore.MediaColumns.IS_PENDING, 0); r.update(uri, v, null, null)
+                  } catch (e: Exception) {
+                      toast("Gagal menyimpan: ${e.message}")
+                  }
+              }
+
+              // ---------- Suara cadangan (TextToSpeech Android) ----------
+              private var tts: TextToSpeech? = null
+              private var ttsReady = false
+              private val pending = ArrayList<Triple<Int, String, Pair<String, Float>>>()
+
+              private fun ensureTts() {
+                  if (tts != null) return
+                  tts = TextToSpeech(act.applicationContext) { status ->
+                      ttsReady = status == TextToSpeech.SUCCESS
+                      if (ttsReady) {
+                          tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                              override fun onStart(id: String?) {}
+                              override fun onDone(id: String?) = done(id)
+                              @Deprecated("Deprecated in Java")
+                              override fun onError(id: String?) = done(id)
+                              override fun onStop(id: String?, interrupted: Boolean) = done(id)
+                          })
+                          val list = ArrayList(pending); pending.clear()
+                          list.forEach { (id, text, p) -> speakNow(id, text, p.first, p.second) }
+                      } else {
+                          // Mesin suara tidak ada: beri tahu JS supaya tidak menunggu.
+                          pending.forEach { done(it.first.toString()) }; pending.clear()
+                      }
+                  }
+              }
+
+              private fun done(id: String?) {
+                  val n = id?.toIntOrNull() ?: return
+                  web.post { web.evaluateJavascript("window.__nativeTtsDone && window.__nativeTtsDone($n)", null) }
+              }
+
+              private fun speakNow(id: Int, text: String, lang: String, rate: Float) {
+                  val t = tts ?: return done(id.toString())
+                  val want = Locale.forLanguageTag(lang)
+                  t.setLanguage(if (t.isLanguageAvailable(want) >= TextToSpeech.LANG_AVAILABLE) want else Locale("id", "ID"))
+                  t.setSpeechRate(rate.coerceIn(0.5f, 2f))
+                  t.speak(text, TextToSpeech.QUEUE_ADD, null, id.toString())
+              }
+
+              @JavascriptInterface
+              fun ttsSpeak(id: Int, text: String, lang: String, rate: Float) {
+                  act.runOnUiThread {
+                      ensureTts()
+                      if (ttsReady) speakNow(id, text, lang, rate) else pending.add(Triple(id, text, lang to rate))
+                  }
+              }
+
+              @JavascriptInterface
+              fun ttsStop() { act.runOnUiThread { tts?.stop() } }
+
+              fun shutdown() { tts?.stop(); tts?.shutdown(); tts = null; ttsReady = false }
+          }
+
+          KTEOF
+          cat > $P/MainActivity.kt <<'KTEOF'
+          package com.hannproject.redcoregpt
+
+          // MainActivity untuk APK pembungkus RedCoreGpt (Kotlin, minSdk 29).
+          // Mengatur: mikrofon (telepon suara + rekam suara), suara otomatis, kamera/foto/video/file,
+          // galeri, tombol kembali, dan jembatan AndroidBridge.
+
+          import android.Manifest
+          import android.annotation.SuppressLint
+          import android.content.ContentValues
+          import android.content.pm.PackageManager
+          import android.media.AudioManager
+          import android.net.Uri
+          import android.os.Bundle
+          import android.os.Environment
+          import android.provider.MediaStore
+          import android.webkit.PermissionRequest
+          import android.webkit.ValueCallback
+          import android.webkit.WebChromeClient
+          import android.webkit.WebChromeClient.FileChooserParams
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.activity.OnBackPressedCallback
+          import androidx.activity.result.PickVisualMediaRequest
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+
+          class MainActivity : AppCompatActivity() {
+
+              private lateinit var web: WebView
+              private lateinit var bridge: AndroidBridge
+
+              private var fileCb: ValueCallback<Array<Uri>>? = null
+              private var captureUri: Uri? = null
+              private var micRequest: PermissionRequest? = null
+
+              // Ganti kalau halaman kamu dimuat dari alamat lain. Pakai alamat yang SAMA dengan APK lama
+              // supaya akun dan chat lokal tidak hilang.
+              private val startUrl = "file:///android_asset/RedCoreGpt.html"
+
+              // ---------- Pemilih file ----------
+              private val pickMedia = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+                  finishChooser(if (uris.isEmpty()) null else uris.toTypedArray())
+              }
+              private val pickMediaOne = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                  finishChooser(uri?.let { arrayOf(it) })
+              }
+              private val pickDocs = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+                  finishChooser(if (uris.isEmpty()) null else uris.toTypedArray())
+              }
+              private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+                  val u = captureUri; captureUri = null
+                  if (ok && u != null) finishChooser(arrayOf(u)) else { u?.let { contentResolver.delete(it, null, null) }; finishChooser(null) }
+              }
+              private val takeVideo = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { ok ->
+                  val u = captureUri; captureUri = null
+                  if (ok && u != null) finishChooser(arrayOf(u)) else { u?.let { contentResolver.delete(it, null, null) }; finishChooser(null) }
+              }
+              private val micPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+                  val r = micRequest; micRequest = null
+                  if (ok) r?.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else r?.deny()
+              }
+
+              private fun finishChooser(result: Array<Uri>?) { fileCb?.onReceiveValue(result); fileCb = null }
+
+              // Foto/video hasil kamera disimpan langsung di Galeri (Pictures/RedCore, Movies/RedCore).
+              private fun newGalleryUri(video: Boolean): Uri? {
+                  val stamp = System.currentTimeMillis()
+                  val v = ContentValues().apply {
+                      if (video) {
+                          put(MediaStore.Video.Media.DISPLAY_NAME, "RedCore_$stamp.mp4")
+                          put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                          put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/RedCore")
+                      } else {
+                          put(MediaStore.Images.Media.DISPLAY_NAME, "RedCore_$stamp.jpg")
+                          put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                          put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/RedCore")
+                      }
+                  }
+                  val col = if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                  return contentResolver.insert(col, v)
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  volumeControlStream = AudioManager.STREAM_MUSIC
+
+                  web = WebView(this)
+                  setContentView(web)
+
+                  web.settings.apply {
+                      javaScriptEnabled = true
+                      domStorageEnabled = true
+                      mediaPlaybackRequiresUserGesture = false   // suara AI bisa diputar otomatis
+                      allowContentAccess = true
+                      setSupportMultipleWindows(false)
+                  }
+                  bridge = AndroidBridge(this, web)
+                  web.addJavascriptInterface(bridge, "AndroidBridge")
+                  web.webViewClient = WebViewClient()
+
+                  web.webChromeClient = object : WebChromeClient() {
+                      // Izin mikrofon untuk telepon suara dan rekam suara
+                      override fun onPermissionRequest(request: PermissionRequest) {
+                          runOnUiThread {
+                              if (!request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) { request.deny(); return@runOnUiThread }
+                              if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                  request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                              } else {
+                                  micRequest = request
+                                  micPerm.launch(Manifest.permission.RECORD_AUDIO)
+                              }
+                          }
+                      }
+
+                      // Tombol Kamera / Foto / Rekam video / File
+                      override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                          fileCb?.onReceiveValue(null); fileCb = cb
+                          val types = p.acceptTypes.filter { it.isNotBlank() }
+                          val img = types.any { it.startsWith("image") }
+                          val vid = types.any { it.startsWith("video") }
+                          val onlyMedia = types.isNotEmpty() && types.all { it.startsWith("image") || it.startsWith("video") }
+                          val multi = p.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                          try {
+                              when {
+                                  p.isCaptureEnabled && (img || vid) -> {
+                                      val video = vid && !img
+                                      captureUri = newGalleryUri(video)
+                                      val u = captureUri ?: return false
+                                      if (video) takeVideo.launch(u) else takePhoto.launch(u)
+                                  }
+                                  onlyMedia -> {
+                                      val req = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                                      if (multi) pickMedia.launch(req) else pickMediaOne.launch(req)
+                                  }
+                                  else -> {
+                                      val mimes = types.filter { it.contains('/') }.ifEmpty { listOf("*/*") }
+                                      pickDocs.launch(mimes.toTypedArray())
+                                  }
+                              }
+                          } catch (e: Exception) { finishChooser(null); return false }
+                          return true
+                      }
+                  }
+
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
+                  })
+
+                  if (savedInstanceState == null) web.loadUrl(startUrl) else web.restoreState(savedInstanceState)
+              }
+
+              override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
+              override fun onPause() { super.onPause(); web.onPause() }
+              override fun onResume() { super.onResume(); web.onResume() }
+              override fun onDestroy() { bridge.shutdown(); web.destroy(); super.onDestroy() }
+          }
+
+          KTEOF
+      - name: Bangun APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RedCoreGpt-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: RedCoreGpt APK ${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk

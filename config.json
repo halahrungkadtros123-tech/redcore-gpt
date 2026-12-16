@@ -1,18 +1,40 @@
 {
-  "version": 1,
+  "version": 2,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
   "model": "",
-  "endpoint": "https://redcore-proxy.kikoffth.workers.dev",
+  "endpoint": "",
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": false,
+  "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "",
-  "banner": { "on": false, "id": "", "text": "", "color": "#e5532a", "dismissible": true },
-  "maintenance": { "on": false, "title": "", "message": "", "allowRetry": true },
-  "update": { "on": false, "version": "1", "force": false, "title": "", "message": "", "url": "", "button": "Perbarui" },
-  "audience": { "mode": "percent", "percent": 100 }
+  "notice": "Update di perbarui",
+  "banner": {
+    "on": true,
+    "id": "",
+    "text": "",
+    "color": "#e5532a",
+    "dismissible": true
+  },
+  "maintenance": {
+    "on": false,
+    "title": "",
+    "message": "",
+    "allowRetry": true
+  },
+  "update": {
+    "on": false,
+    "version": "1",
+    "force": false,
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
+  },
+  "audience": {
+    "mode": "all",
+    "percent": 100
+  }
 }

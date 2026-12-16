@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "apiKey": "AQ.Ab8RN6LnCsU8srarWo-FF0Tt9qd3AXo35bE1rrjMftl2BbhM_A",
   "hanterxToken": "AQ.Ab8RN6LnCsU8srarWo-FF0Tt9qd3AXo35bE1rrjMftl2BbhM_A",
@@ -9,7 +9,7 @@
   "authPrefix": "Bearer ",
   "customHeaders": {},
   "applyTokenToAll": true,
-  "showKeyButton": true,
+  "showKeyButton": false,
   "notice": "Oo",
   "banner": {
     "on": false,
@@ -25,7 +25,7 @@
     "allowRetry": true
   },
   "update": {
-    "on": true,
+    "on": false,
     "version": "1",
     "force": false,
     "title": "",

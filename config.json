@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -10,7 +10,7 @@
   "customHeaders": {},
   "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "",
+  "notice": "Update wok",
   "banner": {
     "on": false,
     "id": "",

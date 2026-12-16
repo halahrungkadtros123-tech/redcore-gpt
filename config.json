@@ -1,18 +1,40 @@
 {
-  "version": 1,
+  "version": 2,
   "enabled": true,
   "apiKey": "AQ.Ab8RN6LnCsU8srarWo-FF0Tt9qd3AXo35bE1rrjMftl2BbhM_A",
-  "hanterxToken": "",
-  "model": "",
-  "endpoint": "",
+  "hanterxToken": "AQ.Ab8RN6LnCsU8srarWo-FF0Tt9qd3AXo35bE1rrjMftl2BbhM_A",
+  "model": "gemini-3.5-flash-lite",
+  "endpoint": "Alzy",
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": false,
-  "showKeyButton": false,
-  "notice": "",
-  "banner": { "on": false, "id": "", "text": "", "color": "#e5532a", "dismissible": true },
-  "maintenance": { "on": false, "title": "", "message": "", "allowRetry": true },
-  "update": { "on": false, "version": "1", "force": false, "title": "", "message": "", "url": "", "button": "Perbarui" },
-  "audience": { "mode": "percent", "percent": 100 }
+  "applyTokenToAll": true,
+  "showKeyButton": true,
+  "notice": "Oo",
+  "banner": {
+    "on": false,
+    "id": "",
+    "text": "",
+    "color": "#e5532a",
+    "dismissible": true
+  },
+  "maintenance": {
+    "on": false,
+    "title": "",
+    "message": "",
+    "allowRetry": true
+  },
+  "update": {
+    "on": true,
+    "version": "1",
+    "force": false,
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
+  },
+  "audience": {
+    "mode": "all",
+    "percent": 100
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -10,7 +10,7 @@
   "customHeaders": {},
   "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "update Perbarui",
+  "notice": "Update di perbarui ya",
   "banner": {
     "on": false,
     "id": "",

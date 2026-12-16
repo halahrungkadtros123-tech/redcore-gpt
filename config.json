@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -10,9 +10,9 @@
   "customHeaders": {},
   "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "Update di perbarui",
+  "notice": "",
   "banner": {
-    "on": true,
+    "on": false,
     "id": "",
     "text": "",
     "color": "#e5532a",
@@ -34,7 +34,7 @@
     "button": "Perbarui"
   },
   "audience": {
-    "mode": "all",
+    "mode": "percent",
     "percent": 100
   }
 }

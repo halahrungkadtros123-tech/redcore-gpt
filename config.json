@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -10,7 +10,7 @@
   "customHeaders": {},
   "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "Update wok",
+  "notice": "update Perbarui",
   "banner": {
     "on": false,
     "id": "",
@@ -34,7 +34,7 @@
     "button": "Perbarui"
   },
   "audience": {
-    "mode": "percent",
+    "mode": "all",
     "percent": 100
   }
 }

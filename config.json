@@ -1,5 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
+  "htmlRev": "",
+  "htmlAuto": true,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -8,11 +10,33 @@
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": false,
+  "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "",
-  "banner": { "on": false, "id": "", "text": "", "color": "#e5532a", "dismissible": true },
-  "maintenance": { "on": false, "title": "", "message": "", "allowRetry": true },
-  "update": { "on": false, "version": "1", "force": false, "title": "", "message": "", "url": "", "button": "Perbarui" },
-  "audience": { "mode": "percent", "percent": 100 }
+  "notice": "UPDATE SISTEM ",
+  "banner": {
+    "on": false,
+    "id": "",
+    "text": "",
+    "color": "#e5532a",
+    "dismissible": true
+  },
+  "maintenance": {
+    "on": false,
+    "title": "",
+    "message": "",
+    "allowRetry": true
+  },
+  "update": {
+    "on": false,
+    "version": "1",
+    "force": false,
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
+  },
+  "audience": {
+    "mode": "percent",
+    "percent": 100
+  }
 }

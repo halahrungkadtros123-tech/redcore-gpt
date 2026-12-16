@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -12,7 +12,7 @@
   "customHeaders": {},
   "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "UPDATE SISTEM ",
+  "notice": "UPDATE SISTEM TERLEBIH DAHULU",
   "banner": {
     "on": false,
     "id": "",

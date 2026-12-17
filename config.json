@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -36,7 +36,7 @@
     "button": "Perbarui"
   },
   "audience": {
-    "mode": "percent",
+    "mode": "all",
     "percent": 100
   }
 }

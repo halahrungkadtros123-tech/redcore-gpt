@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -11,7 +11,7 @@
   "authPrefix": "Bearer ",
   "customHeaders": {},
   "applyTokenToAll": true,
-  "showKeyButton": true,
+  "showKeyButton": false,
   "notice": "Halko🗿",
   "banner": {
     "on": false,

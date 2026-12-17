@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -10,9 +10,9 @@
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": true,
+  "applyTokenToAll": false,
   "showKeyButton": false,
-  "notice": "Update woilah",
+  "notice": "Haloo ahmad anj",
   "banner": {
     "on": false,
     "id": "",

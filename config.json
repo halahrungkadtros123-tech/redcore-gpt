@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -10,9 +10,9 @@
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": false,
+  "applyTokenToAll": true,
   "showKeyButton": false,
-  "notice": "Haloo ahmad anj",
+  "notice": "Sistem update? ",
   "banner": {
     "on": false,
     "id": "",
@@ -36,7 +36,7 @@
     "button": "Perbarui"
   },
   "audience": {
-    "mode": "percent",
+    "mode": "all",
     "percent": 100
   }
 }

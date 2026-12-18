@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -27,12 +27,12 @@
     "allowRetry": true
   },
   "update": {
-    "on": false,
-    "version": "1",
+    "on": true,
+    "version": "apk-33",
     "force": false,
-    "title": "",
-    "message": "",
-    "url": "",
+    "title": "Update tersedia",
+    "message": "Versi 3.7.1 sudah tersedia. Ketuk untuk mengunduh dan memasang.",
+    "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "button": "Perbarui"
   },
   "audience": {

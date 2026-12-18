@@ -1,14 +1,16 @@
 {
-  "version": 3,
+  "version": 4,
+  "htmlRev": "",
+  "htmlAuto": true,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
-  "model": "gemini-3.5-flash-lite",
-  "endpoint": "https://redcore-proxy.kikoffth.workers.dev",
+  "model": "",
+  "endpoint": "",
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
-  "applyTokenToAll": false,
+  "applyTokenToAll": true,
   "showKeyButton": false,
   "notice": "",
   "banner": {
@@ -36,7 +38,5 @@
   "audience": {
     "mode": "percent",
     "percent": 100
-  },
-  "htmlRev": "v17-20261217",
-  "htmlAuto": true
+  }
 }

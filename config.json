@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -28,7 +28,7 @@
   },
   "update": {
     "on": true,
-    "version": "apk-33",
+    "version": "apk-34",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 3.7.1 sudah tersedia. Ketuk untuk mengunduh dan memasang.",

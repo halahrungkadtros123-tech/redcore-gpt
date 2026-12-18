@@ -2,7 +2,7 @@
   "name": "RedCoreGpt",
   "pkg": "com.hannproject.redcoregpt",
   "verName": "3.8.0",
-  "verCode": 15,
+  "verCode": 17,
   "autoVer": true,
   "minSdk": 29,
   "targetSdk": 34,

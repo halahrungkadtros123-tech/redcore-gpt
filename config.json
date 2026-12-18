@@ -1,0 +1,42 @@
+{
+  "version": 3,
+  "enabled": true,
+  "apiKey": "",
+  "hanterxToken": "",
+  "model": "gemini-3.5-flash-lite",
+  "endpoint": "https://redcore-proxy.kikoffth.workers.dev",
+  "authHeader": "Authorization",
+  "authPrefix": "Bearer ",
+  "customHeaders": {},
+  "applyTokenToAll": false,
+  "showKeyButton": false,
+  "notice": "",
+  "banner": {
+    "on": false,
+    "id": "",
+    "text": "",
+    "color": "#e5532a",
+    "dismissible": true
+  },
+  "maintenance": {
+    "on": false,
+    "title": "",
+    "message": "",
+    "allowRetry": true
+  },
+  "update": {
+    "on": false,
+    "version": "1",
+    "force": false,
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
+  },
+  "audience": {
+    "mode": "percent",
+    "percent": 100
+  },
+  "htmlRev": "v25-20261218",
+  "htmlAuto": true
+}

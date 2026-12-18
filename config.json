@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -26,14 +26,14 @@
   },
   "update": {
     "on": true,
-    "version": "apk-38",
+    "version": "apk-40",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 3.8.0 (9.1 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
     "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "button": "Perbarui",
     "sizeMb": 9.1,
-    "sizeBytes": 9584939
+    "sizeBytes": 9584943
   },
   "audience": {
     "mode": "percent",

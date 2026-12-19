@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -26,14 +26,14 @@
   },
   "update": {
     "on": true,
-    "version": "apk-45",
+    "version": "apk-46",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 4.2.0 (9.7 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
     "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "button": "Perbarui",
     "sizeMb": 9.7,
-    "sizeBytes": 10202218
+    "sizeBytes": 10208110
   },
   "audience": {
     "mode": "percent",

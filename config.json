@@ -1,21 +1,32 @@
 {
-  "version": 19,
+  "version": 20,
+  "htmlRev": "",
+  "htmlAuto": true,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
-  "model": "gemini-3.5-flash-lite",
+  "model": "",
   "endpoint": "",
   "authHeader": "Authorization",
   "authPrefix": "Bearer ",
   "customHeaders": {},
   "applyTokenToAll": false,
   "showKeyButton": false,
+  "replyNotify": true,
+  "newChatAfterSec": 25,
+  "ttsRobotFallback": false,
+  "ttsHuman": true,
+  "offlineSpinner": true,
+  "autoContinueCode": true,
+  "searchCards": true,
+  "searchThumbs": true,
+  "inAppBrowser": true,
   "notice": "",
   "banner": {
     "on": false,
     "id": "",
     "text": "",
-    "color": "#e5532a",
+    "color": "#52525b",
     "dismissible": true
   },
   "maintenance": {
@@ -25,42 +36,24 @@
     "allowRetry": true
   },
   "update": {
-    "on": true,
-    "version": "apk-51",
+    "on": false,
+    "version": "1",
     "force": false,
-    "title": "Update tersedia",
-    "message": "Versi 4.4.0 (9.4 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
-    "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
-    "button": "Perbarui",
-    "sizeMb": 9.4,
-    "sizeBytes": 9823774
+    "title": "",
+    "message": "",
+    "url": "",
+    "mirrors": [],
+    "button": "Perbarui"
   },
   "audience": {
-    "mode": "percent",
+    "mode": "all",
     "percent": 100
   },
-  "htmlRev": "v51-20261219",
-  "htmlAuto": true,
-  "replyNotify": true,
-  "ttsRobotFallback": true,
-  "ttsHuman": true,
-  "offlineSpinner": true,
-  "autoContinueCode": true,
-  "fallbackModels": [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite"
-  ],
-  "offlineHistory": true,
-  "syntaxBadge": true,
-  "searchCards": true,
-  "inAppBrowser": true,
-  "searchThumbs": true,
-  "newChatAfterSec": 25,
   "company": {
     "name": "Hanterx Team White Start Nexus",
-    "email": "",
+    "email": "redcoregpt@gmail.com",
     "phone": "",
-    "address": "",
+    "address": "Privasi",
     "site": ""
   },
   "legal": {
@@ -69,13 +62,13 @@
   },
   "help": {
     "notes": "",
-    "articles": {}
-  },
-  "app": {
-    "version": "4.4.0",
-    "build": 51,
-    "releasedAt": "19 Desember 2026",
-    "sizeMb": 9.4
+    "articles": {
+      "kontak": {
+        "t": "",
+        "h": "",
+        "call": "Rilis awal RedCore Peningkatan keamanan dan stabilitas sistem"
+      }
+    }
   },
   "voiceName": "Algenib",
   "voicePitch": 0.55

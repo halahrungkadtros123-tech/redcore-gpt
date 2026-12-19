@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "htmlRev": "",
   "htmlAuto": true,
   "enabled": true,
@@ -36,14 +36,16 @@
     "allowRetry": true
   },
   "update": {
-    "on": false,
-    "version": "1",
+    "on": true,
+    "version": "apk-52",
     "force": false,
-    "title": "",
-    "message": "",
-    "url": "",
+    "title": "Update tersedia",
+    "message": "Versi 9.9.0 (9.4 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
+    "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "mirrors": [],
-    "button": "Perbarui"
+    "button": "Perbarui",
+    "sizeMb": 9.4,
+    "sizeBytes": 9824174
   },
   "audience": {
     "mode": "all",
@@ -71,5 +73,11 @@
     }
   },
   "voiceName": "Algenib",
-  "voicePitch": 0.55
+  "voicePitch": 0.55,
+  "app": {
+    "version": "9.9.0",
+    "build": 52,
+    "releasedAt": "19 Desember 2026",
+    "sizeMb": 9.4
+  }
 }

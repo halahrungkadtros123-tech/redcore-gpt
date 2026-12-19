@@ -25,15 +25,13 @@
     "allowRetry": true
   },
   "update": {
-    "on": true,
-    "version": "apk-53",
+    "on": false,
+    "version": "1",
     "force": false,
-    "title": "Update tersedia",
-    "message": "Versi 4.4.0 (9.4 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
-    "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
-    "button": "Perbarui",
-    "sizeMb": 9.4,
-    "sizeBytes": 9834666
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
   },
   "audience": {
     "mode": "percent",
@@ -47,8 +45,8 @@
   "offlineSpinner": true,
   "autoContinueCode": true,
   "fallbackModels": [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite"
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash"
   ],
   "offlineHistory": true,
   "syntaxBadge": true,
@@ -58,10 +56,10 @@
   "newChatAfterSec": 0,
   "company": {
     "name": "Hanterx Team White Start Nexus",
-    "email": "",
+    "email": "redcoregpt@gmail.com",
     "phone": "",
     "address": "",
-    "site": ""
+    "site": "https://v2kikooffth.kikoffth.workers.dev/"
   },
   "legal": {
     "autoDate": true,
@@ -72,10 +70,7 @@
     "articles": {}
   },
   "app": {
-    "version": "4.4.0",
-    "build": 53,
-    "releasedAt": "20 Desember 2026",
-    "sizeMb": 9.4
+    "version": "4.4.0"
   },
   "voiceName": "Algenib",
   "voicePitch": 0.5,

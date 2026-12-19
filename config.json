@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 16,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -26,7 +26,7 @@
   },
   "update": {
     "on": true,
-    "version": "apk-44",
+    "version": "apk-45",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 4.2.0 (9.7 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",

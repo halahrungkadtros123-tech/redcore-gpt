@@ -1,5 +1,5 @@
 {
-  "version": 28,
+  "version": 27,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -25,15 +25,13 @@
     "allowRetry": true
   },
   "update": {
-    "on": true,
-    "version": "apk-58",
+    "on": false,
+    "version": "1",
     "force": false,
-    "title": "Update tersedia",
-    "message": "Versi 4.5.0 (9.4 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
-    "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
-    "button": "Perbarui",
-    "sizeMb": 9.4,
-    "sizeBytes": 9858276
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
   },
   "audience": {
     "mode": "percent",
@@ -72,13 +70,10 @@
     "articles": {}
   },
   "app": {
-    "version": "4.5.0",
-    "build": 58,
-    "releasedAt": "20 Desember 2026",
-    "sizeMb": 9.4
+    "version": "4.4.0"
   },
-  "voiceName": "Algenib",
-  "voicePitch": 0.5,
+  "voiceName": "Kore",
+  "voicePitch": 1.2,
   "siteUrl": "https://pusat-bantuan-redcoregpt.vercel.app",
-  "voiceStyle": "berat"
+  "voiceStyle": "ceria"
 }

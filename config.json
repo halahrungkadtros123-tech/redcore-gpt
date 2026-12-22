@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcorescreen.kikoffth.workers.dev/",
-  "version": 58,
+  "version": 59,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -44,7 +44,7 @@
     "mode": "percent",
     "percent": 100
   },
-  "htmlRev": "1797968889635",
+  "htmlRev": "1797970228903",
   "htmlAuto": true,
   "replyNotify": true,
   "ttsRobotFallback": true,

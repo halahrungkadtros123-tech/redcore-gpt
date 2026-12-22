@@ -15562,5 +15562,77 @@ setTimeout(mount,900);setTimeout(mount,2600);setTimeout(mount,5000);
 window.RC10={prompt:SUPER,hook:hook};
 }catch(err){if(window.console)console.warn('RC10',err);}})();
 </script>
-</body>
+<!-- ===== REDCORE v11 SUARA TELEPON + ANTI CRASH + PENGATURAN DI TEMPATNYA ===== -->
+<style id="rc11">
+body.rc-recording .rc7-stars{display:none!important}
+#settings .rc10-row{background:var(--card,#212121)}
+#rc10-set .rc10-h{font-size:15px;color:#9a9aa3;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<script>
+(function(){try{
+"use strict";
+/* --- suara kelunting telepon (lonceng lembut ala aplikasi AI) --- */
+var ac=null;
+function ctx(){if(!ac||ac.state==='closed')ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(function(){});return ac;}
+function bell(freq,at,vol){
+ var c=ctx(),o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
+ o.type='sine';o.frequency.value=freq;o2.type='sine';o2.frequency.value=freq*2.76;
+ var g2=c.createGain();g2.gain.value=0.25;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+1.1);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(c.destination);
+ o.start(at);o2.start(at);o.stop(at+1.2);o2.stop(at+1.2);
+}
+function chime(kind){
+ try{var c=ctx(),t=c.currentTime+0.02;
+  if(kind==='start'){bell(1318.5,t,0.16);bell(1760,t+0.16,0.16);bell(2637,t+0.34,0.10);}
+  else{bell(1760,t,0.14);bell(1318.5,t+0.16,0.14);bell(880,t+0.34,0.10);}
+ }catch(e){}
+}
+if(typeof startCallNow==='function'&&!startCallNow._rc11){var _sc=startCallNow;startCallNow=function(){chime('start');return _sc.apply(this,arguments);};}
+if(typeof endCall==='function'&&!endCall._rc11){var _ec=endCall;endCall=function(){var was=false;try{was=!!call;}catch(e){}var r=_ec.apply(this,arguments);if(was)chime('end');return r;};}
+/* --- pesan suara anti crash/lag --- */
+var lastTap=0;
+if(typeof toggleMic==='function'&&!toggleMic._rc11){var _tm=toggleMic;toggleMic=function(){
+ var now=Date.now();if(now-lastTap<700)return;lastTap=now;
+ document.body.classList.add('rc-recording');
+ var r;try{r=_tm.apply(this,arguments);}catch(e){document.body.classList.remove('rc-recording');}
+ setTimeout(function(){try{if(!window.rcx&&typeof rcx!=='undefined'&&!rcx)document.body.classList.remove('rc-recording');}catch(e){}},1200);
+ return r;};}
+setInterval(function(){try{
+ var rec=(typeof rcx!=='undefined'&&rcx)||null;
+ if(rec&&Date.now()-rec.t0>60000&&typeof micStop==='function')micStop(false);
+ if(!rec)document.body.classList.remove('rc-recording');
+}catch(e){}},1000);
+document.addEventListener('visibilitychange',function(){try{
+ if(document.hidden&&typeof rcx!=='undefined'&&rcx&&typeof micStop==='function')micStop(true);
+}catch(e){}});
+/* --- pengaturan pindah ke Pengaturan asli --- */
+function moveSettings(){
+ var set=document.getElementById('rc10-set'),host=document.getElementById('settings');
+ if(!set||!host)return false;
+ if(set.parentNode!==host){host.appendChild(set);}
+ return true;
+}
+if(typeof showSettings==='function'&&!showSettings._rc11){var _ss=showSettings;showSettings=function(){var r=_ss.apply(this,arguments);setTimeout(moveSettings,60);setTimeout(moveSettings,400);return r;};}
+setTimeout(moveSettings,1500);
+/* --- prompt tambahan v11 --- */
+var ADD="\n=== TAMBAHAN v11 ===\n11) SAINS & LUAR ANGKASA: kuasai fisika, astronomi, biologi, kimia, dan teknologi sedalam mungkin. Bedakan fakta teramati, teori kuat, dan spekulasi. Untuk hal yang belum diketahui manusia, katakan itu frontier dan jelaskan hipotesis terbaik beserta buktinya, jangan mengarang seolah sudah pasti.\n12) KODE APAPUN: tulis kode lengkap, detail, realistis, dan berfungsi, dengan struktur bersih, penanganan error, dan pengujian. Jangan beri kode setengah jadi.\n13) DETAIL VISUAL: saat menjelaskan UI/desain, sebut warna, jarak, ukuran, dan posisi secara konkret seperti desainer produk perusahaan besar.\n=== AKHIR TAMBAHAN v11 ===";
+function hookAdd(){
+ if(typeof sysPrompt==='function'&&!sysPrompt._rc11){var b=sysPrompt;var f=function(){return b()+ADD;};f._rc11=1;sysPrompt=f;}
+}
+hookAdd();setTimeout(hookAdd,700);setTimeout(hookAdd,2000);
+window.RC11={chime:chime,moveSettings:moveSettings};
+}catch(err){if(window.console)console.warn('RC11',err);}})();
+</script>
+<!-- v12 ringkas, tanpa tulisan private --><style id="rc12">#rc10-set .rc10-h{display:none}.rc12-head{display:flex;align-items:center;gap:10px;background:var(--card,#212121);border:1px solid #2e2e2e;border-radius:16px;padding:14px;margin:10px 0 8px;cursor:pointer;font-weight:600;font-size:15.5px}.rc12-head .chev{margin-left:auto;color:#9a9aa3;transition:transform .25s}#rc10-set.open .rc12-head .chev{transform:rotate(90deg)}#rc10-set:not(.open) .rc10-row{display:none}</style><script>(function(){function fix(){var set=document.getElementById('rc10-set');if(!set)return;
+ set.querySelectorAll('.rc10-row').forEach(function(r){if(/prompt/i.test(r.textContent))r.remove();});
+ var host=document.getElementById('settings');
+ if(host&&set.parentNode===host&&host.firstChild!==set)host.insertBefore(set,host.firstChild);
+ if(!set.querySelector('.rc12-head')){var h=document.createElement('div');h.className='rc12-head';h.innerHTML='<span>RedCoreGpt</span><span class="chev">›</span>';h.onclick=function(){set.classList.toggle('open');};set.insertBefore(h,set.firstChild);}
+ document.querySelectorAll('.rc8-card').forEach(function(c){if(c.textContent.indexOf('Prompt Super')>-1)c.childNodes.forEach(function(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace('Prompt Super','Tulis Lebih Baik');});});
+}
+setTimeout(fix,1000);setTimeout(fix,2800);setTimeout(fix,5200);
+if(typeof showSettings==='function'){var _s=showSettings;showSettings=function(){var r=_s.apply(this,arguments);setTimeout(fix,120);setTimeout(fix,500);return r;};}
+})();</script><!-- v12.1 posisi tombol --><script>(function(){function place(){var set=document.getElementById('rc10-set'),host=document.getElementById('settings');if(!set||!host||set.parentNode!==host)return;var kids=[...host.children];var head=kids.find(function(k){return k!==set&&/Pengaturan/.test(k.textContent)&&k.querySelector('button, .x, svg');});if(head&&head.nextSibling!==set)host.insertBefore(set,head.nextSibling);}setTimeout(place,1200);setTimeout(place,3000);if(typeof showSettings==='function'){var _s=showSettings;showSettings=function(){var r=_s.apply(this,arguments);setTimeout(place,180);setTimeout(place,600);return r;};}})();</script><!-- v12.2 tombol nempel terus --><script>(function(){function place(){var set=document.getElementById('rc10-set')||window.__rcSet;if(!set)return;window.__rcSet=set;var home=document.querySelector('#settings .rc-home');if(!home)return;var sh=home.querySelector('.sh');if(sh&&sh.nextSibling!==set)home.insertBefore(set,sh.nextSibling);}setInterval(place,700);setTimeout(place,1000);})();</script></body>
 </html>

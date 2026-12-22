@@ -15897,5 +15897,63 @@ function bind(){
  chat.addEventListener('touchend',function(){setTimeout(function(){chat._rc24touch=0;},400);},{passive:true});
 }
 setInterval(bind,800);setTimeout(bind,600);
+})();</script><!-- v25 anti kedip menu + anti lag --><style id="rc25">
+#composer{transition:transform .28s ease,bottom .28s ease}
+.cbox{will-change:transform}
+</style><script>(function(){
+try{if(typeof save==='function'&&!save._rc25){var origSave=save,timer=null;
+ var deb=function(){clearTimeout(timer);timer=setTimeout(function(){try{origSave();}catch(e){}},700);};
+ deb._rc25=1;save=deb;}}catch(e){}
+var lastTap=0;
+document.addEventListener('click',function(e){
+ var pill=e.target.closest&&e.target.closest('[onclick*="openModelMenu"]');
+ if(!pill)return;
+ var now=Date.now();
+ if(now-lastTap<600){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return;}
+ lastTap=now;
+},true);
+window.addEventListener('beforeunload',function(){try{if(typeof save==='function')save();}catch(e){}});
+})();</script><!-- v26 kartu terkirim ala Claude --><style id="rc26">
+.cbox,#composer .cbox{border-color:#2e2e33!important;box-shadow:none!important;outline:none!important}
+#chat table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#chat td,#chat th{word-break:normal!important;overflow-wrap:break-word;min-width:104px}
+#chat td:first-child,#chat th:first-child{min-width:128px}
+.chips-in .fcard.sq{width:124px!important;height:108px!important;border-radius:18px!important;background:#26262b!important;border:1px solid #3a3a40!important;padding:12px!important;position:relative!important;overflow:hidden!important;display:block!important}
+.chips-in .fcard.sq pre{display:none!important}
+.chips-in .fcard.sq .fi{display:inline-block!important}
+.chips-in .fcard.sq .xt{display:inline-block!important;background:#17171a!important;border:1px solid #3a3a40!important;color:#d4d4d8!important;border-radius:8px!important;padding:3px 8px!important;font-size:11px!important;font-weight:700!important;font-style:normal!important}
+.chips-in .fcard.sq .ft{display:block!important;margin-top:30px!important}
+.chips-in .fcard.sq .ft b{display:block!important;color:#e4e4e7!important;font-size:14.5px!important;line-height:1.35!important;font-weight:500!important;white-space:normal!important}
+.chips-in .fcard.sq .ft small{display:none!important}
+</style><script>(function(){function fix(){
+ document.querySelectorAll('.chips-in .fcard.sq .ft b').forEach(function(b){
+  if(/ditempel|Konten/i.test(b.textContent)&&b.textContent!=='Konten yang ditempel')b.textContent='Konten yang ditempel';
+ });
+}setInterval(fix,700);})();</script><style id="rc261">.chips-in .fcard.sq .ft b{overflow:visible!important;text-overflow:clip!important;max-width:none!important}</style><style id="rc262">.chips-in .fcard.sq .ft{height:auto!important;max-height:none!important;overflow:visible!important}.chips-in .fcard.sq .ft b{height:auto!important;max-height:none!important}</style><style id="rc263">html body .chips-in .fcard.sq .ft b{white-space:normal!important;word-break:break-word!important}</style><!-- v27 kartu ukuran Claude --><style id="rc27">
+.fcard.fc-paste,.chips-in .fcard.sq{width:104px!important;height:104px!important;border-radius:14px!important;background:#202023!important;border:1px solid #38383e!important;padding:10px!important;overflow:visible!important}
+.fcard.fc-paste .pt,.chips-in .fcard.sq .xt{font-size:10px!important;padding:2px 7px!important;border-radius:7px!important;background:transparent!important;border:1px solid #45454c!important;color:#c9c9cf!important;font-weight:600!important}
+.fcard.fc-paste .pm,.chips-in .fcard.sq .ft b{font-size:13.5px!important;line-height:1.35!important;color:#ececef!important;font-weight:400!important}
+.fcard.fc-paste .pm{margin-top:26px!important}
+.chips-in .fcard.sq .ft{margin-top:24px!important}
+html body #attach .fcard button.x{width:24px!important;height:24px!important;top:-7px!important;right:-7px!important;font-size:12px!important;background:#f4f4f5!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}
+</style><!-- v28 proporsi foto --><style id="rc28">
+.fcard.fc-paste,.chips-in .fcard.sq{width:82px!important;height:94px!important;border-radius:13px!important;background:#1d1d20!important;border:1px solid #3d3d44!important;padding:8px!important}
+.fcard.fc-paste .pt,.chips-in .fcard.sq .xt{font-size:9.5px!important;padding:2px 6px!important}
+.fcard.fc-paste .pm,.chips-in .fcard.sq .ft b{font-size:12px!important;line-height:1.4!important}
+.fcard.fc-paste .pm{margin-top:20px!important}
+.chips-in .fcard.sq .ft{margin-top:18px!important}
+html body #attach .fcard button.x{width:23px!important;height:23px!important;top:6px!important;right:6px!important;font-size:11px!important;box-shadow:none!important}
+</style><style id="rc29">.fcard.fc-paste,.chips-in .fcard.sq{width:72px!important;margin-left:-5px!important}.fcard.fc-paste .pm,.chips-in .fcard.sq .ft b{font-size:11.5px!important}</style><style id="rc30">.fcard.fc-paste,.chips-in .fcard.sq{width:70px!important;height:82px!important;border-radius:16px!important;margin-left:-10px!important}.fcard.fc-paste .pm{margin-top:14px!important}.chips-in .fcard.sq .ft{margin-top:12px!important}</style><style id="rc31">.fcard.fc-paste,.chips-in .fcard.sq{width:64px!important;height:68px!important;border-radius:12px!important;margin-left:-16px!important;padding:7px!important}.fcard.fc-paste .pm{margin-top:7px!important;font-size:11px!important}.chips-in .fcard.sq .ft{margin-top:6px!important}.chips-in .fcard.sq .ft b{font-size:11px!important}html body #attach .fcard button.x{width:20px!important;height:20px!important;top:5px!important;right:5px!important;font-size:10px!important}.fcard.fc-paste .pt,.chips-in .fcard.sq .xt{font-size:9px!important;padding:1px 5px!important}</style><style id="rc32">.fcard.fc-paste,.chips-in .fcard.sq{min-width:64px!important;max-width:64px!important;flex:0 0 64px!important;box-sizing:border-box!important;margin-left:-7px!important}</style><style id="rc33">.fcard.fc-paste,.chips-in .fcard.sq{width:78px!important;min-width:78px!important;max-width:78px!important;flex-basis:78px!important;height:76px!important}.fcard.fc-paste .pm{font-size:11.5px!important;margin-top:9px!important}</style><style id="rc34">.fcard.fc-paste .pf{width:auto!important;max-width:none!important}.fcard.fc-paste .pm{width:64px!important;max-width:64px!important}</style><style id="rc35">.fcard.fc-paste .pm{font-size:10.5px!important}</style><style id="rc36">
+#composer{border-color:transparent!important;box-shadow:none!important}
+.cbox{border-color:rgba(255,122,46,.28)!important}
+#chat .fcard{border-color:rgba(255,122,46,.30)!important}
+</style><style id="rc37">html body #composer .cbox{border-color:rgba(255,122,46,.28)!important}html body #chat .fcard{border-color:rgba(255,122,46,.30)!important}</style><!-- v38 ringkasan kerja + penjelasan selesai --><style id="rc38">
+#prev-ov>div,.sheet{border-radius:24px!important}
+#prev-ov pre{font-size:13px;line-height:1.55}
+</style><script>(function(){
+var RULE='\n\nCARA KERJA (WAJIB): Saat mengerjakan file/kode/perbaikan, tampilkan langkah kerjamu secara terbuka dan berurutan seperti ringkasan: mulai dengan mengecek dulu file/isinya (ukuran, struktur, bagian terkait), lalu mencari akar masalah, lalu menulis perbaikan, lalu verifikasi. Tulis langkah itu singkat dalam bahasa Indonesia, misalnya "Saya cek dulu file-nya", "Cari teks ... di HTML", "Lihat kode sekitar ...". Setelah selesai, WAJIB jelaskan lengkap: apa penyebabnya, apa saja yang diperbaiki/diubah, bagian mana, dan hasil verifikasinya. Jangan langsung memberi hasil akhir tanpa penjelasan perbaikan.';
+try{if(typeof sysPrompt==='function'&&!sysPrompt._rc38){var orig=sysPrompt;
+ var w=function(){var s=orig.apply(this,arguments);return (typeof s==='string'&&s.indexOf('CARA KERJA')===-1)?s+RULE:s;};
+ w._rc38=1;sysPrompt=w;}}catch(e){}
 })();</script></body>
 </html>

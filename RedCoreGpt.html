@@ -15815,5 +15815,87 @@ function pills(){document.querySelectorAll('#chat td').forEach(function(td){
  if(cls){td._rc20=1;td.innerHTML='<span class="rc20-pill '+cls+'"></span>';td.firstChild.textContent=t;}
 });}
 setInterval(pills,800);
+})();</script><!-- v21 auto-retry + bubble hitam rapi + smooth --><style id="rc21">
+.bubble{background:#17171a!important;border:1px solid #2c2c31!important;color:#f0f0f2!important}
+.bubble code{background:#26262e;color:#9ec1ff;border-radius:6px;padding:1px 6px}
+.msg-u,.msg-a{animation:rc21in .35s ease both}
+@keyframes rc21in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#chat{scroll-behavior:smooth!important;-webkit-overflow-scrolling:touch}
+button,.srow,.pm,.fcard{transition:background .2s ease,transform .15s ease}
+button:active{transform:scale(.97)}
+</style><script>(function(){
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(){
+ document.querySelectorAll('.bubble').forEach(function(b){
+  if(b._rc21)return;var raw=b.textContent;
+  if(!/\*\*|\*[^*]+\*|`/.test(raw))return;
+  b._rc21=1;
+  b.innerHTML=esc(raw)
+   .replace(/`([^`\n]+)`/g,'<code>$1</code>')
+   .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+   .replace(/(^|[^*])\*([^\n*]+)\*/g,'$1<i>$2</i>');
+ });
+}
+var tries=0,lastErr='';
+function retry(){
+ var card=document.querySelector('.errcard');
+ if(!card){tries=0;lastErr='';return;}
+ var btn=card.querySelector('button');if(!btn)return;
+ var key=card.parentNode.textContent.slice(0,120);
+ if(key!==lastErr){lastErr=key;tries=0;}
+ if(tries>=6||card._rc21wait)return;
+ card._rc21wait=1;tries++;
+ var span=card.querySelector('span');
+ if(span)span.textContent='Menyambung ulang otomatis ('+tries+'/6)...';
+ setTimeout(function(){card._rc21wait=0;if(document.body.contains(btn))btn.click();},1800*tries);
+}
+setInterval(function(){fmt();retry();},700);
+})();</script><script>(function(){setInterval(function(){document.querySelectorAll('.bubble').forEach(function(b){b.style.setProperty('background','#17171a','important');});},700);})();</script><!-- v22 streaming halus --><style id="rc22">
+.msg-a .body{contain:content}
+.cursor{display:inline-block;width:8px;height:1em;background:#d4d4d8;border-radius:2px;vertical-align:-2px;animation:rc22blink 1s ease-in-out infinite}
+@keyframes rc22blink{0%,100%{opacity:1}50%{opacity:.25}}
+</style><script>(function(){
+try{
+ if(typeof md==='function'&&!md._rc22){
+  var orig=md,lastSrc='',lastHtml='',lastT=0;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+  var wrapped=function(s){
+   s=String(s==null?'':s);
+   var now=performance.now();
+   if(lastHtml&&s.length>lastSrc.length&&s.indexOf(lastSrc)===0&&now-lastT<110){
+    return lastHtml+esc(s.slice(lastSrc.length));
+   }
+   var h=orig(s);lastSrc=s;lastHtml=h;lastT=now;return h;
+  };
+  wrapped._rc22=1;md=wrapped;
+ }
+}catch(e){}
+})();</script><!-- v23 kirim smooth --><style id="rc23">
+#inp{transition:height .25s ease}
+.cbox{transition:all .3s ease}
+#sendbtn{transition:all .25s ease}
+.msg-u{animation:rc23send .4s cubic-bezier(.2,.9,.25,1) both}
+@keyframes rc23send{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.msg-a{animation:rc23in .45s ease both}
+@keyframes rc23in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#home,.stage{transition:opacity .35s ease}
+</style><!-- v24 panah sembunyi saat scroll --><style id="rc24">#rc-jump{transition:opacity .25s ease,transform .25s ease}</style><script>(function(){
+var timer=null;
+function btn(){return document.getElementById('rc-jump');}
+function hide(){var b=btn();if(b){b.style.setProperty('opacity','0','important');b.style.setProperty('pointer-events','none','important');}}
+function show(){var b=btn();if(b){b.style.removeProperty('opacity');b.style.removeProperty('pointer-events');}}
+function later(){clearTimeout(timer);timer=setTimeout(show,380);}
+function bind(){
+ var chat=document.getElementById('chat');if(!chat||chat._rc24)return;chat._rc24=1;
+ chat.addEventListener('touchstart',function(){hide();clearTimeout(timer);},{passive:true});
+ chat.addEventListener('touchmove',function(){hide();clearTimeout(timer);},{passive:true});
+ chat.addEventListener('touchend',later,{passive:true});
+ chat.addEventListener('touchcancel',later,{passive:true});
+ chat.addEventListener('wheel',function(){hide();later();},{passive:true});
+ chat.addEventListener('scroll',function(){if(chat._rc24touch)hide();later();},{passive:true});
+ chat.addEventListener('touchstart',function(){chat._rc24touch=1;},{passive:true});
+ chat.addEventListener('touchend',function(){setTimeout(function(){chat._rc24touch=0;},400);},{passive:true});
+}
+setInterval(bind,800);setTimeout(bind,600);
 })();</script></body>
 </html>

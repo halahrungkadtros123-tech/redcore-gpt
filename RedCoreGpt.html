@@ -9599,7 +9599,7 @@ img.rc-wait{opacity:.35;min-height:60px;background:radial-gradient(circle,#6b6b7
         var ms = c.messages, m = ms[ms.length - 1]; if (!m || m.role !== 'model') return;
         var uc = ms.filter(function (x) { return x.role === 'user'; }).length; if (uc !== key) { key = uc; n = 0; }
         var open = ((m.text || '').match(/```/g) || []).length % 2 === 1;
-        if ((m.cut || open) && n < 5) { n++; continueGen(); }
+        if ((m.cut || open) && n < 15) { n++; continueGen(); }
       } catch (e) {}
     }, 2500);
   })();
@@ -15955,5 +15955,86 @@ var RULE='\n\nCARA KERJA (WAJIB): Saat mengerjakan file/kode/perbaikan, tampilka
 try{if(typeof sysPrompt==='function'&&!sysPrompt._rc38){var orig=sysPrompt;
  var w=function(){var s=orig.apply(this,arguments);return (typeof s==='string'&&s.indexOf('CARA KERJA')===-1)?s+RULE:s;};
  w._rc38=1;sysPrompt=w;}}catch(e){}
+})();</script><!-- v39 fix panel Kemampuan --><style id="rc39">
+#rc10-set{position:relative!important;z-index:2!important;clear:both!important}
+#rc10-set .rc10-row,#rc10-set .rc12-head{background:#1e1e22!important}
+</style><script>(function(){
+var userOpened=false;
+document.addEventListener('click',function(e){
+ if(e.target.closest&&e.target.closest('.rc12-head'))userOpened=true;
+},true);
+function fix(){
+ var host=document.getElementById('settings');if(!host)return;
+ var title=host.querySelector('.sh');
+ var set=document.getElementById('rc10-set');
+ if(!set||!title||!/Kemampuan/.test(title.textContent))return;
+ if(title.nextSibling!==set)title.parentNode.insertBefore(set,title.nextSibling);
+ if(!userOpened)set.classList.remove('open');
+}
+setInterval(fix,600);
+try{if(typeof showSettings==='function'&&!showSettings._rc39){var o=showSettings;
+ var w=function(p){if(p==='kemampuan')userOpened=false;var r=o.apply(this,arguments);setTimeout(fix,150);setTimeout(fix,700);return r;};
+ w._rc39=1;showSettings=w;}}catch(e){}
+})();</script><style id="rc391">#rc10-set:not(.rc39-open) .rc10-row{display:none!important}</style><script>(function(){
+document.addEventListener('click',function(e){
+ var h=e.target.closest&&e.target.closest('.rc12-head');if(!h)return;
+ var set=document.getElementById('rc10-set');if(set)set.classList.toggle('rc39-open');
+},true);
+})();</script><!-- v40 posisi menu plus --><style id="rc40">
+#plusmenu{background:#232327!important;border:1px solid #333338!important;border-radius:20px!important;padding:6px!important;width:212px!important}
+#plusmenu .pm{border:0!important;border-radius:12px!important;background:transparent!important;padding:11px 12px!important}
+</style><script>(function(){
+function place(){
+ var m=document.getElementById('plusmenu'),c=document.querySelector('.cbox');
+ if(!m||!c||!m.classList.contains('show'))return;
+ var r=c.getBoundingClientRect();
+ m.style.setProperty('left',Math.max(10,r.left)+'px','important');
+ m.style.setProperty('bottom',(window.innerHeight-r.top+8)+'px','important');
+}
+setInterval(place,250);
+})();</script><!-- v41 anti kepotong + tempel instan + kartu sama --><style id="rc41">
+.chips-in .fcard.sq{background:rgb(31,31,35)!important;border-radius:14px!important;border-color:rgba(255,255,255,.09)!important}
+</style><script>(function(){
+/* tempel instan: tangkap paling awal, tanpa split teks raksasa */
+var no=0;
+document.addEventListener('paste',function(e){
+ try{
+  var inp=document.getElementById('inp');if(!inp||e.target!==inp)return;
+  var t=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t)return;
+  if(t.length<250)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  no++;
+  var at={name:'Konten yang ditempel'+(no>1?' '+no:'')+'.txt',mime:'text/plain',b64:'',url:'',txt:t,size:t.length,paste:1,chars:t.length,lines:0,cut:false,pv:t.slice(0,140)};
+  if(typeof rcPush==='function')rcPush(at);
+  else if(typeof attachments!=='undefined'){attachments.push(at);if(typeof drawAttach==='function')drawAttach();if(typeof updateSend==='function')updateSend();}
+ }catch(err){}
+},true);
+/* anti kepotong */
+var RULE='\n\nJANGAN KEPOTONG: Selesaikan jawaban sampai tuntas, jangan berhenti di tengah kalimat, tengah kode, atau tengah file. Kalau jawaban/file panjang, tetap tulis utuh sampai selesai dalam satu respons. Jangan memotong, meringkas paksa, atau bilang lanjut nanti. File/kode yang diminta harus lengkap dari awal sampai akhir.';
+try{if(typeof sysPrompt==='function'&&!sysPrompt._rc41){var o=sysPrompt;
+ var w=function(){var s=o.apply(this,arguments);return (typeof s==='string'&&s.indexOf('JANGAN KEPOTONG')===-1)?s+RULE:s;};
+ w._rc41=1;sysPrompt=w;}}catch(e){}
+})();</script><!-- v42 kerja file besar persis foto --><style id="rc42">
+.chips-in{display:flex!important;gap:8px!important;overflow-x:auto!important;scrollbar-width:none}
+.chips-in::-webkit-scrollbar{display:none}
+.chips-in .fcard.sq{flex:0 0 auto!important}
+</style><script>(function(){
+var RULE='\n\nALUR KERJA FILE BESAR (PERSIS INI): Kerjakan berselang-seling seperti ini: satu baris langkah singkat diawali ikon jam dan diakhiri tanda >, contoh "◷ Memeriksa bagian suara di file HTML. >", lalu satu paragraf penjelasan apa yang kamu temukan/lakukan, lalu baris langkah berikutnya, lalu penjelasan lagi, begitu terus sampai selesai. Jangan diam lama tanpa kabar. File besar tetap kerjakan sampai tuntas, jangan berhenti di tengah, jangan menyerah karena ukuran. Kalau satu langkah gagal, jelaskan penyebabnya lalu coba cara lain dan lanjutkan.';
+try{if(typeof sysPrompt==='function'&&!sysPrompt._rc42){var o=sysPrompt;
+ var w=function(){var s=o.apply(this,arguments);return (typeof s==='string'&&s.indexOf('ALUR KERJA FILE BESAR')===-1)?s+RULE:s;};
+ w._rc42=1;sysPrompt=w;}}catch(e){}
+})();</script><style id="rc421">.chips-in{flex-wrap:nowrap!important;justify-content:flex-end!important}.chips-in .fcard.sq{width:78px!important;min-width:78px!important;max-width:78px!important;height:76px!important;box-sizing:border-box!important;margin-left:0!important}</style><!-- v43 black hole lancar --><style id="rc43">
+.bh{filter:none!important;contain:layout style!important;transform:translateZ(0)}
+.bh .disk,.bh .disk2{filter:blur(2px)!important;backface-visibility:hidden}
+.bh .glow,.bh .ring,.bh .core img{backface-visibility:hidden}
+.bh.rc-off *,.bh.rc-off::before,.bh.rc-off::after{animation-play-state:paused!important}
+</style><script>(function(){
+try{
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){e.target.classList.toggle('rc-off',!e.isIntersecting);});
+ },{rootMargin:'80px'});
+ function scan(){document.querySelectorAll('.bh:not([data-rc43])').forEach(function(el){el.dataset.rc43=1;io.observe(el);});}
+ scan();setInterval(scan,3000);
+}catch(e){}
 })();</script></body>
 </html>

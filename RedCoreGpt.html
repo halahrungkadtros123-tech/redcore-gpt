@@ -16295,5 +16295,28 @@ document.addEventListener('click',function(e){
  if(v&&v.src){e.preventDefault();e.stopPropagation();player(v.currentSrc||v.src);}
 },true);
 window.rc50Player=player;window.rc50Sheet=sheet;
+})();</script><style id="rc51">
+#rc-fb,#rc-fb *{box-sizing:border-box!important}
+#rc-fb .card{width:min(430px,calc(100vw - 36px))!important;max-width:calc(100vw - 36px)!important}
+#rc-fb .opts{display:block!important}#rc-fb .opts[hidden]{display:none!important}
+#rc-fb .opts button{display:block!important;width:100%!important;text-align:left!important}
+#rc-fb .sel{display:block!important;width:100%!important}
+html body .mv-browse .mv-view>.mv-m{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#000!important}
+.fchip img{width:54px!important;height:54px!important;object-fit:cover!important;border-radius:10px!important}
+.mgrid .mvid video{background:#000!important}
+#rc-vid .row{flex-wrap:nowrap!important}#rc-vid button{white-space:nowrap!important}
+</style><script>(function(){
+setInterval(function(){
+ document.querySelectorAll('.mv-browse video.mv-m:not([data-rc51])').forEach(function(v){
+  v.dataset.rc51=1;v.removeAttribute('poster');v.preload='auto';v.playsInline=true;
+  v.addEventListener('error',function(){
+   var d=document.createElement('div');
+   d.style.cssText='color:#fff;text-align:center;padding:24px;font-size:15px;line-height:1.6';
+   d.textContent='Video ini formatnya tidak bisa diputar di aplikasi. Coba kirim ulang sebagai MP4.';
+   v.replaceWith(d);
+  },{once:true});
+  var p=v.play();if(p)p.catch(function(){});
+ });
+},600);
 })();</script></body>
 </html>

@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   build-windows:
+    name: Build Windows Installer
     runs-on: windows-latest
     timeout-minutes: 30
 
@@ -20,18 +21,60 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: '20'
-          cache: npm
+
+      - name: Check project files
+        shell: pwsh
+        run: |
+          Write-Host "Checking RedCoreGpt project files..."
+
+          $required = @(
+            "package.json",
+            "RedCoreGpt.html",
+            "admin.html",
+            "config.json",
+            "desktop/main.cjs",
+            "desktop/preload.cjs"
+          )
+
+          foreach ($file in $required) {
+            if (!(Test-Path $file)) {
+              Write-Error "Missing required file: $file"
+              exit 1
+            }
+            Write-Host "OK: $file"
+          }
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Verify Windows build script
+        run: npm run
+
       - name: Build Windows installer
         run: npm run build:win
+
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem `
+            -Path "dist" `
+            -Filter "*.exe" `
+            -File
+
+          if (!$installer) {
+            Write-Error "Windows installer was not generated."
+            exit 1
+          }
+
+          Write-Host "Installer generated:"
+          $installer | ForEach-Object {
+            Write-Host $_.FullName
+          }
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: RedCoreGpt-Windows-x64
-          path: dist/RedCoreGpt-Setup-*-x64.exe
+          path: dist/*.exe
           if-no-files-found: error
           retention-days: 30

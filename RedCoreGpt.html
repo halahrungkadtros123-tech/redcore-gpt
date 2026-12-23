@@ -17227,12 +17227,15 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
   var g = null;
   function scrollsX(t) { for (; t && t !== D.body; t = t.parentElement) if (t.scrollWidth > t.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return true; return false; }
   D.addEventListener('touchstart', function (e) {
-    g = null; if (e.touches.length !== 1 || docked()) return;
+    end(); if (e.touches.length !== 1 || docked()) return;
     var t = e.target, p = e.touches[0];
     if (!t.closest) return;
     if (!open && (!t.closest('#app') || t.closest('input,textarea,canvas') || D.querySelector('.sheet.show,.pop.show,#settings.show') || scrollsX(t) || String(getSelection()))) return;
     if (open && !t.closest('#rcm,#rcm-dim')) return;
     g = { x: p.clientX, y: p.clientY, on: false, last: p.clientX, t: e.timeStamp, v: 0, pos: open ? el.offsetWidth : 0 };
+    /* touchend tetap sampai walau elemen yang disentuh dihapus dari halaman */
+    t.addEventListener('touchend', end, { passive: true, once: true });
+    t.addEventListener('touchcancel', end, { passive: true, once: true });
   }, { passive: true });
   D.addEventListener('touchmove', function (e) {
     if (!g) return;

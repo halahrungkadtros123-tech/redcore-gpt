@@ -661,6 +661,13 @@ html body #attach{display:none!important}
 .rcc .bd{font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--card2);color:var(--text2)}
 .rcc .pl2{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
 .rcc .rm{position:absolute;left:-6px;top:-6px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11px;line-height:20px;z-index:3}
+/* kartu persis contoh: tipe di atas, nama di bawah, satu baris geser */
+#inp::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcc{width:112px;height:112px;background:transparent;border-radius:14px}
+.rcc .bd{background:transparent;font-weight:500}
+.rcc .nm{font-size:12.5px;color:var(--text2)}
+.rcc-row{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
+.rcc-row>.rcc:first-child{margin-left:auto}
 </style>
 <script>
 /* kartu lampiran seragam + penyimpanan video/foto */
@@ -683,8 +690,7 @@ function isi(o){
  if(o.k==='v')return (o.t?'<img class="cv" src="'+e(o.t)+'">':o.src?'<video class="cv" muted playsinline preload="metadata" src="'+e(o.src)+'#t=0.1"></video>':'')+'<span class="pl2">▶</span>';
  if(o.k==='i')return '<img class="cv'+(o.chat?' mimg':'')+'" src="'+e(o.src||o.t)+'">';
  if(o.paste)return '<div class="in"><div class="sn">'+e(o.txt.slice(0,500))+'</div><span class="bd">TEMPEL</span></div>';
- var sub=o.sub;
- return '<div class="in"><div style="max-width:100%"><div class="nm">'+e(o.n)+'</div><div class="sb">'+e(sub)+'</div></div><span class="bd">'+e(ext(o.n))+'</span></div>';
+ return '<div class="in"><span class="bd">'+e(ext(o.n))+'</span><div class="nm">'+e(o.n.replace(/\.[A-Za-z0-9]{1,6}$/,''))+'</div></div>';
 }
 function baris(t){if(!t||/^\((File|Video|Audio|PDF|Gambar)/.test(t))return '';var n=t.replace(/\n$/,"").split("\n").length;return n+' baris';}
 window.rccChat=function(m,i,mdn,mfs){
@@ -738,6 +744,31 @@ function gambar(){
 setInterval(gambar,200);
 })();
 </script>
+<style id="rs-baru">
+html body #rs .rs-h{display:flex;align-items:center;padding-right:44px}
+html body #rs .rs-h button{position:static;flex:0 0 44px;height:44px}
+html body #rs .rs-t{flex:1;text-align:center;position:static;font-size:16px;font-weight:600}
+html body #rs .rs-step,html body #rs .rs-tool{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:11px 4px;width:100%;text-align:left}
+html body #rs .rs-sr{display:flex;align-items:center;gap:12px}
+html body #rs .rs-sr>span{flex:1;min-width:0;font-size:14.5px;line-height:1.45}
+html body #rs .rs-sr>.ic{width:18px;height:18px;flex:0 0 18px}
+html body #rs .rs-step.dot span{color:var(--text2)}
+html body #rs .rs-dot{flex:0 0 6px;height:6px;margin:0 6px;border-radius:50%;background:var(--text2)}
+</style>
+<style id="rapi-set">
+html body .vcar{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;overflow:visible!important;padding:0!important;margin:0 0 14px!important}
+html body .vcar .vc{width:auto!important;min-width:0!important;max-width:none!important;height:84px!important;min-height:0!important;flex:none!important}
+html body .vcar .vc.sel{border:2px solid var(--accent)!important}
+html body .dots2{display:none!important}
+html body .segs .seg{border:1px solid transparent!important}
+html body .segs .seg.on{border-color:var(--text2)!important}
+html body #rc-ib button[data-a=x]{display:block;margin:0 0 14px}
+html body #rc-ib h2{margin:0 0 6px}
+html body #rc-ib input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 46px;width:46px;height:27px;margin:0;border-radius:20px;background:#48484e;position:relative;cursor:pointer}
+html body #rc-ib input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+html body #rc-ib input[type=checkbox]:checked{background:#3b82f6}
+html body #rc-ib input[type=checkbox]:checked::after{left:22px}
+</style>
 </head>
 <body data-m="dark">
 
@@ -2205,11 +2236,11 @@ function handleFiles(files) {
         const lim = 1024 * 1024, cut = f.size > lim, rt = new FileReader();
         rt.onload = () => {
           let t = String(rt.result);
-          if (cut) { t = '[DIPOTONG: file ' + rcMB(f.size) + ', hanya ' + rcMB(lim) + ' pertama yang dibaca]\n' + t; toast(f.name + ' besar: hanya bagian awal yang dibaca', 'info'); }
+          if (cut) { t = '[DIPOTONG: file ' + rcMB(f.size) + ', hanya bagian awal dan akhir yang dibaca, bagian tengah tidak terlihat]\n' + t; toast(f.name + ' besar: hanya bagian awal dan akhir yang dibaca', 'info'); }
           rcPush({ name: f.name, mime: 'text/plain', b64: '', url: '', txt: t, size: f.size });
         };
         rt.onerror = () => toast('Gagal membaca ' + f.name, 'error');
-        rt.readAsText(cut ? f.slice(0, lim) : f); return;
+        rt.readAsText(cut ? new Blob([f.slice(0, 250000), '\n\n[... BAGIAN TENGAH DILEWATI ...]\n\n', f.slice(f.size - 130000)]) : f); return;
       }
       if (!/^(image|audio|video)\//.test(f.type || '') && f.type !== 'application/pdf') { rcPush({ name: f.name, mime: f.type || 'application/octet-stream', b64: '', url: '', txt: '(File biner: ' + f.name + ', tipe ' + (f.type || 'tidak diketahui') + ', ' + Math.max(1, Math.round(f.size / 1024)) + ' KB. Isinya tidak bisa dibaca langsung; jika perlu, minta pengguna menempelkan isi atau menjelaskannya.)', size: f.size }); return; }
       const mime = f.type || 'application/octet-stream';
@@ -2681,7 +2712,7 @@ async function sendMessage() {
   const onlyVoice = !text && attachments.length && attachments.every(a => a.audio);
   const umsg = { role: 'user', text: text || (onlyVoice ? '(pesan suara)' : '(lampiran)'), files: attachments.map(a => a.name), ftx: (function () { var o = {}, t = 0; attachments.forEach(function (a) { if (a && a.txt && !/^\(File biner/.test(a.txt) && t < 700000) { var x = String(a.txt).slice(0, 400000); o[a.name] = x; t += x.length; } }); return o; })() };
   const mAt = attachments.filter(a => a.thumb || a.url || a.vurl).slice(0, 20);
-  if (mAt.length) { umsg.media = mAt.map(a => ({ k: /^video\//.test(a.mime) ? 'v' : 'i', t: a.thumb || '', n: a.name })); MEDIA.set(umsg, mAt.map(a => a.vurl || a.url || '')); rccSimpan(sg.media, mAt); }
+  if (mAt.length) { umsg.media = mAt.map(a => ({ k: /^video\//.test(a.mime) ? 'v' : 'i', t: a.thumb || '', n: a.name })); MEDIA.set(umsg, mAt.map(a => a.vurl || a.url || '')); rccSimpan(umsg.media, mAt); }
   if (onlyVoice) ctx.push('[Pengguna mengirim pesan suara (audio terlampir). Dengarkan audionya dan jawab isinya langsung, jangan sebut bahwa ini lampiran.]');
   if (ctx.length) umsg.ctx = ctx;
   if (window.__rcNextCtx) { if (window.__rcNextCtx.t === text) umsg.ctx = (umsg.ctx || []).concat(window.__rcNextCtx.c); window.__rcNextCtx = null; }
@@ -3961,7 +3992,7 @@ function drawSettings() {
       '<div class="acc-card"><div class="avatar">' + initial() + '</div><div><b style="font-weight:500">' + esc(dispName()) + '</b><small>' + esc(S.email || '—') + '</small>' + planBadge() + '</div></div>' +
       '<div class="promo"><b>Ingin melakukan lebih banyak dengan ' + AI_NAME + '?</b><p>Tingkatkan untuk batas penggunaan yang lebih tinggi dan lebih banyak kemampuan.</p><button onclick="openSheet(\'upgrade\')">Tingkatkan</button></div>' +
       '<div class="sgrp">' + row(I.user, 'Akun', '', "showSettings('akun')") + row(I.card, 'Penagihan', AI_NAME + ' ' + planName(), "showSettings('tagih')") + '</div>' +
-      '<div class="sgrp">' + row(I.pal, 'Tampilan', '', "showSettings('tampilan')") + row(I.svc, AI_NAME + ' Anda', '', "showSettings('anda')") + row(I.bag, 'Kemampuan', '', "showSettings('kemampuan')") + row(I.shield, 'Privasi', '', "showSettings('privasi')") + row(I.heart, 'Kesejahteraan', '', "showSettings('sejahtera')") + '</div>' +
+      '<div class="sgrp">' + row(I.pal, 'Tampilan', '', "showSettings('tampilan')") + row(I.svc, AI_NAME + ' Anda', '', "showSettings('anda')") + row(I.bag, 'Kemampuan', '', "showSettings('kemampuan')") + row('<svg class="ic" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg>', 'Notifikasi', '', "showSettings('notif')") + row('<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>', 'Riset', S.deep && S.web ? 'Mendalam' : S.web ? 'Web' : 'Mati', "showSettings('riset')") + row(I.shield, 'Privasi', '', "showSettings('privasi')") + row(I.heart, 'Kesejahteraan', '', "showSettings('sejahtera')") + '</div>' +
       '<div class="sgrp">' + row(I.plug, 'Konektor', '', "openSheet('conn')") + '</div>' +
       '<div class="sgrp">' + row(I.phone, 'Aplikasi', '', "showSettings('aplikasi')") + row(I.wv, 'Suara dan dikte', '', "showSettings('suara')") + '</div>' +
       (isOwner() ? '<div class="sgrp">' + row(I.shield, 'Panel Owner', 'Aktif', "showSettings('owner')") + '</div>' : '') + '<div class="sgrp"><div class="srow danger" onclick="logout()">' + I.out + '<span>Keluar</span></div></div>';
@@ -3984,11 +4015,15 @@ function drawSettings() {
   } else if (p === 'privasi') {
     h = sHead('Privasi', '') + '<div class="sgrp" style="padding:16px"><b style="font-weight:600">Privasi data</b><p style="font-size:14px;color:var(--text2);margin-top:6px;line-height:1.5">Percakapan Anda disimpan di perangkat ini. Pesan dikirim lewat server RedCoreGpt ke layanan pemrosesan mitra hanya untuk menghasilkan jawaban.</p></div>' +
       '<div class="sgrp">' + tgl('Metadata lokasi', 'loc', 'Gunakan lokasi kasar untuk meningkatkan respons.') + '</div>' +
-      '<div class="sgrp"><div class="srow danger" onclick="wipeChats()">' + I.trash + '<span>Hapus semua chat</span></div></div>';
+      '<div class="sgrp"><div class="srow" onclick="exportData()"><span>Cadangkan chat (unduh file)</span></div></div>' + '<div class="sgrp"><div class="srow danger" onclick="wipeChats()">' + I.trash + '<span>Hapus semua chat</span></div></div>';
   } else if (p === 'aplikasi') {
     h = sHead('Aplikasi', '') + '<div class="sgrp">' + tgl('Haptik', 'hap') + '</div>' + nexaraBox();
+  } else if (p === 'riset') {
+    const sw = (judul, ket, on, aksi) => '<div class="fld" onclick="' + aksi + ';drawSettings()" style="cursor:pointer"><div><div>' + judul + '</div><div style="font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.4">' + ket + '</div></div><span class="sw ' + (on ? 'on' : '') + '"></span></div>';
+    h = sHead('Riset', '') + '<div class="sgrp">' + sw('Pencarian web', 'Cari informasi terbaru sebelum menjawab.', S.web, 'toggleWeb()') + sw('Riset mendalam', 'Cari lebih banyak sumber, lalu susun temuan, hal yang belum pasti, dan daftar sumber. Lebih lama.', S.deep && S.web, 'chipDeep()') + '</div>';
   } else if (p === 'notif') {
     h = sHead('Notifikasi', '') + '<div class="sgrp">' + tgl('Respons selesai', 'n1', 'Beri tahu saat jawaban panjang sudah siap.') + '</div>';
+    if (window.AndroidBridge && AndroidBridge.notifSettings) h += '<div class="sgrp">' + row('', 'Izin notifikasi HP', AndroidBridge.notifOn && AndroidBridge.notifOn() ? 'Aktif' : 'Mati', 'AndroidBridge.notifSettings()') + '</div>';
   } else if (p === 'kemampuan') {
     h = sHead('Kemampuan', '') + '<div class="sgrp"><div class="fld" onclick="toggleWeb();drawSettings()" style="cursor:pointer"><div>Pencarian web<div style="font-size:12.5px;color:var(--text2);margin-top:3px">Cari informasi terbaru di web.</div></div><span class="sw ' + (S.web ? 'on' : '') + '"></span></div>' + tgl('Memori', 'mem', 'Ingat konteks dari percakapan Anda.') + '</div>';
   } else if (p === 'anda' && isOwner()) {
@@ -4791,7 +4826,7 @@ function rsBody(m, i) {
   const TERM = '<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 10l3 2-3 2M13 15h3"/></svg>';
   let h = stepsOf(m.th).map(x => x.d
     ? '<button class="rs-step" onclick="this.classList.toggle(\'open\')"><div class="rs-sr">' + TERM + '<span>' + esc(x.t) + '</span><em class="rs-ch">' + IC.chev + '</em></div><div class="rs-d">' + esc(x.d) + '</div></button>'
-    : '<div class="rs-step"><div class="rs-sr">' + TERM + '<span>' + esc(x.t) + '</span></div></div>').join('');
+    : '<div class="rs-step dot"><div class="rs-sr"><i class="rs-dot"></i><span>' + esc(x.t) + '</span></div></div>').join('');
   blocksOf(m.text).forEach((b, n) => { h += '<button class="rs-tool" data-rt="' + i + ':' + n + '">' + IC.file + '<span>' + (i < 0 ? 'Menulis ' : 'Membuat ') + esc(fileNameFor(b.lang, b.code, n + 1)) + '</span>' + IC.chev + '</button>'; });
   return h + '<div class="rs-b ' + (i < 0 ? '' : 'ok') + '"><div>' + (i < 0 ? 'Sedang diproses…' : 'Selesai') + '</div></div>';
 }
@@ -9334,7 +9369,7 @@ html body input,html body textarea,html body [contenteditable="true"],html body 
     h += st.map(function (x) {
       return x.d
         ? '<button class="rs-step" onclick="this.classList.toggle(\'open\')"><div class="rs-sr">' + TERM + '<span>' + esc(x.t) + '</span><em class="rs-ch">' + IC.chev + '</em></div><div class="rs-d">' + esc(x.d) + '</div></button>'
-        : '<div class="rs-step"><div class="rs-sr">' + TERM + '<span>' + esc(x.t) + '</span></div></div>';
+        : '<div class="rs-step dot"><div class="rs-sr"><i class="rs-dot"></i><span>' + esc(x.t) + '</span></div></div>';
     }).join('');
     bl.forEach(function (b, n) {
       var nm = fileNameFor(b.lang, b.code, n + 1), c = chk.filter(function (x) { return x.n === n; })[0];

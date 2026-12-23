@@ -647,6 +647,97 @@ body[data-m="light"]{--bg:#f2f4fb!important;--rail:#f2f4fb!important;--card:#fff
 .rs-l .rs-d{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:-6px 0 6px 33px;line-height:1.55}
 .rs-l .rs-step.open .rs-d{display:block!important}
 </style>
+<style id="rcc">
+.rcc-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:8px}
+#rcc-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 6px 8px;flex:0 0 100%;order:-1;width:100%;box-sizing:border-box}
+#rcc-strip:empty{display:none}
+html body #attach{display:none!important}
+.rcc{position:relative;flex:0 0 auto;width:120px;height:120px;box-sizing:border-box;border-radius:14px;border:1px solid var(--border);background:var(--card2);overflow:visible;cursor:pointer;color:var(--text);text-align:left}
+.rcc>.in{position:absolute;inset:0;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px}
+.rcc img.cv,.rcc video.cv{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:13px!important;object-fit:cover;pointer-events:none}
+.rcc .nm{font-size:12px;line-height:1.35;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rcc .sb{font-size:11px;color:var(--text2);margin-top:3px}
+.rcc .sn{font-size:8.5px;line-height:1.45;color:var(--text2);white-space:pre-wrap;word-break:break-all;overflow:hidden;height:74px;width:100%}
+.rcc .bd{font-size:10.5px;font-weight:600;letter-spacing:.03em;padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--card2);color:var(--text2)}
+.rcc .pl2{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.rcc .rm{position:absolute;left:-6px;top:-6px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:11px;line-height:20px;z-index:3}
+</style>
+<script>
+/* kartu lampiran seragam + penyimpanan video/foto */
+(function(){
+var URLS={},MINTA={};
+function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
+function db(mode,fn){return new Promise(function(ok,no){var o=indexedDB.open('rc-lampiran',1);
+ o.onupgradeneeded=function(){o.result.createObjectStore('f');};o.onerror=function(){no(o.error);};
+ o.onsuccess=function(){var t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=function(){ok(r&&r.result);o.result.close();};t.onerror=t.onabort=function(){no(t.error);o.result.close();};};});}
+window.rccSimpan=function(media,at){media.forEach(function(x,k){
+ var a=at[k],src=a.vurl||a.url;if(!src)return;
+ x.id='m'+Date.now()+'-'+k+'-'+Math.random().toString(36).slice(2,7);
+ fetch(src).then(function(r){return r.blob();}).then(function(b){return db('readwrite',function(s){return s.put(b,x.id);});})
+ .catch(function(){if(window.toast)toast('Penyimpanan penuh, video/foto tidak tersimpan permanen','error');});
+});};
+function muat(id){if(MINTA[id])return;MINTA[id]=1;
+ db('readonly',function(s){return s.get(id);}).then(function(b){if(!b)return;URLS[id]=URL.createObjectURL(b);if(typeof render==='function')render();}).catch(function(){});}
+function ext(n){var m=/\.([A-Za-z0-9]{1,6})$/.exec(n||'');return m?m[1].toUpperCase():'FILE';}
+function isi(o){
+ if(o.k==='v')return (o.t?'<img class="cv" src="'+e(o.t)+'">':o.src?'<video class="cv" muted playsinline preload="metadata" src="'+e(o.src)+'#t=0.1"></video>':'')+'<span class="pl2">▶</span>';
+ if(o.k==='i')return '<img class="cv'+(o.chat?' mimg':'')+'" src="'+e(o.src||o.t)+'">';
+ if(o.paste)return '<div class="in"><div class="sn">'+e(o.txt.slice(0,500))+'</div><span class="bd">TEMPEL</span></div>';
+ var sub=o.sub;
+ return '<div class="in"><div style="max-width:100%"><div class="nm">'+e(o.n)+'</div><div class="sb">'+e(sub)+'</div></div><span class="bd">'+e(ext(o.n))+'</span></div>';
+}
+function baris(t){if(!t||/^\((File|Video|Audio|PDF|Gambar)/.test(t))return '';var n=t.replace(/\n$/,"").split("\n").length;return n+' baris';}
+window.rccChat=function(m,i,mdn,mfs){
+ var h=mdn.map(function(x,k){
+  var src=mfs[k]||(x.id&&URLS[x.id])||'';if(!src&&x.id)muat(x.id);
+  return '<div class="rcc" data-k="'+x.k+'" data-src="'+e(src)+'">'+isi({k:x.k,t:x.t,src:src,n:x.n,chat:1})+'</div>';
+ }).join('');
+ (m.files||[]).forEach(function(f){
+  if(mdn.some(function(x){return x.n===f;})||/\.(jpe?g|png|gif|webp|heic|mp4|mov|3gp|mkv|webm|wav|mp3|m4a|ogg|aac|opus)$/i.test(f))return;
+  var t=String((m.ftx||{})[f]||'');
+  h+='<div class="rcc" data-uf="'+i+'|'+e(f)+'">'+isi({k:'f',n:f,txt:t,paste:/^Teks ditempel/.test(f),sub:baris(t)||ext(f)})+'</div>';
+ });
+ return h?'<div class="rcc-row">'+h+'</div>':'';
+};
+/* putar di dalam halaman dulu; kalau format tidak didukung, pakai pemutar bawaan HP */
+function native(src){
+ if(!(window.AndroidBridge&&AndroidBridge.playVideoB64))return;
+ fetch(src).then(function(r){return r.blob();}).then(function(b){var r=new FileReader();
+  r.onload=function(){var o=document.getElementById('rc52v');if(o)o.remove();AndroidBridge.playVideoB64(String(r.result).split(',')[1]);};r.readAsDataURL(b);});
+}
+function putar(src){
+ if(!window.rc52Player)return;window.rc52Player(src);
+ var v=document.querySelector('#rc52v video');if(v)v.addEventListener('error',function(){native(src);},{once:true});
+}
+window.addEventListener('click',function(ev){
+ var c=ev.target.closest&&ev.target.closest('.rcc');if(!c)return;
+ var rm=ev.target.closest('.rm');
+ if(rm){ev.stopImmediatePropagation();rmAttach(+c.dataset.i);gambar();return;}
+ if(c.dataset.k==='v'){ev.stopImmediatePropagation();
+  if(c.dataset.src)putar(c.dataset.src);else if(window.toast)toast('Video lama ini sudah tidak tersimpan, kirim ulang ya','info');return;}
+ if(c.dataset.i===undefined)return;
+ var a=attachments[+c.dataset.i];if(!a)return;
+ if(/^image\//.test(a.mime))return window.viewMedia(a.url||a.thumb,false);
+ if(a.txt){var o=document.createElement('div');o.className='rc-pv';o.innerHTML='<div><b></b><button>Tutup</button></div><pre></pre>';
+  o.querySelector('b').textContent=a.name;o.querySelector('pre').textContent=a.txt;o.querySelector('button').onclick=function(){o.remove();};document.body.appendChild(o);}
+},true);
+var lama='';
+function gambar(){
+ var at=document.getElementById('attach');if(!at||typeof attachments==='undefined')return;
+ var s=document.getElementById('rcc-strip');
+ if(!s){s=document.createElement('div');s.id='rcc-strip';at.parentNode.insertBefore(s,at);lama='';}
+ var sig=attachments.map(function(a){return [a.name,a.size,!!a.thumb,!!a.url,!!a.vurl,(a.txt||'').length].join();}).join('|');
+ if(sig===lama)return;lama=sig;
+ s.innerHTML=attachments.map(function(a,i){
+  var k=/^video\//.test(a.mime)?'v':/^image\//.test(a.mime)?'i':a.audio?'a':'f';
+  var sub=baris(a.txt)||(a.size?(a.size<1048576?Math.max(1,Math.round(a.size/1024))+' KB':(a.size/1048576).toFixed(1).replace('.',',')+' MB'):ext(a.name));
+  return '<div class="rcc" data-i="'+i+'" data-k="'+k+'" data-src="'+e(a.vurl||'')+'">'+isi({k:k,t:a.thumb,src:a.vurl&&k==='v'?a.vurl:a.url,n:a.name,txt:a.txt||'',paste:/^Teks ditempel/.test(a.name),sub:sub})+'<button class="rm" aria-label="Hapus">✕</button></div>';
+ }).join('');
+ if(typeof adjustPad==='function')adjustPad();
+}
+setInterval(gambar,200);
+})();
+</script>
 </head>
 <body data-m="dark">
 
@@ -1763,14 +1854,7 @@ function extOf(n) { const m = /\.([A-Za-z0-9]{1,6})$/.exec(n || ''); return m ? 
 function msgHTML(m, i, c) {
   if (m.role === 'user') {
     const mdn = m.media || [], mfs = MEDIA.get(m) || [];
-    const mh = mdn.length ? '<div class="mgrid">' + mdn.map((x, k) => {
-      const u = mfs[k] || '';
-      if (x.k === 'v') return u ? '<div class="mvid"><video src="' + esc(u) + '"' + (x.t ? ' poster="' + esc(x.t) + '"' : '') + ' playsinline preload="metadata"></video></div>'
-        : '<div class="mvid off">' + (x.t ? '<img src="' + esc(x.t) + '">' : '') + '<span>▶</span></div>';
-      const s = u || x.t; return s ? '<img class="mimg" src="' + esc(s) + '" onclick="openMedia(this)">' : '';
-    }).join('') + '</div>' : '';
-    const fl = (m.files || []).filter(f => !mdn.some(x => x.n === f) && !/\.(jpe?g|png|gif|webp|heic|mp4|mov|3gp|mkv|webm|wav|mp3|m4a|ogg|aac|opus)$/i.test(f));
-    const ch = mh + (fl.length ? '<div class="chips-in">' + fl.map(f => '<div class="fcard sq" data-uf="' + i + '|' + esc(f) + '"><pre>' + esc(String((m.ftx || {})[f] || '').slice(0, 900)) + '</pre><span class="fi"><i class="xt">' + esc(extOf(f).slice(0, 4)) + '</i></span><span class="ft"><b>' + esc(f) + '</b><small>' + esc(typeof rcFileSub === 'function' ? rcFileSub(m, f) : extOf(f)) + '</small></span></div>').join('') + '</div>' : '');
+    const ch = rccChat(m, i, mdn, mfs);
     const au = (VOICE.get(m) || []).map(v => '<button class="vpill" data-vp="' + v.u + '"><span class="vb">' + Array.from({ length: 22 }, (_, k) => '<i style="height:' + (6 + Math.floor(Math.abs(Math.sin(k * 1.7)) * 16)) + 'px"></i>').join('') + '</span><small>' + (v.d || '') + ' dtk</small></button>').join('');
     return '<div class="msg-u" data-i="' + i + '"><div style="max-width:86%;display:flex;flex-direction:column;align-items:flex-end">' + ch + (au || (m.vd || []).map(d => '<div class="vpill" style="opacity:.6">🎤 <small>' + esc(String(d || '')) + '</small></div>').join('')) + (/^\((lampiran|pesan suara)\)$/.test(m.text) ? '' : '<div class="bubble">' + esc(m.text) + '</div>') + '</div></div>';
   }
@@ -2597,7 +2681,7 @@ async function sendMessage() {
   const onlyVoice = !text && attachments.length && attachments.every(a => a.audio);
   const umsg = { role: 'user', text: text || (onlyVoice ? '(pesan suara)' : '(lampiran)'), files: attachments.map(a => a.name), ftx: (function () { var o = {}, t = 0; attachments.forEach(function (a) { if (a && a.txt && !/^\(File biner/.test(a.txt) && t < 700000) { var x = String(a.txt).slice(0, 400000); o[a.name] = x; t += x.length; } }); return o; })() };
   const mAt = attachments.filter(a => a.thumb || a.url || a.vurl).slice(0, 20);
-  if (mAt.length) { umsg.media = mAt.map(a => ({ k: /^video\//.test(a.mime) ? 'v' : 'i', t: a.thumb || '', n: a.name })); MEDIA.set(umsg, mAt.map(a => a.vurl || a.url || '')); }
+  if (mAt.length) { umsg.media = mAt.map(a => ({ k: /^video\//.test(a.mime) ? 'v' : 'i', t: a.thumb || '', n: a.name })); MEDIA.set(umsg, mAt.map(a => a.vurl || a.url || '')); rccSimpan(sg.media, mAt); }
   if (onlyVoice) ctx.push('[Pengguna mengirim pesan suara (audio terlampir). Dengarkan audionya dan jawab isinya langsung, jangan sebut bahwa ini lampiran.]');
   if (ctx.length) umsg.ctx = ctx;
   if (window.__rcNextCtx) { if (window.__rcNextCtx.t === text) umsg.ctx = (umsg.ctx || []).concat(window.__rcNextCtx.c); window.__rcNextCtx = null; }
@@ -9214,7 +9298,7 @@ html body input,html body textarea,html body [contenteditable="true"],html body 
   window.closePrev = (function (o) { return function () { closeV(); try { o(); } catch (e) {} }; })(window.closePrev || function () {});
   /* kartu file milik pengguna (lampiran) dibuka di penampil yang sama */
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.fcard[data-uf]');
+    var c = e.target.closest && e.target.closest('[data-uf]');
     if (c && !e.target.closest('button')) {
       var v = c.dataset.uf, k = v.indexOf('|'), i = +v.slice(0, k), nm = v.slice(k + 1), cc = null, m = null;
       try { cc = curChat(); m = cc && cc.messages[i]; } catch (er) {}
@@ -12649,7 +12733,7 @@ window.drawAttach=function(){
   };
   window.addEventListener('click', function (e) {
     try {
-      var c = e.target && e.target.closest && e.target.closest('.fcard[data-uf]'); if (!c) return;
+      var c = e.target && e.target.closest && e.target.closest('[data-uf]'); if (!c) return;
       var v = c.getAttribute('data-uf') || '', k = v.indexOf('|'), nm = v.slice(k + 1);
       if (k < 0 || !NAME_RX.test(nm)) return;
       var m = null; try { var cc = curChat(); m = cc && cc.messages[+v.slice(0, k)]; } catch (x) {}

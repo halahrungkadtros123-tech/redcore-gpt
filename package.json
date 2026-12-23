@@ -1,0 +1,39 @@
+{
+  "name": "redcoregpt-desktop",
+  "version": "4.7.0",
+  "private": true,
+  "description": "RedCoreGpt desktop application for Windows",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.hannproject.redcoregpt",
+    "productName": "RedCoreGpt",
+    "directories": { "output": "dist" },
+    "files": [
+      "desktop/**/*",
+      "RedCoreGpt.html",
+      "config.json",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "RedCoreGpt-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RedCoreGpt"
+    }
+  }
+}

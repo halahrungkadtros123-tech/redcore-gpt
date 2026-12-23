@@ -1,0 +1,105 @@
+{
+  "azanUrl": "",
+  "shotUrl": "https://redcorescreen.kikoffth.workers.dev/",
+  "version": 48,
+  "enabled": true,
+  "apiKey": "",
+  "hanterxToken": "",
+  "readerUrl": "https://redcore-reader.kikoffth.workers.dev",
+  "readerKey": "",
+  "feedbackUrl": "",
+  "model": "gemini-3.5-flash-lite",
+  "endpoint": "",
+  "authHeader": "Authorization",
+  "authPrefix": "Bearer ",
+  "customHeaders": {},
+  "applyTokenToAll": false,
+  "showKeyButton": false,
+  "notice": "",
+  "banner": {
+    "on": false,
+    "id": "",
+    "text": "",
+    "color": "#e5532a",
+    "dismissible": true
+  },
+  "maintenance": {
+    "on": false,
+    "title": "",
+    "message": "",
+    "allowRetry": true
+  },
+  "update": {
+    "on": false,
+    "version": "1",
+    "force": false,
+    "title": "",
+    "message": "",
+    "url": "",
+    "button": "Perbarui"
+  },
+  "audience": {
+    "mode": "percent",
+    "percent": 100
+  },
+  "htmlRev": "v112-20261222",
+  "htmlAuto": true,
+  "replyNotify": true,
+  "ttsRobotFallback": true,
+  "ttsHuman": true,
+  "offlineSpinner": true,
+  "autoContinueCode": true,
+  "fallbackModels": [
+    "gemini-3.1-flash-lite"
+  ],
+  "offlineHistory": true,
+  "syntaxBadge": true,
+  "searchCards": true,
+  "inAppBrowser": true,
+  "searchThumbs": true,
+  "newChatAfterSec": 0,
+  "company": {
+    "name": "Hanterx Team White Start Nexus",
+    "email": "",
+    "phone": "",
+    "address": "",
+    "site": ""
+  },
+  "legal": {
+    "autoDate": true,
+    "updated": "20 Desember 2026"
+  },
+  "help": {
+    "notes": "",
+    "articles": {}
+  },
+  "app": {
+    "version": "4.7.0"
+  },
+  "voiceName": "Algenib",
+  "voicePitch": 1.0,
+  "siteUrl": "https://pusat-bantuan-redcoregpt.vercel.app",
+  "voiceStyle": "alami",
+  "tierModels": {
+    "go": [
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite"
+    ],
+    "plus": [
+      "gemini-3.8-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash-lite"
+    ],
+    "pro": [
+      "gemini-4-argon",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite"
+    ]
+  },
+  "codeThinkingFloor": {
+    "free": "medium",
+    "go": "medium",
+    "plus": "high",
+    "pro": "high"
+  }
+}

@@ -25,8 +25,6 @@ jobs:
       - name: Check project files
         shell: pwsh
         run: |
-          Write-Host "Checking RedCoreGpt project files..."
-
           $required = @(
             "package.json",
             "RedCoreGpt.html",
@@ -47,28 +45,21 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Verify Windows build script
-        run: npm run
-
       - name: Build Windows installer
-        run: npm run build:win
+        run: npm run build:win -- --publish never
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $installer = Get-ChildItem `
-            -Path "dist" `
-            -Filter "*.exe" `
-            -File
+          $installer = Get-ChildItem -Path "dist" -Filter "*.exe" -File
 
           if (!$installer) {
             Write-Error "Windows installer was not generated."
             exit 1
           }
 
-          Write-Host "Installer generated:"
           $installer | ForEach-Object {
-            Write-Host $_.FullName
+            Write-Host "Generated: $($_.FullName)"
           }
 
       - name: Upload installer

@@ -16615,5 +16615,87 @@ window.viewMedia=function(src,video){
  }
  return orig&&orig(src,video);
 };
+})();</script><script>(function(){
+var orig=window.viewMedia;
+window.viewMedia=function(src,video){
+ var s=String(src||'');
+ if(/^data:image\//i.test(s)||/\.(png|jpe?g|webp|gif|bmp|avif)(\?|#|$)/i.test(s)){
+  return orig&&orig(src,false);
+ }
+ if(video&&/^blob:/i.test(s)){
+  fetch(s).then(function(r){return r.blob();}).then(function(b){
+   if(b.type.indexOf('image/')===0){if(orig)orig(src,false);}
+   else if(window.AndroidBridge&&AndroidBridge.playVideoB64){
+    var r=new FileReader();
+    r.onload=function(){AndroidBridge.playVideoB64(String(r.result).split(',')[1]);};
+    r.readAsDataURL(b);
+   }else if(orig)orig(src,true);
+  }).catch(function(){if(orig)orig(src,video);});
+  return;
+ }
+ return orig&&orig(src,video);
+};
+})();</script><script>(function(){
+function foto(src){
+ document.querySelectorAll('#rc52v,.mv-browse').forEach(function(e){e.remove();});
+ var o=document.createElement('div');
+ o.id='rc59foto';
+ o.style.cssText='position:fixed;inset:0;z-index:100002;background:#000;display:flex;flex-direction:column;color:#fff';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#161617">'
+ +'<span style="font-size:20px;padding:8px">⋮</span><b style="flex:1;text-align:center;font-size:16px">Foto</b>'
+ +'<button data-a="edit" style="background:#fff;color:#111;border:0;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600">✎ Edit</button>'
+ +'<button data-a="x" style="background:none;border:0;color:#fff;font-size:20px;padding:8px">✕</button></div>'
+ +'<div style="flex:1;min-height:0;display:grid;place-items:center"><img style="max-width:100%;max-height:100%;object-fit:contain"></div>';
+ o.querySelector('img').src=src;
+ document.body.appendChild(o);
+ o.querySelector('[data-a=x]').onclick=function(){o.remove();};
+ o.querySelector('[data-a=edit]').onclick=function(){
+  o.remove();
+  if(window.rcEditMedia)window.rcEditMedia(src,false,'pen');
+ };
+}
+var orig=window.viewMedia;
+window.viewMedia=function(src,video){
+ var s=String(src||'');
+ if(!video||/^data:image\//i.test(s)||/\.(png|jpe?g|webp|gif|bmp|avif)(\?|#|$)/i.test(s))return foto(src);
+ if(/^blob:/i.test(s)){
+  fetch(s).then(function(r){return r.blob();}).then(function(b){
+   if(b.type.indexOf('image/')===0)foto(src);
+   else if(orig)orig(src,true);
+  }).catch(function(){if(orig)orig(src,video);});
+  return;
+ }
+ return orig&&orig(src,video);
+};
+window.rc59Foto=foto;
+})();</script><style id="rc60">
+.mgrid .mvid{width:min(260px,72vw)!important;aspect-ratio:16/10;height:auto!important;min-height:0!important;border-radius:18px;overflow:hidden;background:#232327!important;cursor:pointer;position:relative}
+.mgrid .mvid video{width:100%!important;height:100%!important;object-fit:cover;pointer-events:none!important}
+.mgrid .mvid::after{left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;content:"▶"!important;width:52px!important;height:52px!important;font-size:19px!important;background:rgba(0,0,0,.6)!important;z-index:2}
+.mgrid .mvid.rc55ok::after{content:"▶"!important}
+</style><script>(function(){
+setInterval(function(){
+ document.querySelectorAll('.mvid video').forEach(function(v){
+  v.removeAttribute('controls');v.controls=false;v.removeAttribute('poster');
+ });
+},500);
+var sibuk=false;
+window.addEventListener('click',function(e){
+ var box=e.target.closest&&e.target.closest('.mvid');
+ if(!box)return;
+ var v=box.querySelector('video');
+ if(!v||!v.src||sibuk)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ sibuk=true;setTimeout(function(){sibuk=false;},1200);
+ if(window.AndroidBridge&&AndroidBridge.playVideoB64){
+  fetch(v.src).then(function(r){return r.blob();}).then(function(b){
+   var r=new FileReader();
+   r.onload=function(){AndroidBridge.playVideoB64(String(r.result).split(',')[1]);};
+   r.readAsDataURL(b);
+  }).catch(function(){if(window.rc52Player)window.rc52Player(v.src);});
+ }else if(window.rc52Player){
+  window.rc52Player(v.src);
+ }
+},true);
 })();</script></body>
 </html>

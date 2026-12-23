@@ -17722,5 +17722,22 @@ body.rcm-on #app{border-radius:0;z-index:auto}
 html body::before,html body::after{background:none!important}
 </style>
 <style id="rc-tanpa-oren">html body #app .composer .cbox,html body #app .composer .cbox:focus-within{border-color:var(--border)!important;box-shadow:none!important}</style>
+<style id="rc-mentok">
+/* semua halaman mentok sampai tepi atas, isinya tetap di bawah status bar */
+html.rc-edge body #settings,html.rc-edge body .rcx{top:calc(0px - var(--rc-top))!important}
+html.rc-edge body #login{top:calc(0px - var(--rc-top))!important;padding-top:var(--rc-top)!important}
+html.rc-edge body #settings .sh{padding-top:calc(var(--rc-top) + 12px)!important}
+html.rc-edge body .rcx header{padding-top:calc(var(--rc-top) + 14px)!important}
+</style>
+<script id="rc-mentok-js">(function(){
+/* celah status bar mengikuti warna halaman utama, bukan hitam */
+function warna(){var h=document.documentElement;
+ if(h.classList.contains('rc-edge'))h.style.setProperty('background',getComputedStyle(document.body).backgroundColor,'important');
+ else h.style.removeProperty('background');}
+var o=new MutationObserver(warna);
+o.observe(document.body,{attributes:true,attributeFilter:['class','style','data-theme','data-rc-theme']});
+o.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
+warna();[350,1300,3100].forEach(function(n){setTimeout(warna,n);});
+})();</script>
 </body>
 </html>

@@ -17656,7 +17656,7 @@ addEventListener('resize',place);
 #rcm{transform:none;width:min(80vw,340px)}
 @media (orientation:landscape){#rcm{width:min(46vw,340px)}}
 body.rcm-on{overflow:hidden}
-body.rcm-on #app{position:relative;z-index:331;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
+body.rcm-on #app{z-index:331;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
 html body #rcm-dim{z-index:332;background:rgba(0,0,0,.5)}
 html.rc-light body #rcm-dim{background:rgba(0,0,0,.25)}
 </style>
@@ -17666,10 +17666,25 @@ html body #plusmenu.show{animation:rcPlus .16s ease-out!important}
 @keyframes rcPlus{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 </style>
 <style id="rc-enteng">
+/* cahaya latar dibuat diam: tidak menggambar ulang terus */
+html body,html body::before,html body::after{animation:none!important}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.rcm-on #app{box-shadow:none;will-change:transform}
 body.rcm-on #rcm{will-change:transform}
 html body #rcm-dim{left:0;will-change:transform,opacity}
 </style>
+<script id="rc-tutup">(function(){
+function $i(i){return document.getElementById(i);}
+function tutup(){var m=$i('plusmenu'),mm=$i('modelmenu'),sc=$i('scrim');if(m)m.classList.remove('show');if(mm)mm.classList.remove('show');
+ if(sc&&!document.querySelector('.sheet.show,.pop.show'))sc.classList.remove('show','dim');}
+/* pilih apa pun di menu + : menunya langsung tutup */
+var op=window.pick;window.pick=function(k){tutup();return op.apply(this,arguments);};
+/* halaman baru terbuka: semua menu melayang ikut tutup, panel YouTube juga */
+function halaman(){tutup();var y=$i('yt-panel');if(y)y.classList.remove('show');}
+new MutationObserver(function(l){for(var i=0;i<l.length;i++)for(var j=0;j<l[i].addedNodes.length;j++){var n=l[i].addedNodes[j];if(n.classList&&n.classList.contains('rcx')){halaman();return;}}}).observe(document.body,{childList:true});
+var st=$i('settings'),was=false;
+if(st)new MutationObserver(function(){var on=st.classList.contains('show');if(on&&!was)halaman();was=on;}).observe(st,{attributes:true,attributeFilter:['class']});
+var od=window.openDrawer;window.openDrawer=function(){halaman();return od.apply(this,arguments);};
+})();</script>
 </body>
 </html>

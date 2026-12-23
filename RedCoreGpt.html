@@ -16318,5 +16318,76 @@ setInterval(function(){
   var p=v.play();if(p)p.catch(function(){});
  });
 },600);
+})();</script><style id="rc52">
+video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important}
+#rc52v{position:fixed;inset:0;z-index:100000;background:#000;display:flex;flex-direction:column;color:#fff}
+#rc52v .h{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#161617}
+#rc52v .h b{flex:1;text-align:center;font-size:16px}
+#rc52v .h button{background:none;border:0;color:#fff;font-size:20px;padding:8px;cursor:pointer}
+#rc52v .h .ed{background:#fff;color:#111;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600}
+#rc52v .stage{flex:1;min-height:0;display:grid;place-items:center;background:#000;position:relative}
+#rc52v video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#000}
+#rc52v .big{position:absolute;width:68px;height:68px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:26px;cursor:pointer}
+#rc52v .bar{padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));background:#000}
+#rc52v input[type=range]{width:100%;accent-color:#fff}
+#rc52v .row{display:flex;align-items:center;gap:10px;margin-top:8px}
+#rc52v .row button{background:#26262b;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer;white-space:nowrap}
+#rc52v .tm{font-size:13px;color:#ddd;white-space:nowrap}
+</style><script>(function(){
+function fmt(x){x=Math.floor(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+function player(src){
+ var old=document.getElementById('rc52v');if(old)old.remove();
+ document.querySelectorAll('.mv-browse,#rc-vid').forEach(function(e){e.remove();});
+ var o=document.createElement('div');o.id='rc52v';
+ o.innerHTML='<div class="h"><button data-a="more" aria-label="Lainnya">⋮</button><b>Video</b>'
+ +'<button class="ed" data-a="edit">✎ Edit</button><button data-a="x" aria-label="Tutup">✕</button></div>'
+ +'<div class="stage"><video playsinline preload="auto"></video><button class="big" hidden>▶</button></div>'
+ +'<div class="bar"><input type="range" min="0" max="1000" value="0"><div class="row">'
+ +'<button data-a="play">Jeda</button><span class="tm">0:00 / 0:00</span>'
+ +'<button data-a="mute" style="margin-left:auto">Suara</button>'
+ +'<button data-a="full">Layar penuh</button></div></div>';
+ document.body.appendChild(o);
+ var v=o.querySelector('video'),big=o.querySelector('.big'),rg=o.querySelector('input'),
+     tm=o.querySelector('.tm'),pb=o.querySelector('[data-a=play]');
+ v.controls=false;v.removeAttribute('poster');v.src=src;
+ function sync(){pb.textContent=v.paused?'Putar':'Jeda';big.hidden=!v.paused;
+  tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration);
+  if(v.duration)rg.value=v.currentTime/v.duration*1000;}
+ v.addEventListener('timeupdate',sync);v.addEventListener('loadedmetadata',sync);
+ v.addEventListener('play',sync);v.addEventListener('pause',sync);
+ v.addEventListener('error',function(){
+  o.querySelector('.stage').innerHTML='<div style="padding:28px;text-align:center;line-height:1.6;font-size:15px">Video ini formatnya tidak bisa diputar di aplikasi.<br>Coba kirim ulang sebagai MP4.</div>';
+ });
+ function toggle(){if(v.paused)v.play().catch(function(){});else v.pause();}
+ pb.onclick=toggle;big.onclick=toggle;v.onclick=toggle;
+ rg.oninput=function(){if(v.duration)v.currentTime=rg.value/1000*v.duration;};
+ o.querySelector('[data-a=x]').onclick=function(){v.pause();o.remove();};
+ o.querySelector('[data-a=mute]').onclick=function(){v.muted=!v.muted;this.textContent=v.muted?'Bisukan':'Suara';};
+ o.querySelector('[data-a=full]').onclick=function(){if(o.requestFullscreen)o.requestFullscreen();};
+ o.querySelector('[data-a=more]').onclick=function(){
+  var a=document.createElement('a');a.href=src;a.download='redcore-video.mp4';
+  document.body.appendChild(a);a.click();a.remove();};
+ o.querySelector('[data-a=edit]').onclick=function(){
+  if(window.rcEditMedia){v.pause();o.remove();window.rcEditMedia(src,true,'pen');return;}
+  v.pause();o.remove();
+  var inp=document.getElementById('inp');
+  if(inp){inp.value='Edit video ini: ';inp.focus();if(typeof onType==='function')onType();}
+ };
+ v.play().catch(function(){sync();});
+}
+var orig=window.viewMedia;
+window.viewMedia=function(src,video){if(video)return player(src);return orig&&orig(src,video);};
+window.rc52Player=player;
+/* video di chat: tanpa kontrol Chrome, tanpa sampul ikon */
+setInterval(function(){
+ document.querySelectorAll('video:not(#rc52v video)').forEach(function(v){
+  if(v.controls)v.controls=false;
+  if(v.hasAttribute('poster'))v.removeAttribute('poster');
+ });
+},700);
+document.addEventListener('click',function(e){
+ var v=e.target.closest&&e.target.closest('.mvid video');
+ if(v&&(v.currentSrc||v.src)){e.preventDefault();e.stopPropagation();player(v.currentSrc||v.src);}
+},true);
 })();</script></body>
 </html>

@@ -2889,10 +2889,13 @@ async function generate(chat, extraParts) {
   const yt = lastU && /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(lastU.text || '');
   if (yt && contents.length) contents[contents.length - 1].parts.push({ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + yt[1] } });
   const modelName = S.web ? CFG.modelTools : CFG.model;
-  let full = '', failed = null, webErr = ''; TH = ''; LIVE = '';
+  let full = '', failed = null, webErr = ''; TH = ''; LIVE = ''; let tampil = 0, antre = 0;
+  function tulisLagi() {
+    if (!PEND) { PEND = () => { PEND = null; MDI = -1; { tampil = Math.min(full.length, tampil + Math.max(3, Math.ceil((full.length - tampil) / 6))); const _t = full.slice(0, tampil); if (tampil < full.length && !antre) antre = setTimeout(() => { antre = 0; if (holder.isConnected && holder.querySelector('.cursor') && PEND == null) { full && tulisLagi(); } }, 50); const _html = liveHTML(full) + '<div class="body">' + md(_t) + '<span class="cursor"></span></div>'; if (window.rcPaint) window.rcPaint(holder, _html); else holder.innerHTML = _html; } { const _p = holder.querySelectorAll('.codebox pre'); if (_p.length) _p[_p.length - 1].scrollTop = 1e9; } if (box.scrollHeight - box.scrollTop - box.clientHeight < 260) box.scrollTop = box.scrollHeight; }; setTimeout(() => { if (PEND && !PRESS) PEND(); }, Math.min(420, 110 + (full.length >> 6))); }
+  }
   const run = () => (S.provider && S.provider !== 'gemini' ? streamOpenAI.bind(null, S.provider, providerModel(S.provider)) : streamCall.bind(null, modelName))(contents, abortCtl.signal, delta => {
     full += delta; LIVE = full; rsLive(); if (call && call.feed) feedPush(call.feed, delta);
-    if (!PEND) { PEND = () => { PEND = null; MDI = -1; { const _html = liveHTML(full) + '<div class="body">' + md(full) + '<span class="cursor"></span></div>'; if (window.rcPaint) window.rcPaint(holder, _html); else holder.innerHTML = _html; } { const _p = holder.querySelectorAll('.codebox pre'); if (_p.length) _p[_p.length - 1].scrollTop = 1e9; } if (box.scrollHeight - box.scrollTop - box.clientHeight < 260) box.scrollTop = box.scrollHeight; }; setTimeout(() => { if (PEND && !PRESS) PEND(); }, Math.min(420, 110 + (full.length >> 6))); }
+    tulisLagi();
   });
   const plain = () => {
     let c2 = contents;
@@ -4800,7 +4803,7 @@ function prevMenu() { $('prev-menu').classList.toggle('hidden'); }
 function rsTool(s) {
   const [i, n] = s.split(':').map(Number), c = curChat(), m = i < 0 ? { text: LIVE } : c && c.messages[i], b = m && blocksOf(m.text)[n]; if (!b) return;
   const pan = document.querySelector('#rs .rs-pan'); if (!pan) return;
-  pan.innerHTML = '<div class="rs-h"><button onclick="openRingkasan(' + i + ')" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="rs-t">' + esc((i < 0 ? 'Menulis ' : 'Membuat ') + fileNameFor(b.lang, b.code, n + 1)) + '</span></div><div class="rs-l"><div class="rs-sub">Permintaan</div><pre class="rs-code">' + esc(b.code) + '</pre></div>';
+  pan.innerHTML = '<div class="rs-h"><button onclick="openRingkasan(' + i + ')" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="rs-t">' + esc((i < 0 ? 'Menulis ' : 'Membuat ') + fileNameFor(b.lang, b.code, n + 1)) + '</span></div><div class="rs-l"><div class="rs-sub">Permintaan</div><pre class="rs-code">' + esc(b.code) + '</pre><div class="rs-sub">Respons</div><pre class="rs-code">' + esc((i < 0 ? 'Sedang ditulis: ' : 'File dibuat: ') + fileNameFor(b.lang, b.code, n + 1) + ' (' + b.code.split('\n').length + ' baris)') + '</pre></div>';
 }
 
 /* ===== PATCH v2: klik delegasi, TTS bertahap, ringkasan ===== */
@@ -4844,11 +4847,16 @@ function rsLive() {
   l.innerHTML = rsBody({ text: LIVE, th: TH }, -1);
   l.scrollTop = y;
 }
+function rsJudul(m) {
+  const d = stepsOf(m.th).length, f = blocksOf(m.text).length, a = [];
+  if (d) a.push(d + ' langkah'); if (f) a.push('membuat ' + f + ' file');
+  const t = a.join(', '); return t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Ringkasan';
+}
 function openRingkasan(i) {
   const c = curChat(), m = i < 0 ? { text: LIVE, th: TH } : c && c.messages[i]; if (!m) return; closeRingkasan();
   const h = rsBody(m, i);
   const d = document.createElement('div'); d.id = 'rs';
-  d.innerHTML = '<div class="rs-dim" onclick="closeRingkasan()"></div><div class="rs-pan"><div class="rs-h"><button onclick="closeRingkasan()" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="rs-t">Ringkasan</span></div><div class="rs-l">' + h + '</div></div>';
+  d.innerHTML = '<div class="rs-dim" onclick="closeRingkasan()"></div><div class="rs-pan"><div class="rs-h"><button onclick="closeRingkasan()" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="rs-t">' + esc(rsJudul(m)) + '</span></div><div class="rs-l">' + h + '</div></div>';
   if (i < 0) d.dataset.live = 1;
   document.body.appendChild(d);
 }
@@ -14379,31 +14387,46 @@ html body #modelmenu{overflow-y:auto;overscroll-behavior:contain}
     return '<button class="mdl-item ' + (on ? 'cur' : '') + '" onclick="chooseModel(\'' + x.n + '\')"><div><b>' + x.n + '</b>' +
       (x.tag ? '<span class="tag">' + x.tag + '</span>' : '') + '<small>' + x.d + '</small></div>' + (on ? '<span style="color:#7fb0ff">✓</span>' : '') + '</button>';
   }
-  function view(more) {
+  function head(t) { return '<button class="mrow mhead" data-go="back"><b>← ' + t + '</b></button><div class="msep"></div>'; }
+  function view(mode) {
     var m = $('modelmenu');
     var main = MODELS.filter(function (x) { return MAIN.indexOf(x.n) >= 0 || x.n === S.model; });
-    if (!more) {
-      m.innerHTML = main.map(row).join('') + '<div class="msep"></div>' +
-        '<button class="mrow" data-go="more">Model lainnya <span>' + (MODELS.length - main.length) + ' model ' + IC.chev + '</span></button>' +
-        '<button class="mrow" data-go="effort">Upaya <span>' + esc(S.effort) + ' ' + IC.chev + '</span></button>';
-    } else {
+    if (mode === 'effort') {
+      m.innerHTML = head('Upaya') + ['Rendah', 'Sedang', 'Tinggi', 'Ekstra', 'Maks'].map(function (n) {
+        var on = S.effort === n;
+        return '<button class="mdl-item ' + (on ? 'cur' : '') + '" data-eff="' + n + '"><div><b>' + n + '</b>' + (n === 'Sedang' ? '<span class="tag">Direkomendasikan</span>' : '') + '</div>' + (on ? '<span class="mcek">✓</span>' : '') + '</button>';
+      }).join('') + '<div class="mfoot">Upaya yang lebih tinggi berarti respons lebih menyeluruh, tetapi butuh waktu lebih lama.</div>';
+    } else if (mode === 'more') {
       var rest = MODELS.filter(function (x) { return main.indexOf(x) < 0; }).sort(function (a, b) { return (a.lock || 0) - (b.lock || 0); });
-      m.innerHTML = '<button class="mrow" data-go="back"><b>← Model lainnya</b></button><div class="msep"></div>' +
-        [['RedCoreGpt', false], ['Nexara', true]].map(function (g) {
-          var list = rest.filter(function (x) { return !!x.prov === g[1]; });
-          return list.length ? '<div class="mgrp">' + g[0] + '</div>' + list.map(row).join('') : '';
-        }).join('');
+      m.innerHTML = head('Model lainnya') + [['RedCoreGpt', false], ['Nexara', true]].map(function (g) {
+        var list = rest.filter(function (x) { return !!x.prov === g[1]; });
+        return list.length ? '<div class="mgrp">' + g[0] + '</div>' + list.map(row).join('') : '';
+      }).join('');
+    } else {
+      m.innerHTML = main.map(row).join('') + '<div class="msep"></div>' +
+        '<button class="mrow" data-go="effort">Upaya <span>' + esc(S.effort) + ' ' + IC.chev + '</span></button><div class="msep"></div>' +
+        '<button class="mrow" data-go="more">Model lainnya <span>' + IC.chev + '</span></button>';
     }
     m.scrollTop = 0;
   }
+  /* kotak menu menempel tepat di atas kotak ketik, sejajar tombol model */
+  function posisi() {
+    var m = $('modelmenu'), c = $('composer'), b = $('modelpill'); if (!c || !b) return;
+    var base = document.documentElement.classList.contains('rc-edge') ? document.body.getBoundingClientRect() : { left: 0, bottom: innerHeight, width: innerWidth };
+    var w = Math.min(300, base.width - 24);
+    m.style.setProperty('--mw', w + 'px');
+    m.style.setProperty('--ml', Math.max(12, Math.min(b.getBoundingClientRect().left - base.left + 16, base.width - w - 12)) + 'px');
+    m.style.setProperty('--mb', (base.bottom - c.getBoundingClientRect().top + 6) + 'px');
+  }
   window.openModelMenu = function (e) {
-    e.stopPropagation(); closeAll(); view(false);
+    e.stopPropagation(); closeAll(); view(); posisi();
     $('scrim').classList.add('show'); $('modelmenu').classList.add('show');
   };
   $('modelmenu').addEventListener('click', function (e) {
+    var f = e.target.closest('[data-eff]'); if (f) { e.stopPropagation(); setEffort(f.dataset.eff); return; }
     var b = e.target.closest('[data-go]'); if (!b) return;
     e.stopPropagation();
-    if (b.dataset.go === 'effort') { openSheet('effort'); renderEffort(); } else view(b.dataset.go === 'more');
+    view(b.dataset.go);
   });
 })();
 </script>
@@ -17140,14 +17163,16 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
       h += row('chat', ic('M21 11.500a8.500 8.500 0 0 1-12.300 7.600L3 21l1.900-5.700A8.500 8.500 0 1 1 21 11.500z'), 'Chat')
         + row('proj', ic('M7 3h10M5 6.500h14M5 10h14l-1.300 9a2 2 0 0 1-2 2H8.300a2 2 0 0 1-2-2z'), 'Proyek')
         + row('code', I.code, 'Code')
-        + row('lib', ic('M9 7h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM4 16V6a2 2 0 0 1 2-2h9'), 'Artefak');
+        + row('lib', ic('M9 7h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM4 16V6a2 2 0 0 1 2-2h9'), 'Artefak')
+        + row('conn', I.plug, 'Konektor')
+        + row('jam', I.clock, 'Jam dan pengingat');
     }
     h += '<button type="button" class="l" data-a="find">Terbaru' + ic('M4 7h16M7 12h10M10 17h4') + '</button>';
     var item = function (c) { return '<button type="button" class="r' + (c.id === S.cur ? ' on' : '') + '" data-c="' + c.id + '"><span>' + esc(c.title || 'Chat baru') + '</span></button>'; };
     h += list.slice(0, inp.value ? shown : 3).map(item).join('') || '<div class="l">Belum ada obrolan</div>';
-    if (!inp.value) {
+    if (!inp.value && list.length > 3) {
       h += '<button type="button" class="l lain' + (all ? '' : ' shut') + '" data-a="all" aria-expanded="' + all + '">Lainnya' + I.down + '</button>';
-      if (all) h += list.slice(3, shown).map(item).join('') + row('conn', I.plug, 'Konektor') + row('jam', I.clock, 'Jam dan pengingat');
+      if (all) h += list.slice(3, shown).map(item).join('');
     }
     box.innerHTML = h; box.scrollTop = y;
     var n = dispName();
@@ -17766,6 +17791,57 @@ html body .pop.show{animation:rcMuncul .18s ease-out}
 html body button{transition:transform .12s ease-out,opacity .12s ease-out}
 html body button:active{transform:scale(.96);opacity:.85}
 @media (prefers-reduced-motion:reduce){html body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style id="rc-menu-model">
+html body #modelmenu{left:var(--ml,12px)!important;right:auto!important;bottom:var(--mb,120px)!important;top:auto!important;margin:0!important;width:var(--mw,300px)!important;max-height:68vh!important;padding:8px!important;background:#2f2f31!important;border:1px solid #444448!important;border-radius:24px!important;overflow-y:auto!important}
+html body #modelmenu .mdl-item,html body #modelmenu .mrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px!important;border:0;border-radius:16px;background:none;color:#fff;text-align:left;font-size:15px}
+html body #modelmenu .mdl-item b,html body #modelmenu .mrow b{font-weight:500}
+html body #modelmenu .mdl-item small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:#a7a7ad}
+html body #modelmenu .mdl-item.cur{background:#2b3648!important}
+html body #modelmenu .mdl-item.cur b,html body #modelmenu .mdl-item.cur small,html body #modelmenu .mcek{color:#6cb0ff}
+html body #modelmenu .tag{margin-left:8px;padding:2px 8px;border-radius:999px;background:#3b3b40;color:#c4c4ca;font-size:11px;font-weight:600}
+html body #modelmenu .msep{margin:6px 8px;background:#47474c}
+html body #modelmenu .mhead{justify-content:flex-start}
+html body #modelmenu .mfoot{padding:8px 12px 6px;font-size:12.5px;line-height:1.4;color:#a7a7ad}
+</style>
+<style id="rc-lengkung">
+/* lengkungan disamakan dengan panel kiri */
+html body .sgrp,html body .rcx .box,html body .card,html body .plancard,html body .dialog,html body #modelmenu,html body .pop,html body #plusmenu,html body .composer .cbox{border-radius:26px!important}
+html body .sgrp,html body .rcx .box,html body .plancard{overflow:hidden}
+html body .sheet{border-radius:30px 30px 0 0!important}
+html body pre,html body .fcard,html body textarea,html body .qris-box{border-radius:20px!important}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]),html body select{border-radius:18px!important}
+html body .topbar button,html body .btn,html body #toasts>*{border-radius:999px!important}
+</style>
+<style id="rc-ringkas">
+/* kotak ringkasan di tengah layar dengan garis waktu */
+html body div#rs div.rs-pan.rs-pan.rs-pan{left:10px!important;right:10px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;animation:none!important;height:auto!important;max-height:76%!important;max-width:520px;margin:0 auto!important;background:#222224!important;border:1px solid #38383d!important;border-radius:28px!important;padding:14px 16px 18px!important}
+html body #rs .rs-l{flex:0 1 auto;min-height:0;overflow-y:auto}
+html body #rs .rs-t{line-height:1.35}
+html body #rs .rs-tool,html body #rs .rs-step,html body #rs .rs-b{position:relative;min-height:50px;align-items:center}
+html body #rs .rs-l>.rs-step:not(:last-child)::before{content:"";display:block;position:absolute;left:13px;top:38px;bottom:-12px;width:1px;height:auto;margin:0;border-radius:0;background:#46464c}
+html body #rs .rs-b::before{display:none}
+html body #rs .rs-b.ok>div::before{content:"✓";display:inline-block;width:24px;color:#4cc38a}
+html body #rs .rs-code{white-space:pre-wrap;word-break:break-all;background:#1b1b1d;border:1px solid #3a3a40;border-radius:16px;padding:12px;font-size:13px;max-height:34vh;overflow:auto}
+html body #rs .rs-sub{margin:12px 0 8px;font-weight:600;color:#a7a7ad}
+</style>
+<style id="rc-ringkas-polos">
+/* baris file polos, satu baris, menyatu dengan garis waktu */
+html body div#rs .rs-l>.rs-tool.rs-tool{background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;min-height:52px!important;display:flex!important;align-items:center;gap:14px;box-shadow:none!important}
+html body div#rs .rs-tool>*:not(.ic):not(svg):first-of-type{background:none!important}
+html body div#rs .rs-tool small,html body div#rs .rs-tool em,html body div#rs .rs-tool [class*=badge],html body div#rs .rs-tool [class*=chip],html body div#rs .rs-tool [class*=meta]{display:none!important}
+html body div#rs .rs-tool span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+html body div#rs .rs-tool>:first-child{width:24px!important;height:24px!important;min-width:24px;padding:0!important;border:0!important}
+/* tombol ringkasan di chat: teks tipis dengan panah, tanpa kotak */
+html body #chat button.stl{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;max-width:100%;display:flex;align-items:center;gap:8px;color:var(--text2)!important}
+html body #chat button.stl>svg:first-child{display:none}
+html body #chat button.stl span:not(.dots){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+</style>
+<style id="rc-ringkas-bersih">
+html body div#rs .rs-pan::before,html body div#rs .rs-pan::after,html body div#rs .rs-pan [class*=grab],html body div#rs .rs-pan [class*=handle]{display:none!important}
+html body div#rs .rs-h{border:0!important}
+html body div#rs .rs-b small,html body div#rs .rs-b p,html body div#rs .rs-b div div{display:none!important}
+html body #chat .rc-live .cursor{animation:none!important}
 </style>
 </body>
 </html>

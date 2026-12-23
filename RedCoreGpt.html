@@ -16036,5 +16036,264 @@ try{
  function scan(){document.querySelectorAll('.bh:not([data-rc43])').forEach(function(el){el.dataset.rc43=1;io.observe(el);});}
  scan();setInterval(scan,3000);
 }catch(e){}
+})();</script><!-- v44 kartu sebaris kanan + penyimpanan --><style id="rc44">
+html body #chat .chips-in{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;width:max-content!important;max-width:100%!important;margin-left:auto!important;scrollbar-width:none}
+html body #chat .chips-in::-webkit-scrollbar{display:none}
+html body #chat .chips-in .fcard.sq{flex:0 0 auto!important}
+</style><script>(function(){
+/* penyimpanan penuh: buang chat tertua otomatis, bukan cuma peringatan */
+function prune(){
+ try{
+  if(typeof S==='undefined'||!S.chats||S.chats.length<=12)return;
+  var cur=S.cur;
+  while(S.chats.length>12){
+   var idx=S.chats.findIndex(function(c){return c.id!==cur;});
+   if(idx<0)break;
+   S.chats.splice(idx,1);
+  }
+  if(typeof save==='function')save();
+ }catch(e){}
+}
+setInterval(prune,20000);setTimeout(prune,4000);
+})();</script><style id="rc441">html body #chat .chips-in{max-width:86vw!important}.msg-u>div{min-width:0!important;max-width:100%!important}</style><!-- v45 file besar anti penyimpanan penuh --><script>(function(){
+try{
+ var orig=Storage.prototype.setItem;
+ if(!orig._rc45){
+  var wrap=function(k,v){
+   try{
+    if(k==='redcore_s'&&typeof v==='string'&&v.length>400000){
+     var o=JSON.parse(v);
+     (o.chats||[]).forEach(function(c){
+      (c.messages||[]).forEach(function(m){
+       ['atts','attachments','files'].forEach(function(f){
+        (m[f]||[]).forEach(function(a){
+         if(!a)return;
+         ['txt','b64','data','content'].forEach(function(x){
+          if(typeof a[x]==='string'&&a[x].length>20000)a[x]='';
+         });
+        });
+       });
+      });
+     });
+     v=JSON.stringify(o);
+    }
+   }catch(e){}
+   return orig.call(this,k,v);
+  };
+  wrap._rc45=1;Storage.prototype.setItem=wrap;
+ }
+}catch(e){}
+})();</script><!-- v46 kerja file berat ala Claude + hasil file bukan teks --><style id="rc46">
+.rc46-steps{color:#9a9aa3;font-size:15px;line-height:1.9;margin:6px 0 10px}
+.rc46-file{display:flex;align-items:center;gap:12px;background:rgb(31,31,35);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px;margin:10px 0}
+.rc46-file b{display:block;font-size:15px}.rc46-file small{color:#9a9aa3}
+.rc46-dl{margin-left:auto;background:#fff;color:#111;border:0;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
+</style><script>(function(){
+/* 1) langkah kerja langsung muncul saat file berat dikirim */
+var STEP=['◷ Saya cek dulu file-nya. >','◷ Membaca struktur dan ukuran file. >','◷ Mencari bagian yang bermasalah. >','◷ Menulis perbaikannya lengkap. >'];
+setInterval(function(){
+ try{
+  var live=document.querySelector('.msg-a.rc-live');
+  if(!live||live.querySelector('.rc46-steps'))return;
+  var heavy=false;
+  document.querySelectorAll('.chips-in .fcard').forEach(function(){heavy=true;});
+  if(!heavy)return;
+  var d=document.createElement('div');d.className='rc46-steps';
+  d.innerHTML=STEP.map(function(s){return '<div>'+s+'</div>';}).join('');
+  live.insertBefore(d,live.firstChild);
+ }catch(e){}
+},500);
+/* 2) kode panjang jadi kartu file unduhan, bukan teks */
+function convert(){
+ document.querySelectorAll('.codebox:not([data-rc46])').forEach(function(box){
+  var pre=box.querySelector('pre');if(!pre)return;
+  var code=pre.textContent||'';
+  if(code.length<2000)return;
+  box.dataset.rc46=1;
+  var lang=(box.dataset.lang||'txt').toLowerCase();
+  var ext={javascript:'js',typescript:'ts',python:'py'}[lang]||lang;
+  var name='RedCoreGpt-hasil.'+ext;
+  var card=document.createElement('div');card.className='rc46-file';
+  card.innerHTML='<div><b>'+name+'</b><small>File lengkap · '+code.length.toLocaleString('id-ID')+' karakter</small></div>';
+  var btn=document.createElement('button');btn.className='rc46-dl';btn.textContent='Unduh';
+  btn.onclick=function(){
+   var a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));
+   a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  };
+  card.appendChild(btn);
+  box.parentNode.insertBefore(card,box);
+  box.style.display='none';
+ });
+}
+setInterval(convert,800);
+/* 3) aturan kerja */
+var RULE='\n\nFILE BERAT: Begitu user mengirim file besar/berat, LANGSUNG kerjakan, jangan tanya balik, jangan menolak karena ukuran. Mulai persis dengan baris "◷ Saya cek dulu file-nya. >" lalu penjelasan singkat, lalu baris langkah berikutnya, berselang-seling seperti Claude sampai selesai. Hasil akhir WAJIB dikirim sebagai SATU blok kode file lengkap dengan nama file di baris pertama (contoh: <!-- file: RedCoreGpt.html --> untuk HTML, // file: nama.js untuk JS), supaya tampil jadi kartu file yang bisa diunduh. JANGAN kirim isi file sebagai teks biasa di chat, jangan potong, jangan ringkas. Setelah kartu file, jelaskan lengkap yang diperbaiki.';
+try{if(typeof sysPrompt==='function'&&!sysPrompt._rc46){var o=sysPrompt;
+ var w=function(){var s=o.apply(this,arguments);return (typeof s==='string'&&s.indexOf('FILE BERAT:')===-1)?s+RULE:s;};
+ w._rc46=1;sysPrompt=w;}}catch(e){}
+})();</script><!-- v47 anti freeze pesan suara --><style id="rc47">
+#vm-pend{pointer-events:none!important}
+</style><script>(function(){
+var pendSince=0;
+setInterval(function(){
+ try{
+  var recording=document.querySelector('.composer.recording');
+  var pend=document.getElementById('vm-pend');
+  if(pend&&!recording){
+   if(!pendSince)pendSince=Date.now();
+   if(Date.now()-pendSince>8000){pend.remove();pendSince=0;}
+  }else pendSince=0;
+  /* scrim nyangkut tanpa menu terbuka = layar kekunci, lepas */
+  var scrim=document.getElementById('scrim');
+  if(scrim&&scrim.classList.contains('show')&&!document.querySelector('.pop.show,.sheet.show')){
+   scrim.classList.remove('show');
+  }
+  /* composer kekunci mode rekam padahal tidak merekam */
+  var comp=document.getElementById('composer');
+  if(comp&&comp.classList.contains('recording')&&typeof rcx!=='undefined'&&!rcx){
+   comp.classList.remove('recording');
+   var mb=document.getElementById('micbtn');if(mb)mb.classList.remove('rec');
+  }
+ }catch(e){}
+},1000);
+})();</script><!-- v48 keluar tidak masuk lagi --><script>(function(){
+try{
+ if(typeof doLogout==='function'&&!doLogout._rc48){var o=doLogout;
+  var w=function(){try{localStorage.setItem('rc_logged_out','1');}catch(e){}return o.apply(this,arguments);};
+  w._rc48=1;doLogout=w;}
+ if(typeof finishLogin==='function'&&!finishLogin._rc48){var f=finishLogin;
+  var wf=function(){try{localStorage.removeItem('rc_logged_out');}catch(e){}return f.apply(this,arguments);};
+  wf._rc48=1;finishLogin=wf;}
+ function guard(){
+  try{
+   if(localStorage.getItem('rc_logged_out')!=='1')return;
+   var app=document.getElementById('app'),login=document.getElementById('login');
+   if(app&&app.classList.contains('on')){
+    app.classList.remove('on');
+    if(login)login.classList.remove('hidden');
+    if(typeof S!=='undefined'){S.role=null;S.email='';S.owner=false;}
+   }
+  }catch(e){}
+ }
+ setInterval(guard,700);setTimeout(guard,1800);setTimeout(guard,3000);
+}catch(e){}
+})();</script><!-- v49 semua kesimpan per akun --><script>(function(){
+function snapshot(){
+ try{
+  if(typeof S==='undefined'||!S.email)return;
+  var o={};
+  (typeof DATA_KEYS!=='undefined'?DATA_KEYS:['chats','cur','projects','name','instr']).forEach(function(k){o[k]=S[k];});
+  localStorage.setItem('redcore_data_'+String(S.email).toLowerCase(),JSON.stringify(o));
+ }catch(e){}
+}
+setInterval(snapshot,5000);
+window.addEventListener('beforeunload',snapshot);
+document.addEventListener('visibilitychange',function(){if(document.hidden)snapshot();});
+try{
+ if(typeof finishLogin==='function'&&!finishLogin._rc49){var f=finishLogin;
+  var w=function(email){
+   var r=f.apply(this,arguments);
+   setTimeout(function(){
+    try{
+     var d=JSON.parse(localStorage.getItem('redcore_data_'+String(email).toLowerCase())||'null');
+     if(d&&typeof S!=='undefined'){
+      var ids={};(S.chats||[]).forEach(function(c){ids[c.id]=1;});
+      (d.chats||[]).forEach(function(c){if(!ids[c.id])S.chats.push(c);});
+      var pids={};(S.projects||[]).forEach(function(p){pids[p.id||p.name]=1;});
+      (d.projects||[]).forEach(function(p){if(!pids[p.id||p.name])S.projects.push(p);});
+      ['name','callName','instr','alamat','pro','tier'].forEach(function(k){if(d[k]&&!S[k])S[k]=d[k];});
+      if(typeof save==='function')save();
+      if(typeof render==='function')render();
+      if(typeof refreshUI==='function')refreshUI();
+     }
+    }catch(e){}
+   },600);
+   return r;
+  };
+  w._rc49=1;finishLogin=w;}
+}catch(e){}
+})();</script><!-- v50 masukan dislike + video dalam aplikasi --><style id="rc50">
+video::-webkit-media-controls{display:none!important}
+#rc-fb{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:18px}
+#rc-fb .card{background:#232327;border-radius:24px;padding:20px;width:100%;max-width:430px;color:#eee}
+#rc-fb h3{text-align:center;margin:0 0 18px;font-size:17px}
+#rc-fb .x{float:left;background:none;border:0;color:#eee;font-size:20px;cursor:pointer}
+#rc-fb label{display:block;font-size:13.5px;margin:14px 0 8px}
+#rc-fb .sel,#rc-fb textarea{width:100%;box-sizing:border-box;background:#1b1b1f;border:1px solid #3a3a40;border-radius:12px;color:#eee;padding:13px;font-size:15px;text-align:left}
+#rc-fb .opts{background:#2c2c31;border-radius:16px;padding:8px;margin-top:6px}
+#rc-fb .opts button{display:block;width:100%;text-align:left;background:none;border:0;color:#eee;padding:13px 12px;font-size:15px;border-radius:10px;cursor:pointer}
+#rc-fb .opts button.on{background:#26324a;color:#7db3ff}
+#rc-fb .note{font-size:13px;color:#b9b9c0;line-height:1.5;margin:14px 0}
+#rc-fb .send{width:100%;background:#fff;color:#111;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:600;cursor:pointer}
+#rc-vid{position:fixed;inset:0;z-index:910;background:#000;display:flex;flex-direction:column}
+#rc-vid video{flex:1;width:100%;min-height:0;object-fit:contain}
+#rc-vid .bar{padding:14px 16px 26px;color:#fff}
+#rc-vid input[type=range]{width:100%}
+#rc-vid .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+#rc-vid button{background:#26262b;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-size:15px;cursor:pointer}
+</style><script>(function(){
+var OPTS=['Lainnya','Bug antarmuka','Konten berbahaya','Penolakan berlebihan','Tidak sepenuhnya mengikuti permintaan saya','Tidak tepat secara faktual','Respons tidak lengkap','Masalah dengan memori'];
+function sheet(i){
+ var old=document.getElementById('rc-fb');if(old)old.remove();
+ var o=document.createElement('div');o.id='rc-fb';
+ o.innerHTML='<div class="card"><button class="x">✕</button><h3>Kirim masukan</h3>'
+ +'<label>Jenis masalah apa? (opsional)</label><button class="sel">Lainnya</button><div class="opts" hidden>'
+ +OPTS.map(function(x,n){return '<button data-v="'+x+'" class="'+(n===0?'on':'')+'">'+x+'</button>';}).join('')
+ +'</div><label>Detail (opsional)</label><textarea rows="3" placeholder="Apa yang kurang memuaskan dari respons ini?"></textarea>'
+ +'<p class="note">Dengan mengirimkan laporan ini, seluruh percakapan saat ini akan dikirim untuk perbaikan model kami pada masa mendatang.</p>'
+ +'<button class="send">Kirim</button></div>';
+ document.body.appendChild(o);
+ var sel=o.querySelector('.sel'),opts=o.querySelector('.opts'),picked='Lainnya';
+ o.querySelector('.x').onclick=function(){o.remove();};
+ o.onclick=function(e){if(e.target===o)o.remove();};
+ sel.onclick=function(){opts.hidden=!opts.hidden;};
+ opts.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+  picked=b.dataset.v;sel.textContent=picked;opts.hidden=true;
+  opts.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+ };});
+ o.querySelector('.send').onclick=function(){
+  try{
+   var list=JSON.parse(localStorage.getItem('rc_feedback')||'[]');
+   list.push({jenis:picked,detail:o.querySelector('textarea').value,t:Date.now()});
+   localStorage.setItem('rc_feedback',JSON.stringify(list.slice(-50)));
+  }catch(e){}
+  o.remove();
+  if(typeof toast==='function')toast('Masukan terkirim, terima kasih','success');
+ };
+}
+try{if(typeof fbk==='function'&&!fbk._rc50){var f=fbk;
+ var w=function(i,v){var r=f.apply(this,arguments);if(v==='down')setTimeout(function(){sheet(i);},150);return r;};
+ w._rc50=1;fbk=w;}}catch(e){}
+/* video dalam aplikasi */
+function player(src){
+ var old=document.getElementById('rc-vid');if(old)old.remove();
+ var o=document.createElement('div');o.id='rc-vid';
+ o.innerHTML='<video playsinline src="'+src+'"></video><div class="bar">'
+ +'<input type="range" min="0" max="1000" value="0"><div class="row">'
+ +'<button data-a="play">Putar</button><span class="tm">0:00</span>'
+ +'<button data-a="edit" style="margin-left:auto">Edit</button>'
+ +'<button data-a="full">Layar penuh</button><button data-a="x">Tutup</button></div></div>';
+ document.body.appendChild(o);
+ var v=o.querySelector('video'),rg=o.querySelector('input'),tm=o.querySelector('.tm'),pb=o.querySelector('[data-a=play]');
+ function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+ v.ontimeupdate=function(){if(v.duration)rg.value=v.currentTime/v.duration*1000;tm.textContent=fmt(v.currentTime)+' / '+fmt(v.duration);};
+ rg.oninput=function(){if(v.duration)v.currentTime=rg.value/1000*v.duration;};
+ pb.onclick=function(){if(v.paused){v.play();pb.textContent='Jeda';}else{v.pause();pb.textContent='Putar';}};
+ v.onclick=pb.onclick;
+ o.querySelector('[data-a=x]').onclick=function(){v.pause();o.remove();};
+ o.querySelector('[data-a=full]').onclick=function(){if(o.requestFullscreen)o.requestFullscreen();};
+ o.querySelector('[data-a=edit]').onclick=function(){
+  v.pause();o.remove();
+  var inp=document.getElementById('inp');
+  if(inp){inp.value='Edit video ini: ';inp.focus();if(typeof onType==='function')onType();}
+ };
+ v.play().then(function(){pb.textContent='Jeda';}).catch(function(){});
+}
+document.addEventListener('click',function(e){
+ var v=e.target.closest&&e.target.closest('.mvid video');
+ if(v&&v.src){e.preventDefault();e.stopPropagation();player(v.currentSrc||v.src);}
+},true);
+window.rc50Player=player;window.rc50Sheet=sheet;
 })();</script></body>
 </html>

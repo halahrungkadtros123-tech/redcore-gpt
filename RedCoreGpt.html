@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>/* penjaga beban: kerja rutin dijeda saat layar digeser atau aplikasi di latar */
+(function(){var sibuk=0;['touchmove','scroll'].forEach(function(n){addEventListener(n,function(){sibuk=Date.now()+250},{passive:true,capture:true})});
+window.rcTik=function(f,ms){return setInterval(function(){if(!document.hidden&&Date.now()>sibuk)f()},ms)};
+document.addEventListener('visibilitychange',function(){document.documentElement.classList.toggle('rc-diam',document.hidden)});})();</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#17171a">
@@ -15858,7 +15863,7 @@ function build(){
  render();row.parentNode.insertBefore(box,row.nextSibling);
  row.onclick=function(){box.classList.toggle('open');render();};
 }
-setInterval(build,700);setTimeout(build,1000);
+rcTik(build,700);setTimeout(build,1000);
 })();</script><!-- v16 upaya gratis di semua tempat --><script>(function(){
 window.setEffort=function(e){if(typeof S!=='undefined'){S.effort=e;if(typeof save==='function')save();}if(typeof closeAll==='function')closeAll();if(typeof refreshUI==='function')refreshUI();};
 window.renderEffort=function(){
@@ -15906,7 +15911,7 @@ setTimeout(addPlus,900);
  document.querySelectorAll('h1,h2,h3,div,span').forEach(function(e){
   if(e.children.length===0&&e.textContent.trim()==='Teks ditempel')e.textContent='Konten yang ditempel';
  });
-}setInterval(fix,600);setTimeout(fix,800);})();</script><!-- v17.1 --><style id="rc171">.fcard.fc-paste .pm{background:transparent!important;border-radius:0!important;padding:0!important;box-shadow:none!important}.fcard.fc-paste{border-radius:18px!important}</style><script>(function(){function fix(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.trim()==='Teks ditempel')n.nodeValue=n.nodeValue.replace('Teks ditempel','Konten yang ditempel');}}setInterval(fix,600);})();</script><style id="rc172">#attach{background:none!important;box-shadow:none!important}.fcard.fc-paste{background:#26262b!important}</style><style id="rc173">#attach{position:relative!important;z-index:6!important}.cbox{z-index:0!important}</style><style id="rc174">#composer::before{display:none!important}</style><style id="rc175">#attach{border-radius:0!important;overflow:visible!important}</style><style id="rc176">.fcard.fc-paste .pm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;border:0!important;height:auto!important;max-height:none!important}</style><style id="rc177">.fcard .x,.fcard .x *{color:#111!important;fill:#111!important;stroke:#111!important;font-weight:700!important}</style><style id="rc178">html body #attach .fcard button.x{color:#111!important;font-size:14px!important}</style><script>(function(){function fix(){document.querySelectorAll('#attach .fcard .x').forEach(function(e){e.style.setProperty('color','#111','important');e.style.setProperty('font-size','14px','important');});}setInterval(fix,500);})();</script><!-- v18 tempel instan tanpa potong --><style id="rc18">
+}rcTik(fix,600);setTimeout(fix,800);})();</script><!-- v17.1 --><style id="rc171">.fcard.fc-paste .pm{background:transparent!important;border-radius:0!important;padding:0!important;box-shadow:none!important}.fcard.fc-paste{border-radius:18px!important}</style><script>(function(){function fix(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(n.nodeValue.trim()==='Teks ditempel')n.nodeValue=n.nodeValue.replace('Teks ditempel','Konten yang ditempel');}}rcTik(fix,600);})();</script><style id="rc172">#attach{background:none!important;box-shadow:none!important}.fcard.fc-paste{background:#26262b!important}</style><style id="rc173">#attach{position:relative!important;z-index:6!important}.cbox{z-index:0!important}</style><style id="rc174">#composer::before{display:none!important}</style><style id="rc175">#attach{border-radius:0!important;overflow:visible!important}</style><style id="rc176">.fcard.fc-paste .pm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;border:0!important;height:auto!important;max-height:none!important}</style><style id="rc177">.fcard .x,.fcard .x *{color:#111!important;fill:#111!important;stroke:#111!important;font-weight:700!important}</style><style id="rc178">html body #attach .fcard button.x{color:#111!important;font-size:14px!important}</style><script>(function(){function fix(){document.querySelectorAll('#attach .fcard .x').forEach(function(e){e.style.setProperty('color','#111','important');e.style.setProperty('font-size','14px','important');});}rcTik(fix,500);})();</script><!-- v18 tempel instan tanpa potong --><style id="rc18">
 #chat>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
 #inp{contain:content}
 </style><script>(function(){
@@ -15955,7 +15960,7 @@ function pills(){document.querySelectorAll('#chat td').forEach(function(td){
  var cls=/^(Disetujui|Lulus|Berhasil|OK|Siap)/i.test(t)?'rc20-ok':/^(Perlu|Belum|Gagal|Ditolak|Bahaya)/i.test(t)?(/Gagal|Ditolak|Bahaya/i.test(t)?'rc20-bad':'rc20-warn'):null;
  if(cls){td._rc20=1;td.innerHTML='<span class="rc20-pill '+cls+'"></span>';td.firstChild.textContent=t;}
 });}
-setInterval(pills,800);
+rcTik(pills,800);
 })();</script><!-- v21 auto-retry + bubble hitam rapi + smooth --><style id="rc21">
 .bubble{background:#17171a!important;border:1px solid #2c2c31!important;color:#f0f0f2!important}
 .bubble code{background:#26262e;color:#9ec1ff;border-radius:6px;padding:1px 6px}
@@ -15990,7 +15995,7 @@ function retry(){
  if(span)span.textContent='Menyambung ulang otomatis ('+tries+'/6)...';
  setTimeout(function(){card._rc21wait=0;if(document.body.contains(btn))btn.click();},1800*tries);
 }
-setInterval(function(){fmt();retry();},700);
+rcTik(function(){fmt();retry();},700);
 })();</script><script>(function(){setInterval(function(){document.querySelectorAll('.bubble').forEach(function(b){b.style.setProperty('background','#17171a','important');});},700);})();</script><!-- v22 streaming halus --><style id="rc22">
 .msg-a .body{contain:content}
 .cursor{display:inline-block;width:8px;height:1em;background:#d4d4d8;border-radius:2px;vertical-align:-2px;animation:rc22blink 1s ease-in-out infinite}
@@ -17412,9 +17417,9 @@ function hole(c){
 }
 if(/^(Bara|Senja|Langit|Karang|Embun|Guntur|Kilat)$/.test(S.voiceName||'')){S.voiceName='Algenib';S.speed='Normal';save();}
 function voices(){var cur=rcVoiceName();var pg=page('Pustaka suara','<canvas class="hole" aria-hidden="true"></canvas><div class="box">'+RV.map(function(v){return row('',v[0],v[1],cur===v[0]?'✓':'',v[0]);}).join('')+'</div>',function(k,o){
- S.voiceName=k;save();var y=o.scrollTop;o.remove();voices();document.querySelector('.rcx:last-of-type').scrollTop=y;
+ S.voiceName=k;S.voiceUser=true;save();var y=o.scrollTop;o.remove();voices();document.querySelector('.rcx:last-of-type').scrollTop=y;
  if(au)au.pause();toast('Memuat contoh suara…','success');
- ttsFetch('Halo, saya suara '+k+' dari RedCoreGpt.').then(function(u){if(!u){toast('Contoh suara gagal dimuat','error');return;}au=new Audio(u);au.play().catch(function(){});});});hole(pg.querySelector('canvas'));}
+ ttsFetch('Halo, saya suara '+k+' dari RedCoreGpt.').then(function(u){if(!u){var e=window.__rcTtsErr;toast('Contoh suara gagal dimuat'+(e?' (kode '+e+')':''),'error');return;}au=new Audio(u);au.play().catch(function(){});});});hole(pg.querySelector('canvas'));}
 function remember(){var l=get('rc_accounts',[]);if(S.email&&l.indexOf(S.email)<0){l.push(S.email);set('rc_accounts',l);}return l;}
 function account(){var l=remember(),me=S.email||'Belum masuk';
  page('Ganti akun','<div class="hero"><b>'+esc(me.charAt(0).toUpperCase())+'</b><div>'+esc(me)+'</div></div><div class="box">'+l.filter(function(m){return m!==S.email;}).map(function(m){return row(m.charAt(0).toUpperCase(),m,'Pilih lewat Google','','out');}).join('')+row('plus','Tambah atau ganti akun','','›','out')+row('user','Kelola akun','','›','set')+'</div>',function(k,o){if(k==='out')pickGoogle();else accountPage();});}
@@ -17739,5 +17744,11 @@ o.observe(document.body,{attributes:true,attributeFilter:['class','style','data-
 o.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
 warna();[350,1300,3100].forEach(function(n){setTimeout(warna,n);});
 })();</script>
+<style id="rc-ringan">
+/* efek kaca (blur) paling membebani HP: dimatikan */
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.rc-diam *,html.rc-diam *::before,html.rc-diam *::after{animation-play-state:paused!important}
+html{-webkit-tap-highlight-color:transparent}
+</style>
 </body>
 </html>

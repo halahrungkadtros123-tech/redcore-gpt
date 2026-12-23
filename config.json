@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcorescreen.kikoffth.workers.dev/",
-  "version": 49,
+  "version": 50,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -44,7 +44,7 @@
     "mode": "percent",
     "percent": 100
   },
-  "htmlRev": "v112-20261222",
+  "htmlRev": "1798045855412",
   "htmlAuto": true,
   "replyNotify": true,
   "ttsRobotFallback": true,
@@ -69,7 +69,7 @@
   },
   "legal": {
     "autoDate": true,
-    "updated": "23 Desember 2026"
+    "updated": "24 Desember 2026"
   },
   "help": {
     "notes": "",
@@ -82,7 +82,7 @@
     "sizeMb": 8.8
   },
   "voiceName": "Algenib",
-  "voicePitch": 1.0,
+  "voicePitch": 1,
   "siteUrl": "https://pusat-bantuan-redcoregpt.vercel.app",
   "voiceStyle": "alami",
   "tierModels": {

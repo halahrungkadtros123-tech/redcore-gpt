@@ -17158,21 +17158,22 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
   function paint(x, anim) {
     var k = W ? x / W : 0, E = ' .3s cubic-bezier(.2,0,0,1)';
     if (!D.body.classList.contains('rcm-on')) {
-      D.body.classList.add('rcm-on'); dim.style.display = 'block';
+      var c = getComputedStyle(main).backgroundColor; if (c === 'rgba(0, 0, 0, 0)') c = getComputedStyle(D.body).backgroundColor;
+      app.style.backgroundColor = c; D.body.classList.add('rcm-on'); dim.style.display = 'block';
       el.style.transition = 'none'; el.style.transform = 'translate3d(-100%,0,0)'; dim.style.opacity = 0; el.style.visibility = 'visible'; void el.offsetWidth;
     }
     el.style.visibility = 'visible';
-    el.style.transition = app.style.transition = anim ? 'transform' + E : 'none';
+    el.style.transition = main.style.transition = anim ? 'transform' + E : 'none';
     dim.style.transition = anim ? 'opacity' + E : 'none';
     el.style.transform = 'translate3d(' + (x - W) + 'px,0,0)';
-    app.style.transform = 'scale(' + (1 - 0.05 * k) + ')';
+        main.style.transform = 'scale(' + (1 - 0.06 * k) + ')';
     dim.style.opacity = k;
   }
   function set(v) {
     clearTimeout(tm); open = v; W = el.offsetWidth; place(v ? W : 0, true);
     if (!v) tm = setTimeout(function () {
       el.style.visibility = ''; dim.style.display = 'none'; D.body.classList.remove('rcm-on');
-      app.style.transform = app.style.transition = '';
+      main.style.transform = main.style.transition = app.style.backgroundColor = '';
     }, 320);
   }
   function prepare() { inp.value = ''; inp.hidden = true; shown = 60; all = false; draw(); }
@@ -17713,7 +17714,10 @@ atas();[300,1200,3000].forEach(function(n){setTimeout(atas,n);});addEventListene
 html body #rcm{z-index:333;width:min(62vw,440px);will-change:transform}
 @media (orientation:landscape){html body #rcm{width:min(44vw,400px)}}
 html body #rcm-dim{left:0;transform:none;z-index:332}
-body.rcm-on #app{border-radius:26px;overflow:hidden;z-index:auto}
+body.rcm-on #app{border-radius:0;z-index:auto}
+/* tanpa cahaya oranye di latar */
+html body::before,html body::after{background:none!important}
 </style>
+<style id="rc-tanpa-oren">html body #app .composer .cbox,html body #app .composer .cbox:focus-within{border-color:var(--border)!important;box-shadow:none!important}</style>
 </body>
 </html>

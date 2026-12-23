@@ -993,7 +993,7 @@ html body #rc-ib input[type=checkbox]:checked::after{left:22px}
 </div>
 
 <div class="sheet" id="sh-effort">
-  <button class="x" onclick="closeAll()">←</button>
+  <button class="x rc-panah" onclick="closeAll()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
   <h3>Upaya</h3>
   <div class="sgrp" id="effort-list"></div>
   <div class="cap">Upaya yang lebih tinggi berarti respons lebih teliti, tetapi memakan waktu lebih lama dan menggunakan batas Anda lebih cepat.</div>
@@ -17143,9 +17143,12 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
         + row('lib', ic('M9 7h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM4 16V6a2 2 0 0 1 2-2h9'), 'Artefak');
     }
     h += '<button type="button" class="l" data-a="find">Terbaru' + ic('M4 7h16M7 12h10M10 17h4') + '</button>';
-    h += list.slice(0, inp.value ? shown : (all ? shown : 10)).map(function (c) { return '<button type="button" class="r' + (c.id === S.cur ? ' on' : '') + '" data-c="' + c.id + '"><span>' + esc(c.title || 'Chat baru') + '</span></button>'; }).join('') || '<div class="l">Belum ada obrolan</div>';
-    if (!inp.value && !all && list.length > 10) h += '<button type="button" class="l" data-a="all">Lihat semua' + I.right + '</button>';
-    if (!inp.value) h += '<div class="l">Lainnya</div>' + row('conn', I.plug, 'Konektor') + row('jam', I.clock, 'Jam dan pengingat');
+    var item = function (c) { return '<button type="button" class="r' + (c.id === S.cur ? ' on' : '') + '" data-c="' + c.id + '"><span>' + esc(c.title || 'Chat baru') + '</span></button>'; };
+    h += list.slice(0, inp.value ? shown : 3).map(item).join('') || '<div class="l">Belum ada obrolan</div>';
+    if (!inp.value) {
+      h += '<button type="button" class="l lain' + (all ? '' : ' shut') + '" data-a="all" aria-expanded="' + all + '">Lainnya' + I.down + '</button>';
+      if (all) h += list.slice(3, shown).map(item).join('') + row('conn', I.plug, 'Konektor') + row('jam', I.clock, 'Jam dan pengingat');
+    }
     box.innerHTML = h; box.scrollTop = y;
     var n = dispName();
     el.querySelector('.f i').textContent = (n.charAt(0) || '?').toUpperCase(); el.querySelector('.f span').textContent = n;
@@ -17196,7 +17199,7 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
     var a = b.dataset.a;
     if (b.dataset.c) { close(); selectChat(+b.dataset.c); return; }
     if (a === 'find') { inp.hidden = !inp.hidden; if (!inp.hidden) inp.focus(); else { inp.value = ''; draw(); } return; }
-    if (a === 'all') { all = true; draw(); return; }
+    if (a === 'all') { all = !all; draw(); return; }
     close();
     if (a === 'new') newChat();
     else if (a === 'lib') openArtifacts();
@@ -17397,18 +17400,18 @@ if(oldPick)window.pick=function(a){if(a==='conn')return apps();return oldPick.ap
 var RV=[['Algenib','Pria, berat'],['Charon','Pria, tenang'],['Orus','Pria, tegas'],['Alnilam','Pria, dalam'],['Rasalgethi','Pria, dewasa'],['Enceladus','Pria, lembut'],['Fenrir','Pria, bertenaga'],['Puck','Pria, ringan'],['Aoede','Wanita, lembut'],['Kore','Wanita, tegas']];
 var au=null;
 function hole(c){
- var W=320,H=240,d=Math.min(2,window.devicePixelRatio||1),g=c.getContext('2d');c.width=W*d;c.height=H*d;g.scale(d,d);
- var P=[];for(var i=0;i<1100;i++){var r=48+Math.pow(Math.random(),1.8)*100;P.push([r,Math.random()*6.283,.6+Math.random()*1.4]);}
+ var W=320,H=240,d=Math.min(1.5,window.devicePixelRatio||1),g=c.getContext('2d');c.width=W*d;c.height=H*d;g.scale(d,d);
+ var P=[];for(var i=0;i<700;i++){var r=48+Math.pow(Math.random(),1.8)*100;var u=(r-48)/100;P.push([r,Math.random()*6.283,.6+Math.random()*1.4,'hsl('+(42-u*42)+',100%,'+(82-u*48)+'%)',(1-u*.8)*.8]);}
+ var G=document.createElement('canvas');G.width=c.width;G.height=c.height;var q=G.getContext('2d');q.scale(d,d);q.shadowColor='#ff6a2a';q.shadowBlur=18;for(var n=0;n<5;n++){q.strokeStyle='rgba(255,'+(190-n*30)+','+(120-n*22)+','+(.8-n*.14)+')';q.lineWidth=2.4;q.beginPath();q.arc(W/2,H/2,43+n*3.2,Math.PI*(1+n*.015),Math.PI*(2-n*.015));q.stroke();}
  var last=0,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  function disk(front,dt){P.forEach(function(p){if(front)p[1]+=dt*55/Math.pow(p[0],1.5);var sn=Math.sin(p[1]);if((sn>0)!==front)return;
-  var x=W/2+Math.cos(p[1])*p[0],y=H/2+sn*p[0]*.24,t=(p[0]-48)/100,boost=1-Math.cos(p[1])*-.35;
-  g.fillStyle='hsla('+(42-t*42)+',100%,'+(82-t*48)+'%,'+Math.min(1,(1-t*.8)*boost*.8)+')';g.fillRect(x,y,p[2],p[2]*.8);});}
- function frame(now){var dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  var x=W/2+Math.cos(p[1])*p[0],y=H/2+sn*p[0]*.24;
+  g.globalAlpha=Math.min(1,p[4]*(1+Math.cos(p[1])*.35));g.fillStyle=p[3];g.fillRect(x,y,p[2],p[2]*.8);});g.globalAlpha=1;}
+ function frame(now){if(last&&now-last<32){if(!still&&c.isConnected)requestAnimationFrame(frame);return;}var dt=last?Math.min(.05,(now-last)/1000):0;last=now;
   g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
   disk(false,dt);
-  g.shadowColor='#ff6a2a';g.shadowBlur=18;
-  for(var k=0;k<5;k++){g.strokeStyle='rgba(255,'+(190-k*30)+','+(120-k*22)+','+(.8-k*.14)+')';g.lineWidth=2.4;g.beginPath();g.arc(W/2,H/2,43+k*3.2,Math.PI*(1+k*.015),Math.PI*(2-k*.015));g.stroke();}
-  g.shadowBlur=0;
+  
+  g.drawImage(G,0,0,W,H);
   g.globalCompositeOperation='source-over';g.fillStyle='#000';g.beginPath();g.arc(W/2,H/2,40,0,6.283);g.fill();
   g.strokeStyle='#ffd9a8';g.lineWidth=1.2;g.stroke();
   g.globalCompositeOperation='lighter';disk(true,dt);
@@ -17749,6 +17752,20 @@ warna();[350,1300,3100].forEach(function(n){setTimeout(warna,n);});
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.rc-diam *,html.rc-diam *::before,html.rc-diam *::after{animation-play-state:paused!important}
 html{-webkit-tap-highlight-color:transparent}
+</style>
+<style id="rc-panah-css">
+html body .sheet button.x.rc-panah{display:grid;place-items:center;width:44px!important;height:44px!important;min-width:44px;padding:0!important;border-radius:50%!important;background:#2a2a2f!important;border:1px solid #3a3a40!important;box-shadow:none!important;color:#fff!important}
+html body #rcm .l.lain{justify-content:space-between}
+</style>
+<style id="rc-halus">
+/* gerak halus: hanya transform dan opacity, ringan untuk HP */
+@keyframes rcNaik{from{opacity:0;transform:translate3d(0,100%,0)}to{opacity:1;transform:none}}
+@keyframes rcMuncul{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+html body .sheet.show{animation:rcNaik .32s cubic-bezier(.2,.8,.2,1)}
+html body .pop.show{animation:rcMuncul .18s ease-out}
+html body button{transition:transform .12s ease-out,opacity .12s ease-out}
+html body button:active{transform:scale(.96);opacity:.85}
+@media (prefers-reduced-motion:reduce){html body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </body>
 </html>

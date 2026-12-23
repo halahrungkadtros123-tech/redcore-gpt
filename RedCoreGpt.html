@@ -17156,24 +17156,24 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
     else if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(rx, false); });
   }
   function paint(x, anim) {
-    var k = W ? x / W : 0, t = anim ? 'transform .28s cubic-bezier(.25,.8,.25,1)' : 'none';
+    var k = W ? x / W : 0, E = ' .3s cubic-bezier(.2,0,0,1)';
     if (!D.body.classList.contains('rcm-on')) {
-      app.style.backgroundColor = getComputedStyle(D.body).backgroundColor;
-      D.body.classList.add('rcm-on'); el.style.transition = 'none'; el.style.transform = 'scale(.94)'; void el.offsetWidth;
+      D.body.classList.add('rcm-on'); dim.style.display = 'block';
+      el.style.transition = 'none'; el.style.transform = 'translate3d(-100%,0,0)'; dim.style.opacity = 0; el.style.visibility = 'visible'; void el.offsetWidth;
     }
-    el.style.transition = app.style.transition = t;
     el.style.visibility = 'visible';
-    el.style.transform = 'scale(' + (0.94 + 0.06 * k) + ')';
-    app.style.transform = 'translate3d(' + x + 'px,0,0)';
-    dim.style.display = 'block'; dim.style.transition = anim ? 'transform .28s cubic-bezier(.25,.8,.25,1),opacity .28s' : 'none';
-    dim.style.transform = 'translate3d(' + x + 'px,0,0)'; dim.style.opacity = k;
+    el.style.transition = app.style.transition = anim ? 'transform' + E : 'none';
+    dim.style.transition = anim ? 'opacity' + E : 'none';
+    el.style.transform = 'translate3d(' + (x - W) + 'px,0,0)';
+    app.style.transform = 'scale(' + (1 - 0.05 * k) + ')';
+    dim.style.opacity = k;
   }
   function set(v) {
     clearTimeout(tm); open = v; W = el.offsetWidth; place(v ? W : 0, true);
     if (!v) tm = setTimeout(function () {
       el.style.visibility = ''; dim.style.display = 'none'; D.body.classList.remove('rcm-on');
-      app.style.transform = app.style.transition = app.style.backgroundColor = '';
-    }, 300);
+      app.style.transform = app.style.transition = '';
+    }, 320);
   }
   function prepare() { inp.value = ''; inp.hidden = true; shown = 60; all = false; draw(); }
   var oldOpen = window.openDrawer, oldClose = window.closeAll;
@@ -17709,5 +17709,11 @@ function atas(){var t=0;try{var A=window.AndroidBridge;if(A&&A.topInset)t=A.topI
  var h=document.documentElement;h.classList.toggle('rc-edge',t>0);h.style.setProperty('--rc-top',t+'px');}
 atas();[300,1200,3000].forEach(function(n){setTimeout(atas,n);});addEventListener('resize',function(){setTimeout(atas,80);});
 })();</script>
+<style id="rc-geser-kiri">
+html body #rcm{z-index:333;width:min(62vw,440px);will-change:transform}
+@media (orientation:landscape){html body #rcm{width:min(44vw,400px)}}
+html body #rcm-dim{left:0;transform:none;z-index:332}
+body.rcm-on #app{border-radius:26px;overflow:hidden;z-index:auto}
+</style>
 </body>
 </html>

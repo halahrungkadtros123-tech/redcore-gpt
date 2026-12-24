@@ -14307,7 +14307,7 @@ html body dialog.rc-fb[open]{display:flex;flex-direction:column}
 .rc-fb .pilih{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .rc-fb .pilih button{padding:9px 14px;border:1px solid var(--border);border-radius:999px;background:none;color:var(--text);font:inherit;font-size:14px;line-height:1.3;text-align:left}
 .rc-fb .pilih button.on{background:rgba(229,57,53,.16);border-color:#e53935;color:#ff7a75}
-html.rc-light .rc-fb .pilih button.on{color:#c62828}
+html.rc-light .rc-fb .pilih button.on{color:#ef4444}
 .rc-fb textarea{box-sizing:border-box;width:100%;min-height:92px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);font:inherit;font-size:15px;resize:none;outline:0}
 .rc-fb textarea:focus{border-color:#e53935}
 .rc-fb p{margin:8px 0;font-size:12.5px;color:var(--text2)}
@@ -16043,7 +16043,7 @@ function retry(){
  setTimeout(function(){card._rc21wait=0;if(document.body.contains(btn))btn.click();},1800*tries);
 }
 rcTik(function(){fmt();retry();},700);
-})();</script><script>(function(){setInterval(function(){document.querySelectorAll('.bubble').forEach(function(b){b.style.setProperty('background','#17171a','important');});},700);})();</script><!-- v22 streaming halus --><style id="rc22">
+})();</script><script>(function(){setInterval(function(){document.querySelectorAll('.bubble').forEach(function(b){b.style.setProperty('background',document.body.dataset.m==='light'?'#eeeef0':'#17171a','important');});},700);})();</script><!-- v22 streaming halus --><style id="rc22">
 .msg-a .body{contain:content}
 .cursor{display:inline-block;width:8px;height:1em;background:#d4d4d8;border-radius:2px;vertical-align:-2px;animation:rc22blink 1s ease-in-out infinite}
 @keyframes rc22blink{0%,100%{opacity:1}50%{opacity:.25}}
@@ -17527,7 +17527,7 @@ menu.onclick=function(e){
   var w=window.open('','_blank');if(!w){toast('Cetak tidak didukung di sini','error');return;}
   var p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=c;w.document.body.appendChild(p);w.print();}
 };
-var op=openPreview;openPreview=function(l,c){op(l,c);mark(/^(html|svg)$/i.test(l)?'view':'code');document.getElementById('prev-t').textContent=fileNameFor(prevCur.lang,c,'file');};
+var op=openPreview;openPreview=function(l,c){op(l,c);mark(/^(html|svg)$/i.test(l)?'view':'code');document.getElementById('prev-t').textContent=fileNameFor(window.prevCur?window.prevCur.lang:l,c,'file');};
 })();</script>
 <style id="rc-fb-claude">
 html body .msg-a [data-fb],html body .msg-a [data-fb]:hover,html body .msg-a [data-fb]:focus,html body .msg-a [data-fb]:active,html body .msg-a [data-fb].on{background:transparent!important;border-color:transparent!important;box-shadow:none!important;outline:0;-webkit-tap-highlight-color:transparent}
@@ -17797,6 +17797,16 @@ html.rc-light #prev-ov .ov-h>button{color:#151517}
 html.rc-light body #prev-menu{background:#fff!important;border-color:#dcdce2!important}
 html.rc-light body #prev-menu button{color:#151517}
 #settings canvas.bh{display:block;width:100%;height:180px;margin:4px 0 14px;border-radius:20px;border:1px solid var(--border)}
+h1,h2,h3,b,strong,.greet,.login-tag,button.p{font-weight:500!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .drawer,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .dlg,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #modelmenu,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .modelmenu,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) [id^="sh-"],html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .sheet{box-shadow:0 0 14px rgba(0,0,0,.08)!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login a{color:#52525b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .avatar{background:#ef4444!important;color:#fff!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .plan{box-shadow:none!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .topbar .avatar,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) [class*="ava"]{background:#ef4444!important}
+html body[data-m="light"] #rc-ava#rc-ava:not(#a):not(#b):not(#c):not(#d){background:#ef4444!important}
+html body[data-m="light"] #rc-pop#rc-pop:not(#a):not(#b):not(#c):not(#d){background:#fff!important;border:1px solid #e4e4e7!important;box-shadow:0 6px 24px rgba(0,0,0,.10)!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat *{box-shadow:none!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat pre{border:0!important;border-radius:0 0 12px 12px!important}
 </style>
 <script>(function(){
 function light(){return S.m==='light'||(S.m!=='dark'&&matchMedia('(prefers-color-scheme: light)').matches);}
@@ -19345,6 +19355,51 @@ html body #sh-more#sh-more .x,html body #rc8-panel#rc8-panel .rc8-x{background:#
 <style id="rc-rapi-sudut">html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(.rc4-row~.rc4-row){border-radius:16px 16px 0 0!important}html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(:has(~.rc4-row)){border-radius:0 0 16px 16px!important;border-bottom:0!important}html body #rc8-panel#rc8-panel{overflow-y:auto!important;max-height:88vh!important}</style>
 <style id="rc-tanpa-ketik">/* selama proses: hanya status; jawaban + file muncul setelah selesai */
 html body #chat .msg-a.rc-live>*:not(.lt):not(.think){display:none!important}</style>
-<style id="rc-landscape">@media (orientation:landscape) and (min-width:600px){html body .rcx:not(.pop):not(#a):not(#b):not(#c),html body #settings.show:not(#a):not(#b){left:0!important;right:0!important;width:auto!important;max-width:none!important;border:0!important;z-index:1000!important}html body #settings.show:not(#a):not(#b){z-index:1001!important}#rc-hub .rc-dua{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#rc-hub .rc-dua>div{min-width:0}#rc-hub .rc-dua>div:last-child>.gt:first-child{margin-top:0}}</style>
+<style id="rc-landscape">@media (orientation:landscape) and (min-width:700px){
+html body #rc-hub#rc-hub.rcx:not(#a):not(#b):not(#c){left:0!important;right:auto!important;width:40%!important;max-width:none!important;z-index:1000!important;border-right:1px solid #2c2c30!important}
+html body .rcx:not(.pop):not(#rc-hub):not(#a):not(#b):not(#c),html body #settings.show:not(#a):not(#b){left:40%!important;right:0!important;width:auto!important;max-width:none!important;z-index:1001!important}
+html body #rv:not(#a):not(#b),html body #prev-ov:not(.hidden):not(#a):not(#b){left:50%!important;width:auto!important;border-left:1px solid #2c2c30}
+html body:has(#rv) #app:not(#a):not(#b),html body:has(#prev-ov:not(.hidden)) #app:not(#a):not(#b){right:50%!important}
+}</style>
+<script id="rc-tiga-kolom">(function(){
+function lebar(){return matchMedia('(orientation:landscape) and (min-width:700px)').matches;}
+function bersih(){document.querySelectorAll('.rcx:not(#rc-hub):not(.pop)').forEach(function(e){e.remove();});var s=document.getElementById('settings');if(s)s.classList.remove('show');}
+document.addEventListener('click',function(e){if(lebar()&&e.target.closest&&e.target.closest('#rc-hub [data-k]'))bersih();},true);
+new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.id==='rc-hub'&&lebar())setTimeout(function(){var r=n.querySelector('[data-k=setakun]');if(r&&n.isConnected&&!document.querySelector('.rcx:not(#rc-hub)'))r.click();},0);});});}).observe(document.body,{childList:true});
+})();</script>
+<style id="rc-putih">
+html body[data-m="light"]:not(#a):not(#b):not(#c){--bg:#fff!important;--rail:#f7f7f8!important;--card:#fff!important;--card2:#f4f4f5!important;--row:#fff!important;--row-hover:#efeff1!important;--border:#e5e5e8!important;--text:#18181b!important;--text2:#62626b!important;--bubble:#f1f1f3!important;--code:#f7f7f8!important;background:#fff!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #app #composer{background:linear-gradient(transparent,#fff 28%)!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #app #composer .cbox,html body[data-m="light"]:not(#a):not(#b):not(#c) .notice{background:#fff!important;border:1px solid #dedee2!important;box-shadow:0 2px 14px rgba(0,0,0,.07)!important;color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #composer textarea,html body[data-m="light"]:not(#a):not(#b):not(#c) #composer textarea::placeholder,html body[data-m="light"]:not(#a):not(#b):not(#c) .notice a{color:#62626b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #composer textarea{color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #composer .cbox button:not(.snd):not(:last-child),html body[data-m="light"]:not(#a):not(#b):not(#c) #composer .cbox button:not(:last-child) *{color:#3f3f46!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #composer .cbox button:last-child{background:#18181b!important;color:#fff!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #plusmenu,html body[data-m="light"]:not(#a):not(#b):not(#c) #rc4-panel .rc4-sheet,html body[data-m="light"]:not(#a):not(#b):not(#c) #sh-more,html body[data-m="light"]:not(#a):not(#b):not(#c) #rc8-panel,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx:not(.pop){background:#f7f7f8!important;color:#18181b!important;border-color:#e5e5e8!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) #rc4-panel .rc4-row,html body[data-m="light"]:not(#a):not(#b):not(#c) #rc8-panel .rc8-grid>*,html body[data-m="light"]:not(#a):not(#b):not(#c) #sh-more .sgrp,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .box,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .find,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx header button,html body[data-m="light"]:not(#a):not(#b):not(#c) #sh-more .x,html body[data-m="light"]:not(#a):not(#b):not(#c) #rc8-panel .rc8-x{background:#fff!important;color:#18181b!important;border-color:#e5e5e8!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .row,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .row>span,html body[data-m="light"]:not(#a):not(#b):not(#c) #plusmenu .pm{color:#18181b!important;border-color:#ececef!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .box,html body[data-m="light"]:not(#a):not(#b):not(#c) #sh-more .sgrp{border:1px solid #e5e5e8!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx .row small,html body[data-m="light"]:not(#a):not(#b):not(#c) .rcx p,html body[data-m="light"]:not(#a):not(#b):not(#c) #rc-hub .gt{color:#62626b!important}
+</style>
+<style id="rc-terang">
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d){--bg:#fafafa!important;--rail:#f4f4f5!important;--card:#fff!important;--card2:#f0f0f2!important;--row:#fff!important;--row-hover:#f0f0f2!important;--border:#e4e4e7!important;--text:#18181b!important;--text2:#6b6b74!important;--bubble:#eeeef0!important;--code:#f4f4f5!important;--accent:#ef4444!important;--accent2:#e5383b!important;background:#fafafa!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #splash,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login{background:#fafafa!important;color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #splash .name,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .login-brand,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .login-tag{color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .login-hero{background:#fff!important;border:1px solid #e4e4e7!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .gbtn,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .email-row input,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .ret-acc,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login #ret-pop,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .ret-other{background:#fff!important;color:#18181b!important;border:1px solid #dcdce0!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .ret-acc *:not(.avatar),html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login #ret-pop button{color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #login .email-row>button{background:#ef4444!important;color:#fff!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .bubble,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .bubble *{color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .bubble{background:#eeeef0!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #composer .cbox{background:#fff!important;border:1px solid #e4e4e7!important;box-shadow:0 2px 14px rgba(0,0,0,.07)!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #composer textarea,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #composer .cbox button:not(:last-child),html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #composer .cbox button:not(:last-child) *{color:#3f3f46!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #composer textarea::placeholder{color:#80808a!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat .fcard,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .chips-in .fcard.sq,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .fcard.fc-paste,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #attach .fcard{background:#fff!important;border:1px solid #e4e4e7!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat .fcard *,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .fcard.fc-paste .pt,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .fcard.fc-paste .pm,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .chips-in .fcard.sq .xt,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .chips-in .fcard.sq .ft b{color:#27272a!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat .fcard[data-jenis] .fi,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat .fcard[data-open] .fi{background:#f4f4f5!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat code,html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) .bubble code{background:#f0f0f2!important;color:#1f3a68!important;border:1px solid #e4e4e7!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat pre{background:#f4f4f5!important;color:#18181b!important}
+html body[data-m="light"]:not(#a):not(#b):not(#c):not(#d) #chat pre code{background:none!important;border:0!important;color:#18181b!important}
+</style>
 </body>
 </html>

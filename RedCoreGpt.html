@@ -18537,6 +18537,9 @@ html body dialog.rcm-dlg.tinggi{height:min(560px,calc(100% - 40px))}
 })();
 </script>
 <style id="rc-lembar-css">
+#rs .rk-x:disabled{opacity:1;cursor:default}
+#rs .rk-x.kini{color:#a8a79f}
+#rs .rk-x.kini>i{background:radial-gradient(circle,#c8603f 4px,transparent 4.5px)}
 #rs .rs-l.rc-io>*:before{display:none!important}
 #rs .rc-io pre{border:1px solid #383836!important;box-shadow:none!important;border-radius:10px!important;background:none!important}
 #rs .rs-pan .rk-x{display:flex;align-items:center;gap:16px;width:100%;min-height:52px;padding:8px 0;text-align:left;color:#f4f3ee;font-size:16px;font-weight:600;background:none;border:0}
@@ -18575,8 +18578,8 @@ html body dialog.rcm-dlg.tinggi{height:min(560px,calc(100% - 40px))}
     baris = susun(i);
     p.innerHTML = '<div class="rs-h"><button onclick="closeRingkasan()" aria-label="Tutup">' + sv('<path d="M6 6l12 12M18 6L6 18"/>').replace('<svg', '<svg class="ic"') + '</button><span class="rs-t">Ringkasan</span></div><div class="rs-l">' +
       (baris.map(function (x, n) {
-        var buka = x.r ? ' onclick="rcRinci(' + i + ',' + n + ')"' : '';
-        return '<button type="button" class="rk-x' + (x.k === 'dot' ? ' dot' : '') + '"' + buka + '>' + (x.k === 'dot' ? '<i></i>' : IKON[x.k]) + '<span>' + esc(x.t) + '</span>' + (x.r && x.k !== 'dot' ? '<em>›</em>' : '') + '</button>';
+        var buka = x.r ? ' onclick="rcRinci(' + i + ',' + n + ')"' : ' disabled';
+        return '<button type="button" class="rk-x' + (x.k === 'dot' ? ' dot' : '') + '"' + buka + '>' + (x.k === 'dot' ? '<i></i>' : IKON[x.k]) + '<span>' + esc(x.t) + '</span>' + (x.r ? '<em>›</em>' : '') + '</button>';
       }).join('') || '<div class="rs-empty">Jawaban ini ditulis langsung, tanpa langkah tercatat.</div>') + '</div>';
   }
   window.rcRinci = function (i, n) {
@@ -18585,13 +18588,92 @@ html body dialog.rcm-dlg.tinggi{height:min(560px,calc(100% - 40px))}
     p.innerHTML = '<div class="rs-h"><button onclick="openRingkasan(' + i + ')" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="rs-t">' + esc(x.t) + '</span></div><div class="rs-l rc-io">' +
       (x.q ? '<h4>Permintaan</h4><pre>' + esc(String(x.q).slice(0, 1500)) + '</pre>' : '') + '<h4>Respons</h4><pre>' + esc(r) + '</pre></div>';
   };
+  var jam = 0, tampil = 0;
+  function henti() { if (jam) { clearInterval(jam); jam = 0; } }
+  function langsung() {
+    var d = document.querySelector('#rs[data-rchidup]'); if (!d) return henti();
+    var c = curChat(), a = c ? c.messages : [], akhir = a.length - 1;
+    var jalan = !!document.querySelector('#chat .stl.live') || !!LIVE || !!TH;
+    var semua = stepsOf(TH).map(function (x) { return { k: 'dot', t: x.t, r: x.d }; });
+    blocksOf(LIVE).forEach(function (b, n) { semua.push({ k: 'file', t: 'Menulis ' + fileNameFor(b.lang, b.code, n + 1), r: b.code }); });
+    if (tampil < semua.length) tampil++;
+    if (!jalan && a[akhir] && a[akhir].role !== 'user') { henti(); d.removeAttribute('data-rchidup'); return panel(akhir); }
+    if (d.querySelector('.rc-io')) return;
+    baris = semua.slice(0, tampil);
+    var h = baris.map(function (x, n) {
+      return '<button type="button" class="rk-x' + (x.k === 'dot' ? ' dot' : '') + '"' + (x.r ? ' onclick="rcRinci(-1,' + n + ')"' : ' disabled') + '>' + (x.k === 'dot' ? '<i></i>' : IKON[x.k]) + '<span>' + esc(x.t) + '</span>' + (x.r ? '<em>›</em>' : '') + '</button>';
+    }).join('') + '<div class="rk-x dot kini"><i></i><span>' + (LIVE ? 'Menulis jawaban' : 'Berpikir') + '</span></div>';
+    var l = d.querySelector('.rs-l'); if (l.dataset.h !== h) { l.dataset.h = h; l.innerHTML = h; }
+  }
+  function bukaLangsung() {
+    closeRingkasan(); henti(); tampil = 0;
+    var d = document.createElement('div'); d.id = 'rs'; d.setAttribute('data-rchidup', '1');
+    d.innerHTML = '<div class="rs-dim" onclick="closeRingkasan()"></div><div class="rs-pan"><div class="rs-h"><button onclick="closeRingkasan()" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="rs-t">Ringkasan</span></div><div class="rs-l"></div></div>';
+    document.body.appendChild(d); langsung(); jam = setInterval(langsung, 900);
+  }
+  var tulis = window.rsLive;
+  window.rsLive = function () { if (document.querySelector('#rs[data-rchidup]')) return; return tulis && tulis.apply(this, arguments); };
   var lama = window.openRingkasan;
   window.openRingkasan = function (i) {
+    if (i < 0) {
+      /* kembali dari halaman detail ke panel yang sedang berjalan */
+      var d = document.querySelector('#rs[data-rchidup]');
+      if (d && d.querySelector('.rc-io')) { d.querySelector('.rs-pan').innerHTML = '<div class="rs-h"><button onclick="closeRingkasan()" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="rs-t">Ringkasan</span></div><div class="rs-l"></div>'; return langsung(); }
+      return bukaLangsung();
+    }
     var hasil = lama.apply(this, arguments);
     if (i >= 0 && curChat() && curChat().messages[i]) panel(i);
     return hasil;
   };
 })();
 </script>
+<style id="rc-tekan-css">
+#chat .think{cursor:pointer}
+#chat .think span:last-child:after{content:" ›";font-size:20px}
+#chat .lt-pv,#chat .lt-h em{display:none}
+#rs button.rk-x:disabled{opacity:1;color:#f4f3ee;cursor:default}
+#rs .rk-x.kini{color:#a8a79f!important}
+#rs .rk-x.kini>i{background:radial-gradient(circle,#d9603b 4px,transparent 4.5px)!important}
+</style>
+<script id="rc-tekan-js">
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest && e.target.closest('#chat .think');
+  if (t) openRingkasan(-1);
+});
+</script>
+<style id="rc-lubang-css">
+@keyframes rcPusar{to{transform:rotate(360deg)}}
+html body .dots{display:inline-flex!important;align-items:center;gap:3px;width:auto!important;height:18px;flex:0 0 auto!important;overflow:visible!important;opacity:1!important}
+html body .dots i,html body #rs .rk-x.kini>i{display:block!important;width:18px!important;height:18px!important;margin:0!important;padding:0!important;border-radius:50%!important;opacity:1!important;
+background:radial-gradient(circle,#000 0 27%,#fff6d5 31%,#ffab33 37%,#2a0d00 43%,transparent 48%),repeating-conic-gradient(from 0deg,rgba(0,0,0,0) 0 14deg,rgba(0,0,0,.45) 22deg,rgba(0,0,0,0) 31deg),conic-gradient(#3a1000,#c2480a 70deg,#ffb545 130deg,#fff1c4 160deg,#e8690f 210deg,#571a00 280deg,#3a1000)!important;
+-webkit-mask:radial-gradient(circle,#000 55%,rgba(0,0,0,.55) 63%,transparent 72%);mask:radial-gradient(circle,#000 55%,rgba(0,0,0,.55) 63%,transparent 72%);
+animation:rcPusar 1.6s linear infinite!important}
+html body .dots i:nth-child(2){animation-duration:1.15s!important}
+html body .dots i:nth-child(3){animation-duration:2.1s!important}
+html body #rs .rk-x.kini>i{flex:0 0 22px!important;width:22px!important;height:22px!important}
+#chat .think>:not(span):not(.dots){display:none!important}
+</style>
+<script id="rc-lubang-js">
+(function () {
+  var chat = document.getElementById('chat'); if (!chat) return;
+  function pasang() {
+    chat.querySelectorAll('.lt-h,.think').forEach(function (el) {
+      if (!el.querySelector('.dots')) el.insertAdjacentHTML('afterbegin', '<span class="dots"><i></i><i></i><i></i></span>');
+    });
+  }
+  new MutationObserver(pasang).observe(chat, { childList: true, subtree: true }); pasang();
+})();
+</script>
+<style id="rc-lubang2-css">
+html body .dots{gap:5px}
+html body .dots i,html body #rs .rk-x.kini>i{position:relative;background:none!important;-webkit-mask:none!important;mask:none!important;animation:none!important;overflow:visible!important}
+html body .dots i:before,html body #rs .rk-x.kini>i:before{content:"";position:absolute;inset:-1px;border-radius:50%;
+background:conic-gradient(rgba(60,16,0,0),#8f2f04 60deg,#ff9424 130deg,#fff0c0 165deg,rgba(232,105,15,.5) 215deg,rgba(60,16,0,0) 260deg,#b9480a 320deg,rgba(60,16,0,0));
+-webkit-mask:radial-gradient(circle,transparent 34%,#000 46%,transparent 71%);mask:radial-gradient(circle,transparent 34%,#000 46%,transparent 71%);animation:rcPusar 1.5s linear infinite}
+html body .dots i:nth-child(2):before{animation-duration:1.1s}
+html body .dots i:nth-child(3):before{animation-duration:2s}
+html body .dots i:after,html body #rs .rk-x.kini>i:after{content:"";position:absolute;left:-4px;right:-4px;top:0;bottom:0;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cdefs%3E%3ClinearGradient id='d'%3E%3Cstop offset='0' stop-color='%23ff7a12' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23ffb649'/%3E%3Cstop offset='.5' stop-color='%23fff6da'/%3E%3Cstop offset='.75' stop-color='%23ff9a2a'/%3E%3Cstop offset='1' stop-color='%23c94a00' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='18' cy='12' r='7.6' fill='none' stroke='%23ff9d2e' stroke-width='2.2' opacity='.75'/%3E%3Ccircle cx='18' cy='12' r='6.3' fill='%23000' stroke='%23ffe9b0' stroke-width='.8'/%3E%3Cpath d='M0 12.6Q18 10.8 36 12.6Q18 17.4 0 12.6Z' fill='url(%23d)'/%3E%3C/svg%3E") center/contain no-repeat}
+</style>
 </body>
 </html>

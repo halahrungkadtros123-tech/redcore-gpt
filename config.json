@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcorescreen.kikoffth.workers.dev/",
-  "version": 65,
+  "version": 66,
   "enabled": true,
   "apiKey": "",
   "hanterxToken": "",
@@ -31,14 +31,14 @@
   },
   "update": {
     "on": true,
-    "version": "apk-79",
+    "version": "apk-80",
     "force": false,
     "title": "Update tersedia",
-    "message": "Versi 4.7.0 (8.8 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
+    "message": "Versi 4.7.0 (9.1 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
     "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "button": "Perbarui",
-    "sizeMb": 8.8,
-    "sizeBytes": 9257204
+    "sizeMb": 9.1,
+    "sizeBytes": 9530028
   },
   "audience": {
     "mode": "percent",
@@ -77,9 +77,9 @@
   },
   "app": {
     "version": "4.7.0",
-    "build": 79,
-    "releasedAt": "23 Desember 2026",
-    "sizeMb": 8.8
+    "build": 80,
+    "releasedAt": "24 Desember 2026",
+    "sizeMb": 9.1
   },
   "voiceName": "Algenib",
   "voicePitch": 1,

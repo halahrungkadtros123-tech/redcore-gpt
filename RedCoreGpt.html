@@ -1901,7 +1901,7 @@ function msgHTML(m, i, c) {
   const last = i === c.messages.length - 1;
   const sv = d => '<svg class="ic" viewBox="0 0 24 24">' + d + '</svg>';
   const cp = '<button onclick="copyMsg(' + i + ',this)" title="Salin">' + IC.copy + '</button>';
-  if (m.err) return '<div class="msg-a" data-i="' + i + '"><div class="errcard">' + sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>') + '<span>Respons ' + AI_NAME + ' terhenti.</span>' + (last ? '<button onclick="regen()">Coba lagi</button>' : '') + '</div><div class="errd">' + esc(m.text) + '</div><div class="acts">' + cp + '</div></div>';
+  if (m.err) return '<div class="msg-a' + (/server|sibuk|koneksi|jaringan|network/i.test(m.text) ? ' rc-senyap' : '') + '" data-i="' + i + '"><div class="errcard">' + sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>') + '<span>Respons ' + AI_NAME + ' terhenti.</span>' + (last ? '<button onclick="regen()">Coba lagi</button>' : '') + '</div><div class="errd">' + esc(m.text) + '</div><div class="acts">' + cp + '</div></div>';
   const stopBtn = last ? '<button onclick="regen()" title="Coba lagi">' + IC.redo + 'Coba lagi</button>' : '';
   const stopCard = m.stopped ? '<div class="errcard stopc">' + sv('<rect x="7" y="7" width="10" height="10" rx="2"/>') + '<span>Respons dihentikan.</span>' + stopBtn + '</div>' : '';
   if (m.stopped && !String(m.text || '').trim()) return '<div class="msg-a" data-i="' + i + '">' + stopCard + '</div>';
@@ -16031,16 +16031,15 @@ function fmt(){
 }
 var tries=0,lastErr='';
 function retry(){
- var card=document.querySelector('.errcard');
- if(!card){tries=0;lastErr='';return;}
- var btn=card.querySelector('button');if(!btn)return;
- var key=card.parentNode.textContent.slice(0,120);
+ var btn=document.querySelector('.errcard button');
+ if(!btn){if(typeof streaming==='undefined'||!streaming){tries=0;lastErr='';}return;}
+ if(navigator.onLine===false)return;
+ var box=btn.closest('.msg-a'),key=box.getAttribute('data-i');
  if(key!==lastErr){lastErr=key;tries=0;}
- if(tries>=6||card._rc21wait)return;
- card._rc21wait=1;tries++;
- var span=card.querySelector('span');
- if(span)span.textContent='Menyambung ulang otomatis ('+tries+'/6)...';
- setTimeout(function(){card._rc21wait=0;if(document.body.contains(btn))btn.click();},1800*tries);
+ if(btn._w)return;
+ if(tries>=6){box.classList.add('rc-habis');return;}
+ btn._w=1;tries++;
+ setTimeout(function(){btn._w=0;if(document.body.contains(btn))btn.click();},1800*tries);
 }
 rcTik(function(){fmt();retry();},700);
 })();</script><script>(function(){setInterval(function(){document.querySelectorAll('.bubble').forEach(function(b){b.style.setProperty('background',document.body.dataset.m==='light'?'#eeeef0':'#2a2a2e','important');});},700);})();</script><!-- v22 streaming halus --><style id="rc22">
@@ -19473,6 +19472,61 @@ new MutationObserver(function(){
   b.onclick=function(){document.body.classList.toggle('rc-mini');label();if(typeof adjustPad==='function')adjustPad()};
   label();o.prepend(b);
 }).observe(document.body,{childList:true});
+</script>
+<style id="rc-fix-des">
+.msg-a.rc-senyap .errcard,.msg-a.rc-senyap .errd,.msg-a.rc-senyap .acts{display:none!important}
+.msg-a.rc-senyap::before{content:"";display:block;width:18px;height:18px;border:2px solid #555;border-top-color:#ddd;border-radius:50%;animation:rcput .9s linear infinite}
+.msg-a.rc-senyap.rc-habis::before{display:none}
+.msg-a.rc-senyap.rc-habis .errcard{display:inline-flex!important;background:none!important;border:0!important;padding:0!important}
+.msg-a.rc-senyap.rc-habis .errcard>*:not(button){display:none}
+@keyframes rcput{to{transform:rotate(360deg)}}
+html body .spkb .wv i{animation:none!important}
+html body .spkb.live .wv i{animation:wvA 1.2s ease-in-out infinite!important}
+html body .lp-st b,html body .lp-st em,html body .think>span{animation:none!important;opacity:1!important}
+#composer[data-tunggu] #attach>*{position:relative;opacity:.65}
+#composer[data-tunggu] #attach>*::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rcput .9s linear infinite}
+#rc-antre{display:none;gap:8px;align-items:center;font-size:13px;opacity:.8;padding:4px 14px}
+#composer[data-tunggu] #rc-antre{display:flex}
+#rc-antre i{width:14px;height:14px;border:2px solid #666;border-top-color:#fff;border-radius:50%;animation:rcput .9s linear infinite}
+.rc-lipat{display:none!important}
+@media (orientation:landscape) and (max-height:560px){
+html body #composer div:has(>div>a[onclick*="privasi"]){display:none!important}
+html body #home{justify-content:flex-start!important;overflow-y:auto!important;padding-top:4px!important;padding-bottom:150px!important}
+html body #home [data-logo],html body #home #chips{display:none!important}
+html body #home .plan{position:relative;z-index:5;flex:none;margin-top:6px!important}
+html body #home .plan b{padding:8px 10px;margin:-8px -6px}
+}
+</style>
+<script id="rc-fix-des-js">
+(function(){
+var tunggu=false,comp=document.getElementById('composer');
+if(comp){var n=document.createElement('div');n.id='rc-antre';n.setAttribute('role','status');n.innerHTML='<i></i>Menunggu koneksi, terkirim otomatis';comp.insertBefore(n,comp.firstChild);}
+var asli=window.sendMessage;
+window.sendMessage=function(){
+  var inp=document.getElementById('inp'),at=document.getElementById('attach');
+  if(navigator.onLine===false){
+    if(inp.value.trim()||(at&&at.children.length)){tunggu=true;comp.setAttribute('data-tunggu','1');}
+    return Promise.resolve();
+  }
+  tunggu=false;comp.removeAttribute('data-tunggu');
+  try{if(SPKM)SPKM.sp.stop();}catch(e){}
+  return asli.apply(this,arguments);
+};
+addEventListener('online',function(){if(tunggu)window.sendMessage();});
+/* Ringkasan: banyak file digabung jadi satu baris */
+new MutationObserver(function(){
+  var grup=new Map();
+  document.querySelectorAll('.rs-tool,.rk-x:not(.dot)').forEach(function(e){var p=e.parentNode;if(!grup.has(p))grup.set(p,[]);grup.get(p).push(e);});
+  grup.forEach(function(list,p){
+    if(list.length<4||p.querySelector(':scope>.rc-grup'))return;
+    var h=document.createElement('button');h.type='button';h.className=list[0].className+' rc-grup';
+    var buka=!!p._buka;
+    function set(){h.innerHTML='<span>Membuat '+list.length+' file</span><em>'+(buka?'⌄':'›')+'</em>';list.forEach(function(e){e.classList.toggle('rc-lipat',!buka);});}
+    h.onclick=function(ev){ev.stopPropagation();buka=!buka;p._buka=buka;set();};
+    set();p.insertBefore(h,list[0]);
+  });
+}).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>

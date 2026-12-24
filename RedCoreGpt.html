@@ -19587,5 +19587,22 @@ new MutationObserver(cek).observe(c,{childList:true,subtree:true,characterData:t
 <script id="rc-fix-lanjut">
 (function(){var asli=render;render=function(){try{rcGabung(curChat());}catch(e){}return asli.apply(this,arguments);};try{render();}catch(e){}})();
 </script>
+<script id="rc-fix-bawah">
+/* saat aplikasi dibuka atau ganti chat: langsung di paling bawah, tanpa animasi gulir */
+(function(){
+var c=document.getElementById('chat');if(!c)return;
+var top=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop'),id,batas=0,tempel=false;
+function lepas(){if(tempel){tempel=false;c.style.removeProperty('scroll-behavior');}batas=0;}
+['touchstart','wheel','mousedown'].forEach(function(e){c.addEventListener(e,lepas,{passive:true});});
+(function f(){
+  var baru,jalan=false;try{baru=curChat()&&curChat().id;jalan=!!streaming;}catch(e){}
+  if(baru!==id){id=baru;if(!jalan){batas=Date.now()+2500;try{adjustPad();}catch(e){}}}
+  if(jalan)lepas();
+  else if(Date.now()<batas&&c.clientHeight){tempel=true;c.style.setProperty('scroll-behavior','auto','important');top.set.call(c,c.scrollHeight);}
+  else if(tempel)lepas();
+  requestAnimationFrame(f);
+})();
+})();
+</script>
 </body>
 </html>

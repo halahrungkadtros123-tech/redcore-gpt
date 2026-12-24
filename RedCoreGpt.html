@@ -16054,7 +16054,7 @@ try{
   var wrapped=function(s){
    s=String(s==null?'':s);
    var now=performance.now();
-   if(lastHtml&&s.length>lastSrc.length&&s.indexOf(lastSrc)===0&&now-lastT<110){
+   if(lastHtml&&s.length>lastSrc.length&&s.indexOf(lastSrc)===0&&false){
     return lastHtml+esc(s.slice(lastSrc.length));
    }
    var h=orig(s);lastSrc=s;lastHtml=h;lastT=now;return h;
@@ -19312,7 +19312,7 @@ html body #login #lem{font-size:14.5px;text-overflow:ellipsis;padding-right:56px
   if (f) window.fetch = function (u, o) {
     var p = f.apply(this, arguments);
     if (!o || String(o.method || '').toUpperCase() !== 'POST') return p;
-    var t = setTimeout(function () { t = 0; tunggu++; if (!jenis) tampil('lambat', '', K.lambat); }, 10000);
+    var t = setTimeout(function () { t = 0; tunggu++; /* koneksi lambat: diam saja */ }, 10000);
     function selesai() { if (t) clearTimeout(t); else if (--tunggu <= 0) { tunggu = 0; tutup('lambat'); } }
     p.then(selesai, selesai);
     return p;
@@ -19526,6 +19526,30 @@ new MutationObserver(function(){
     set();p.insertBefore(h,list[0]);
   });
 }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="rc-fix-ikon">
+html body .lp-st .dots{width:16px!important;height:16px!important;position:relative}
+html body .lp-st .dots i:nth-child(n+2),html body .lp-st .dots i::before,html body .lp-st .dots i::after{display:none!important}
+html body .lp-st .dots i:nth-child(1){display:block!important;position:absolute!important;inset:0!important;width:16px!important;height:16px!important;margin:0!important;box-sizing:border-box;border:2px solid rgba(128,128,128,.3)!important;border-top-color:#d4d4d8!important;border-radius:50%!important;opacity:1!important;transform-origin:50% 50%;animation:rcput .9s linear infinite!important}
+html body .think .bh,html body .think .bh *,html body .think .bh::before,html body .think .bh::after{animation:none!important}
+</style>
+<script id="rc-fix-goyang">
+/* tinggi chat tidak boleh menyusut sesaat saat AI menulis, supaya layar tidak naik-turun */
+(function(){
+var c=document.getElementById('chat');if(!c)return;
+var maks=0,extra=0;
+new MutationObserver(function(){
+  var jalan=false;try{jalan=!!streaming;}catch(e){}
+  if(!jalan){if(maks){maks=extra=0;c.style.removeProperty('scroll-behavior');try{adjustPad();}catch(e){}}return;}
+  var comp=document.getElementById('composer'),dasar=comp.offsetHeight+24;
+  var asli=c.scrollHeight-extra;
+  if(!maks)c.style.setProperty('scroll-behavior','auto','important');
+  if(asli>maks)maks=asli;
+  var baru=Math.min(maks-asli,120),bawah=maks-c.scrollTop-c.clientHeight<90;
+  if(baru!==extra){extra=baru;c.style.setProperty('padding-bottom',(dasar+extra)+'px','important');}
+  if(bawah)c.scrollTop=c.scrollHeight;
+}).observe(c,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>

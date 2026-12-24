@@ -19480,8 +19480,6 @@ new MutationObserver(function(){
 .msg-a.rc-senyap.rc-habis .errcard{display:inline-flex!important;background:none!important;border:0!important;padding:0!important}
 .msg-a.rc-senyap.rc-habis .errcard>*:not(button){display:none}
 @keyframes rcput{to{transform:rotate(360deg)}}
-html body .spkb .wv i{animation:none!important}
-html body .spkb.live .wv i{animation:wvA 1.2s ease-in-out infinite!important}
 html body .lp-st b,html body .lp-st em,html body .think>span{animation:none!important;opacity:1!important}
 #composer[data-tunggu] #attach>*{position:relative;opacity:.65}
 #composer[data-tunggu] #attach>*::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rcput .9s linear infinite}
@@ -19509,7 +19507,6 @@ window.sendMessage=function(){
     return Promise.resolve();
   }
   tunggu=false;comp.removeAttribute('data-tunggu');
-  try{if(SPKM)SPKM.sp.stop();}catch(e){}
   return asli.apply(this,arguments);
 };
 addEventListener('online',function(){if(tunggu)window.sendMessage();});
@@ -19535,21 +19532,35 @@ html body .lp-st .dots i:nth-child(1){display:block!important;position:absolute!
 html body .think .bh,html body .think .bh *,html body .think .bh::before,html body .think .bh::after{animation:none!important}
 </style>
 <script id="rc-fix-goyang">
-/* tinggi chat tidak boleh menyusut sesaat saat AI menulis, supaya layar tidak naik-turun */
+/* saat AI menjawab: pertanyaan diparkir di atas, layar tidak digulir otomatis (seperti Claude) */
 (function(){
 var c=document.getElementById('chat');if(!c)return;
-var maks=0,extra=0;
-new MutationObserver(function(){
+var top=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop'),kunci=false,pad=0;
+Object.defineProperty(c,'scrollTop',{configurable:true,get:function(){return top.get.call(c);},set:function(v){if(!kunci)top.set.call(c,v);}});
+['scrollTo','scrollBy','scroll'].forEach(function(n){var f=c[n];c[n]=function(){if(!kunci)return f.apply(c,arguments);};});
+var siv=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(){if(!(kunci&&c.contains(this)))return siv.apply(this,arguments);};
+function isiBawah(px){pad=px;c.style.setProperty('padding-bottom',px+'px','important');}
+function cek(){
   var jalan=false;try{jalan=!!streaming;}catch(e){}
-  if(!jalan){if(maks){maks=extra=0;c.style.removeProperty('scroll-behavior');try{adjustPad();}catch(e){}}return;}
-  var comp=document.getElementById('composer'),dasar=comp.offsetHeight+24;
-  var asli=c.scrollHeight-extra;
-  if(!maks)c.style.setProperty('scroll-behavior','auto','important');
-  if(asli>maks)maks=asli;
-  var baru=Math.min(maks-asli,120),bawah=maks-c.scrollTop-c.clientHeight<90;
-  if(baru!==extra){extra=baru;c.style.setProperty('padding-bottom',(dasar+extra)+'px','important');}
-  if(bawah)c.scrollTop=c.scrollHeight;
-}).observe(c,{childList:true,subtree:true,characterData:true});
+  if(jalan){
+    var u=c.querySelectorAll('.msg-u');u=u[u.length-1];if(!u)return;
+    if(!kunci){kunci=true;
+      c.style.setProperty('scroll-behavior','auto','important');c.style.setProperty('overflow-anchor','none');
+      isiBawah(c.clientHeight);
+      top.set.call(c,top.get.call(c)+u.getBoundingClientRect().top-c.getBoundingClientRect().top-12);
+    }else if(c.style.paddingBottom!==pad+'px')isiBawah(pad);
+  }else if(kunci){
+    kunci=false;
+    /* sisakan ruang secukupnya supaya layar tidak loncat saat selesai */
+    var dasar=document.getElementById('composer').offsetHeight+24;
+    var perlu=top.get.call(c)+c.clientHeight-(c.scrollHeight-pad);
+    isiBawah(Math.max(dasar,Math.ceil(perlu)));
+    c.style.removeProperty('scroll-behavior');
+  }
+}
+new MutationObserver(cek).observe(c,{childList:true,subtree:true,characterData:true});
+(function f(){cek();requestAnimationFrame(f);})();
 })();
 </script>
 </body>

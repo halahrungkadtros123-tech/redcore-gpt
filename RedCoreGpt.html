@@ -7378,7 +7378,7 @@ html body #dlg .dbtns button.pri,html body dialog button.pri{background:var(--ac
       return true;
     }
     el = $('studio-ov'); if (el) { var x = $('st-x'); if (x) x.click(); else el.remove(); return true; }
-    if ($('rs')) { call('closeRingkasan'); return true; }
+    if ($('rs')) { var bk = document.querySelector('#rs .rs-h button[aria-label="Kembali"]'); if (bk) bk.click(); else call('closeRingkasan'); return true; }
     el = genericOverlay(); if (el) { closeGeneric(el); return true; }
     el = $('prev-ov'); if (el && !el.classList.contains('hidden')) { call('closePrev'); return true; }
     el = $('leg-ov'); if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return true; }
@@ -9436,7 +9436,7 @@ html body input,html body textarea,html body [contenteditable="true"],html body 
       + '<div class="rs-l"><div class="rs-sub"></div><div class="rs-acts"><button data-x="open">Buka</button><button data-x="copy">Salin</button></div><div class="rs-cw rc-sel"></div></div>';
     pan.querySelector('.rs-t').textContent = (i < 0 ? 'Menulis ' : 'Membuat ') + nm;
     pan.querySelector('.rs-sub').textContent = LNAME(b.lang) + ' · ' + nlines(b.code) + ' baris · ' + bytes(b.code.length);
-    pan.querySelector('.rs-h button').onclick = function () { openRingkasan(i); };
+    pan.querySelector('.rs-h button').onclick = function () { window.__rcRsHome = 1; try { openRingkasan(i); } finally { window.__rcRsHome = 0; } };
     pan.querySelector('[data-x="open"]').onclick = function () { closeRingkasan(); openV(b.lang, b.code, nm); };
     pan.querySelector('[data-x="copy"]').onclick = function () { copyText(b.code); };
     var all = b.code.split('\n'), cut = all.length > 300, box = pan.querySelector('.rs-cw');
@@ -11498,7 +11498,7 @@ img.rc-wait{background:radial-gradient(circle,var(--text2) 0 3px,transparent 4px
     var t = e.target; if (!t || !t.closest) return;
     var host = t.closest('#rs'); if (!host) return;
     if (Date.now() - (window.__rcRsAt || 0) < 600) { e.stopPropagation(); e.preventDefault(); return; }
-    var hit = t.closest('.rs-dim') || t.closest('.rs-h button');
+    var hit = t.closest('.rs-dim') || t.closest('.rs-h button:not([aria-label="Kembali"])');
     if (!hit || host.classList.contains('rs-out')) return;
     e.stopPropagation(); e.preventDefault();
     host.classList.add('rs-out');
@@ -12954,7 +12954,7 @@ window.drawAttach=function(){
   var oO = window.openRingkasan;
   window.openRingkasan = function (i) {
     oO.apply(this, arguments);
-    if (i < 0) { try { var k = blocksOf(LIVE).length; if (k) window.rsTool('-1:' + (k - 1)); } catch (e) {} }
+    if (i < 0 && !window.__rcRsHome) { try { var k = blocksOf(LIVE).length; if (k) window.rsTool('-1:' + (k - 1)); } catch (e) {} }
   };
 })();
 </script>
@@ -19340,5 +19340,7 @@ html body #sh-more#sh-more .srow>svg,html body #sh-more#sh-more .srow .ic{backgr
 html body #sh-more#sh-more .x,html body #rc8-panel#rc8-panel .rc8-x{background:#2a2a2d!important;border:0!important;box-shadow:none!important;outline:0!important}
 </style>
 <style id="rc-rapi-sudut">html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(.rc4-row~.rc4-row){border-radius:16px 16px 0 0!important}html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(:has(~.rc4-row)){border-radius:0 0 16px 16px!important;border-bottom:0!important}html body #rc8-panel#rc8-panel{overflow-y:auto!important;max-height:88vh!important}</style>
+<style id="rc-tanpa-ketik">/* selama proses: hanya status; jawaban + file muncul setelah selesai */
+html body #chat .msg-a.rc-live>*:not(.lt):not(.think){display:none!important}</style>
 </body>
 </html>

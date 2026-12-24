@@ -18675,5 +18675,95 @@ html body .dots i:nth-child(3):before{animation-duration:2s}
 html body .dots i:after,html body #rs .rk-x.kini>i:after{content:"";position:absolute;left:-4px;right:-4px;top:0;bottom:0;
 background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 24'%3E%3Cdefs%3E%3ClinearGradient id='d'%3E%3Cstop offset='0' stop-color='%23ff7a12' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23ffb649'/%3E%3Cstop offset='.5' stop-color='%23fff6da'/%3E%3Cstop offset='.75' stop-color='%23ff9a2a'/%3E%3Cstop offset='1' stop-color='%23c94a00' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='18' cy='12' r='7.6' fill='none' stroke='%23ff9d2e' stroke-width='2.2' opacity='.75'/%3E%3Ccircle cx='18' cy='12' r='6.3' fill='%23000' stroke='%23ffe9b0' stroke-width='.8'/%3E%3Cpath d='M0 12.6Q18 10.8 36 12.6Q18 17.4 0 12.6Z' fill='url(%23d)'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
+<style id="rc-orbit-css">
+@keyframes rcOrbit0{0%,14%,100%{transform:translate(-15px,0px) scale(1)}32%{transform:translate(-10px,7px) scale(0.85)}50%{transform:translate(0px,-9px) scale(1.05)}68%{transform:translate(10px,7px) scale(0.9)}84%{transform:translate(15px,0px) scale(1)}}
+@keyframes rcOrbit1{0%,14%,100%{transform:translate(0px,0px) scale(0.8)}32%{transform:translate(0px,-9px) scale(1.05)}50%{transform:translate(10px,7px) scale(0.85)}68%{transform:translate(-10px,7px) scale(0.85)}84%{transform:translate(-15px,0px) scale(1)}}
+@keyframes rcOrbit2{0%,14%,100%{transform:translate(15px,0px) scale(1)}32%{transform:translate(10px,7px) scale(0.9)}50%{transform:translate(-10px,7px) scale(0.9)}68%{transform:translate(0px,-9px) scale(1.05)}84%{transform:translate(0px,0px) scale(0.8)}}
+html body .dots{position:relative!important;display:inline-block!important;width:46px!important;height:32px!important;vertical-align:middle}
+html body .dots i{position:absolute!important;left:15px!important;top:8px!important;width:15px!important;height:15px!important}
+html body .dots i:nth-child(1){animation:rcOrbit0 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+html body .dots i:nth-child(2){animation:rcOrbit1 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+html body .dots i:nth-child(3){animation:rcOrbit2 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+</style>
+<style id="rc-bh3-css">
+html body .dots i.bh3:before,html body .dots i.bh3:after{display:none!important}
+html body .dots i.bh3{background:none!important}
+html body .dots i.bh3 canvas{position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);pointer-events:none}
+</style>
+<script id="rc-bh3-js">
+(function () {
+  var S = 128, gc = document.createElement('canvas'); gc.width = gc.height = S;
+  var gl = gc.getContext('webgl', { premultipliedAlpha: true });
+  if (!gl) return; /* tanpa WebGL: tampilan lama tetap dipakai */
+  var FS = [
+    'precision mediump float;uniform float t,dir,roll,inc,seed;',
+    'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}',
+    /* gas: garis-garis pusaran, bagian dalam berputar lebih cepat */
+    'float gas(float r,float a){float w=a-dir*t*5./pow(r,1.5);vec2 c=vec2(cos(w),sin(w));',
+    'return .25+.8*n(c*2.5+vec2(r*5.+seed,seed))+.6*n(c*6.+vec2(r*11.,seed));}',
+    'vec3 heat(float x){return mix(mix(vec3(.45,.07,0),vec3(1,.45,.06),smoothstep(0.,.5,x)),vec3(1,.95,.8),smoothstep(.5,1.,x));}',
+    'void main(){vec2 p=(gl_FragCoord.xy/128.-.5)*6.4;float c=cos(roll),s=sin(roll);p=mat2(c,-s,s,c)*p;',
+    'float d=length(p),a=atan(p.y,p.x),beam=1.+.6*dir*(-p.x/(d+.001));',
+    /* cahaya disk belakang yang dibelokkan gravitasi (atas tebal, bawah tipis) */
+    'float top=p.y>0.?1.:.5;float halo=smoothstep(1.,1.12,d)*exp(-(d-1.1)*(p.y>0.?3.:6.));',
+    'vec3 col=heat(1.25-(d-1.)*1.1)*halo*gas(d*1.5,a)*beam*top*.95;',
+    'col+=vec3(1,.9,.65)*exp(-pow((d-1.05)*26.,2.))*1.1;', /* cincin foton */
+    'col*=smoothstep(.96,1.02,d);float al=1.-smoothstep(.97,1.02,d);', /* bayangan hitam */
+    /* disk akresi miring, separuh depan menutupi bayangan */
+    'vec2 q=vec2(p.x,p.y/inc);float r=length(q);float m=smoothstep(1.2,1.5,r)*(1.-smoothstep(2.1,3.1,r));',
+    'if(p.y<0.||d>1.){float e=m*gas(r,atan(q.y,q.x));vec3 dc=heat(1.45-(r-1.2)*.75)*e*beam*1.15;',
+    'col=col*(1.-clamp(e,0.,.85))+dc;al=max(al,clamp(e,0.,1.));}',
+    'col+=vec3(1,.4,.08)*exp(-d*1.5)*.22*smoothstep(1.,1.6,d);col*=1.-smoothstep(2.7,3.2,d);',
+    'col=1.-exp(-col*1.5);al=max(al,max(col.r,max(col.g,col.b)));gl_FragColor=vec4(col,al);}'
+  ].join('\n');
+  function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var v = gl.getAttribLocation(pr, 'v'); gl.enableVertexAttribArray(v); gl.vertexAttribPointer(v, 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['t', 'dir', 'roll', 'inc', 'seed'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+  /* tiap black hole: kecepatan, arah putar, kemiringan, goyangan */
+  var B = [{ sp: 1, dir: 1, roll: .12, inc: .2, w: .7 }, { sp: 1.7, dir: -1, roll: -.45, inc: .3, w: 1.1 }, { sp: .65, dir: 1, roll: .5, inc: .14, w: .5 }];
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    var still = document.body.classList.contains('rc-noanim');
+    var list = document.querySelectorAll('.dots,#rs .rk-x.kini');
+    var now = still ? 0 : ms / 1000;
+    for (var n = 0; n < list.length; n++) {
+      if (!list[n].offsetParent) continue;
+      var el = list[n].querySelectorAll('i');
+      for (var k = 0; k < el.length && k < 3; k++) {
+        var b = B[k], c = el[k].firstElementChild;
+        if (!c) { c = document.createElement('canvas'); c.width = c.height = S; el[k].appendChild(c); el[k].classList.add('bh3'); }
+        gl.uniform1f(U.t, (now * b.sp) % 600); gl.uniform1f(U.dir, b.dir);
+        gl.uniform1f(U.roll, b.roll + .22 * Math.sin(now * b.w)); gl.uniform1f(U.inc, b.inc);
+        gl.uniform1f(U.seed, k * 7.3 + 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        var x = c.getContext('2d'); x.clearRect(0, 0, S, S); x.drawImage(gc, 0, 0);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<style id="rc-garis-css">
+html body #rs .rk-x{display:flex!important;align-items:center;gap:14px;position:relative;width:100%;min-height:52px;padding:10px 0!important;margin:0!important;background:none!important;border:0!important;text-align:left;color:#e8e6dd;font-size:15px;line-height:1.45}
+html body #rs .rk-x>i,html body #rs .rk-x>svg{flex:0 0 32px!important}
+html body #rs .rk-x>svg{width:32px;height:18px}
+html body #rs .rk-x.dot:not(.kini)>i{display:block;height:8px!important;background:radial-gradient(circle,#8b8a83 4px,transparent 4.5px)!important}
+html body #rs .rk-x.kini>i.bh3{flex:0 0 32px!important;width:32px!important;height:32px!important;background:none!important}
+html body #rs .rk-x.kini>i.bh3:before,html body #rs .rk-x.kini>i.bh3:after{display:none!important}
+html body #rs .rk-x>i.bh3 canvas{position:absolute;left:50%;top:50%;width:52px;height:52px;transform:translate(-50%,-50%);pointer-events:none}
+html body #rs .rk-x:not(:last-child):before{display:block!important;content:"";position:absolute;left:15.5px!important;top:calc(50% + 16px)!important;height:calc(100% - 32px)!important;width:1px!important;background:#55544f!important}
+html body #rs .rk-x.kini span{font-weight:600;color:#f4f3ee}
+html body #rs .rk-x.kini:only-child span:after{content:"Sedang memahami pertanyaanmu…";display:block;font-weight:400;font-size:13px;color:#a8a79f}
+#chat .think,#chat .lt-h{border:0!important;box-shadow:none!important;background:none!important;-webkit-tap-highlight-color:transparent}
+#chat .think:focus:not(:focus-visible),#chat .lt-h:focus:not(:focus-visible){outline:0!important}
+</style>
 </body>
 </html>

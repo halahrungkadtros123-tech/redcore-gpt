@@ -1892,6 +1892,7 @@ function render() {
 }
 function extOf(n) { const m = /\.([A-Za-z0-9]{1,6})$/.exec(n || ''); return m ? m[1].toUpperCase() : 'FILE'; }
 function msgHTML(m, i, c) {
+  if (m.role === 'user' && m.text === RC_LANJUT) return '';
   if (m.role === 'user') {
     const mdn = m.media || [], mfs = MEDIA.get(m) || [];
     const ch = rccChat(m, i, mdn, mfs);
@@ -2747,7 +2748,27 @@ async function regen() {
   if (!canUse()) return;
   save(); render(); await generate(chat, []);
 }
-function continueGen() { if (streaming) return; $('inp').value = 'Lanjutkan persis dari bagian terakhir yang terpotong, tanpa mengulang apa pun yang sudah ditulis.'; sendMessage(); }
+const RC_LANJUT = 'Lanjutkan persis dari bagian terakhir yang terpotong, tanpa mengulang apa pun yang sudah ditulis.';
+/* sambungan disatukan ke jawaban sebelumnya */
+function rcGabung(c) {
+  if (!c || streaming) return;
+  const m = c.messages;
+  for (let i = 1; i < m.length - 1; i++) {
+    const p = m[i - 1], n = m[i + 1];
+    if (m[i].role !== 'user' || m[i].text !== RC_LANJUT || p.role !== 'model' || n.role !== 'model' || p.err || n.err || !n.text) continue;
+    let t = n.text;
+    if ((String(p.text).match(/```/g) || []).length % 2) t = t.replace(/^\s*```[\w+-]*[ \t]*\n/, '');
+    p.text = String(p.text) + (t !== n.text && !/\n$/.test(p.text) ? '\n' : '') + t;
+    p.cut = n.cut;
+    m.splice(i, 2); i--; save();
+  }
+}
+async function continueGen() {
+  const chat = curChat(); if (!chat || streaming || !canUse()) return;
+  chat.messages.push({ role: 'user', text: RC_LANJUT });
+  save(); window.rcLanjut = true; render();
+  try { await generate(chat); } finally { window.rcLanjut = false; rcGabung(chat); render(); }
+}
 function stopGen() { if (abortCtl) abortCtl.abort(); }
 /* sumber pencarian untuk tombol "Sumber": hasil Tavily/Exa (u.tsrc) + hasil Google Search Gemini (RC_G) */
 var RC_G = [];
@@ -2982,7 +3003,7 @@ function reqBody(contents, lite) {
     const lt = contents.length ? String(contents[contents.length - 1].parts[0].text || '') : '';
     if (S.urlCtx || /https?:\/\//.test(lt)) t.push({ url_context: {} });
     if (t.length) body.tools = t;
-    body.generationConfig = { maxOutputTokens: 32768, temperature: (curChat() && curChat().mode === 'code') ? 0.4 : 0.7 };
+    body.generationConfig = { maxOutputTokens: 65536, temperature: (curChat() && curChat().mode === 'code') ? 0.4 : 0.7 };
     if (!noThink) body.generationConfig.thinkingConfig = call ? { includeThoughts: false, thinkingLevel: 'minimal' } : { includeThoughts: true, thinkingLevel: ({ Rendah: 'minimal', Sedang: 'low', Tinggi: 'medium' })[S.effort] || 'high' };
   }
   return body;
@@ -9762,7 +9783,7 @@ img.rc-wait{opacity:.35;min-height:60px;background:radial-gradient(circle,#6b6b7
         var ms = c.messages, m = ms[ms.length - 1]; if (!m || m.role !== 'model') return;
         var uc = ms.filter(function (x) { return x.role === 'user'; }).length; if (uc !== key) { key = uc; n = 0; }
         var open = ((m.text || '').match(/```/g) || []).length % 2 === 1;
-        if (open && !m.cut && n < 3) { n++; continueGen(); }
+        if ((open || m.cut) && !m.err && navigator.onLine !== false && n < 8) { n++; continueGen(); }
       } catch (e) {}
     }, 2500);
   })();
@@ -16957,7 +16978,7 @@ window.addEventListener('click',function(e){
 /* jawaban terpotong disambung otomatis di balon yang sama, tanpa pesan "Lanjutkan" */
 (function () {
   'use strict';
-  var MAKS = 6;
+  var MAKS = 20;
   var MINTA = 'Jawabanmu barusan terputus. Lanjutkan tepat dari karakter terakhir, tanpa mengulang, tanpa pembuka, tanpa komentar. Jika terputus di dalam blok kode, lanjutkan isi kodenya tanpa membuka blok baru.';
   function putus() { return lastFinish === 'CUT' || lastFinish === 'MAX_TOKENS' || lastFinish === 'OTHER'; }
   function tumpang(a, b) {   /* panjang awal b yang sudah ada di ujung a */
@@ -19545,10 +19566,10 @@ function cek(){
   var jalan=false;try{jalan=!!streaming;}catch(e){}
   if(jalan){
     var u=c.querySelectorAll('.msg-u');u=u[u.length-1];if(!u)return;
-    if(!kunci){kunci=true;
+    if(!kunci){kunci=true;var diam=window.rcLanjut;
       c.style.setProperty('scroll-behavior','auto','important');c.style.setProperty('overflow-anchor','none');
       isiBawah(c.clientHeight);
-      top.set.call(c,top.get.call(c)+u.getBoundingClientRect().top-c.getBoundingClientRect().top-12);
+      if(!diam)top.set.call(c,top.get.call(c)+u.getBoundingClientRect().top-c.getBoundingClientRect().top-12);
     }else if(c.style.paddingBottom!==pad+'px')isiBawah(pad);
   }else if(kunci){
     kunci=false;
@@ -19562,6 +19583,9 @@ function cek(){
 new MutationObserver(cek).observe(c,{childList:true,subtree:true,characterData:true});
 (function f(){cek();requestAnimationFrame(f);})();
 })();
+</script>
+<script id="rc-fix-lanjut">
+(function(){var asli=render;render=function(){try{rcGabung(curChat());}catch(e){}return asli.apply(this,arguments);};try{render();}catch(e){}})();
 </script>
 </body>
 </html>

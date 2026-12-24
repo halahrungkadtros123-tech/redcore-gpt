@@ -4028,7 +4028,7 @@ function drawSettings() {
     var RC_VOICES = [['Algenib','Pria berat'],['Charon','Pria tenang'],['Orus','Pria tegas'],['Alnilam','Pria dalam'],['Rasalgethi','Pria dewasa'],['Enceladus','Pria lembut'],['Fenrir','Pria dalam'],['Puck','Pria ringan'],['Aoede','Wanita lembut'],['Kore','Wanita cerah'],['Leda','Wanita hangat'],['Zephyr','Wanita ringan']];
     var vnLab = rcVoiceLabel(rcVoiceName());
     h = sHead('Suara dan dikte', '') + '<div style="color:var(--text2);font-size:14px;margin:0 4px 10px">Mode suara</div><div class="seg"><div class="' + (S.voiceMode === 'Lembut' ? 'sel' : '') + '" onclick="S.voiceMode=\'Lembut\';save();drawSettings()">Lembut</div><div class="' + (S.voiceMode === 'Ringan' ? 'sel' : '') + '" onclick="S.voiceMode=\'Ringan\';save();drawSettings()">Ringan</div></div>' +
-      '<div class="sgrp"><div class="srow" onclick="rcVoicePicker()"><span>Jenis suara AI (pria / wanita)</span><span class="v">' + vnLab + ' · ' + rcVoiceName() + '</span></div><div class="srow" onclick="rcStyleCycle()"><span>Gaya suara</span><span class="v">' + rcStyleLabel() + '</span></div><div class="srow" onclick="rcPitchCycle()"><span>Nada suara cadangan</span><span class="v">' + rcPitchLabel() + '</span></div><div class="srow" onclick="cycleLang(\'ttsLang\')"><span>Bahasa suara cadangan</span><span class="v">' + langName(S.ttsLang) + '</span></div><div class="srow" onclick="cycleSpeed()"><span>Kecepatan</span><span class="v">' + S.speed + '</span></div></div>' +
+      '<div class="sgrp"><div class="srow" onclick="rcVoicePicker()"><span>Jenis suara AI (pria / wanita)</span><span class="v">' + vnLab + ' · ' + rcVN(rcVoiceName()) + '</span></div><div class="srow" onclick="rcStyleCycle()"><span>Gaya suara</span><span class="v">' + rcStyleLabel() + '</span></div><div class="srow" onclick="rcPitchCycle()"><span>Nada suara cadangan</span><span class="v">' + rcPitchLabel() + '</span></div><div class="srow" onclick="cycleLang(\'ttsLang\')"><span>Bahasa suara cadangan</span><span class="v">' + langName(S.ttsLang) + '</span></div><div class="srow" onclick="cycleSpeed()"><span>Kecepatan</span><span class="v">' + S.speed + '</span></div></div>' +
       '<div style="color:var(--text2);font-size:14px;margin:0 4px 10px">Dikte</div><div class="sgrp"><div class="srow" onclick="cycleLang(\'dictLang\')"><span>Bahasa dikte</span><span class="v">' + langName(S.dictLang) + '</span></div></div>';
   } else if (p === 'privasi') {
     h = sHead('Privasi', '') + '<div class="sgrp" style="padding:16px"><b style="font-weight:600">Privasi data</b><p style="font-size:14px;color:var(--text2);margin-top:6px;line-height:1.5">Percakapan Anda disimpan di perangkat ini. Pesan dikirim lewat server RedCore ke layanan pemrosesan mitra hanya untuk menghasilkan jawaban.</p></div>' +
@@ -4917,6 +4917,7 @@ function rcVoiceStyleFor(text) {
   }
   return base + 'Speak this as a real Indonesian person talking out loud, not reading: warm, relaxed, no audible breathing or sighs, small pauses between ideas, varied pitch and pace. English tech words may be said as Indonesians usually say them. Never robotic. Say only the text, add nothing. Text: ';
 }
+function rcVN(n) { var m = {Algenib:'Titan',Charon:'Atlas',Orus:'Orion',Alnilam:'Nova',Rasalgethi:'Vega',Enceladus:'Sirius',Fenrir:'Draco',Puck:'Comet',Iapetus:'Lyra',Umbriel:'Nebula',Algieba:'Cosmo',Schedar:'Zenith',Achird:'Astro',Zubenelgenubi:'Phoenix',Sadachbia:'Pulsar',Sadaltager:'Quasar',Aoede:'Aurora',Kore:'Stella',Leda:'Luna',Zephyr:'Breeze',Callirrhoe:'Celeste',Autonoe:'Iris',Despina:'Selene',Erinome:'Aria',Laomedeia:'Meteora',Achernar:'Halo',Gacrux:'Solara',Pulcherrima:'Crystal',Vindemiatrix:'Dahlia',Sulafat:'Sunny'}; return 'RedCore ' + (m[n] || 'Voice'); }
 function rcVoiceName() {
   try { var c = window.RedCoreRemote && RedCoreRemote.getConfig(); if (c && typeof c.voiceName === 'string' && /^[A-Za-z]{3,20}$/.test(c.voiceName)) return c.voiceName; } catch (e) {}
   try { if (S && typeof S.voiceName === 'string' && /^[A-Za-z]{3,20}$/.test(S.voiceName)) return S.voiceName; } catch (e) {}
@@ -8584,7 +8585,7 @@ html body .composer:focus-within{border:0!important;box-shadow:none!important}
   if (typeof ose === 'function') window.settingsExtra = function (p) {
     const h = ose.apply(this, arguments);
     if (p !== 'suara') return h;
-    return h + '<div class="slbl">Suara AI</div><div class="sgrp"><div class="srow" onclick="rcVoicePicker()"><span>Ganti suara</span><span class="v">' + rcVoiceLabel(rcVoiceName()) + ' \u00b7 ' + rcVoiceName() + '</span></div><div class="srow" onclick="rcStyleCycle()"><span>Gaya suara</span><span class="v">' + rcStyleLabel() + '</span></div></div><div class="slbl">Pemutaran</div><div class="sgrp"><div class="fld" onclick="rcTglAutoRead()" style="cursor:pointer"><div><div>Baca balasan otomatis</div><div style="font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.4">Balasan baru langsung dibacakan setelah selesai ditulis.</div></div>' + sw(S.p_autoread) + '</div><div class="srow" onclick="rcVoiceTest()"><span>Tes suara</span><span class="v">▶</span></div></div>';
+    return h + '<div class="slbl">Suara AI</div><div class="sgrp"><div class="srow" onclick="rcVoicePicker()"><span>Ganti suara</span><span class="v">' + rcVoiceLabel(rcVoiceName()) + ' \u00b7 ' + rcVN(rcVoiceName()) + '</span></div><div class="srow" onclick="rcStyleCycle()"><span>Gaya suara</span><span class="v">' + rcStyleLabel() + '</span></div></div><div class="slbl">Pemutaran</div><div class="sgrp"><div class="fld" onclick="rcTglAutoRead()" style="cursor:pointer"><div><div>Baca balasan otomatis</div><div style="font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.4">Balasan baru langsung dibacakan setelah selesai ditulis.</div></div>' + sw(S.p_autoread) + '</div><div class="srow" onclick="rcVoiceTest()"><span>Tes suara</span><span class="v">▶</span></div></div>';
   };
 
   /* ========== Pemasangan ke halaman Pengaturan ========== */
@@ -12236,9 +12237,9 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     var filter = 'all', o = D.createElement('div'); o.id = 'rc-vo';
     function rows() {
       var cur = rcVoiceName();
-      if (filter === 'k') return KIDS.map(function (v, i) { return '<button class="vo-r' + (cur === v[0] && styKey() === v[2] ? ' on' : '') + '" data-k="' + i + '"><span><b>' + v[0] + '</b><small>' + x2(v[1]) + '</small></span><span class="g">Anak</span></button>'; }).join('');
+      if (filter === 'k') return KIDS.map(function (v, i) { return '<button class="vo-r' + (cur === v[0] && styKey() === v[2] ? ' on' : '') + '" data-k="' + i + '"><span><b>' + rcVN(v[0]) + '</b><small>' + x2(v[1]) + '</small></span><span class="g">Anak</span></button>'; }).join('');
       return VOICES.filter(function (v) { return filter === 'all' || v[1] === filter; }).map(function (v) {
-        return '<button class="vo-r' + (v[0] === cur ? ' on' : '') + '" data-v="' + v[0] + '"><span><b>' + v[0] + '</b><small>' + x2(v[2]) + '</small></span><span class="g">' + (v[1] === 'w' ? 'Wanita' : 'Pria') + '</span></button>';
+        return '<button class="vo-r' + (v[0] === cur ? ' on' : '') + '" data-v="' + v[0] + '"><span><b>' + rcVN(v[0]) + '</b><small>' + x2(v[2]) + '</small></span><span class="g">' + (v[1] === 'w' ? 'Wanita' : 'Pria') + '</span></button>';
       }).join('');
     }
     function draw() {
@@ -17414,6 +17415,7 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
     if (a === 'hapus') { hapus(); return; }
     close();
     if (a === 'new') newChat();
+    else if (a === 'chat') showSettings('chats');
     else if (a === 'lib') openArtifacts();
     else if (a === 'code') railGo('code');
     else if (a === 'jam' && window.rcIbadah) rcIbadah();
@@ -17616,10 +17618,10 @@ function hole(c){
  requestAnimationFrame(frame);
 }
 if(/^(Bara|Senja|Langit|Karang|Embun|Guntur|Kilat)$/.test(S.voiceName||'')){S.voiceName='Algenib';S.speed='Normal';save();}
-function voices(){var cur=rcVoiceName();var pg=page('Pustaka suara','<canvas class="hole" aria-hidden="true"></canvas><div class="box">'+RV.map(function(v){return row('',v[0],v[1],cur===v[0]?'✓':'',v[0]);}).join('')+'</div>',function(k,o){
+function voices(){var cur=rcVoiceName();var pg=page('Pustaka suara','<canvas class="hole" aria-hidden="true"></canvas><div class="box">'+RV.map(function(v){return row('',rcVN(v[0]),v[1],cur===v[0]?'✓':'',v[0]);}).join('')+'</div>',function(k,o){
  S.voiceName=k;S.voiceUser=true;save();var y=o.scrollTop;o.remove();voices();document.querySelector('.rcx:last-of-type').scrollTop=y;
  if(au)au.pause();toast('Memuat contoh suara…','success');
- ttsFetch('Halo, saya suara '+k+' dari RedCore.').then(function(u){if(!u){var e=window.__rcTtsErr;toast('Contoh suara gagal dimuat'+(e?' (kode '+e+')':''),'error');return;}au=new Audio(u);au.play().catch(function(){});});});hole(pg.querySelector('canvas'));}
+ ttsFetch('Halo, saya suara '+rcVN(k)+'.').then(function(u){if(!u){var e=window.__rcTtsErr;toast('Contoh suara gagal dimuat'+(e?' (kode '+e+')':''),'error');return;}au=new Audio(u);au.play().catch(function(){});});});hole(pg.querySelector('canvas'));}
 function remember(){var l=get('rc_accounts',[]);if(S.email&&l.indexOf(S.email)<0){l.push(S.email);set('rc_accounts',l);}return l;}
 function account(){var l=remember(),me=S.email||'Belum masuk';
  page('Ganti akun','<div class="hero"><b>'+esc(me.charAt(0).toUpperCase())+'</b><div>'+esc(me)+'</div></div><div class="box">'+l.filter(function(m){return m!==S.email;}).map(function(m){return row(m.charAt(0).toUpperCase(),m,'Pilih lewat Google','','out');}).join('')+row('plus','Tambah atau ganti akun','','›','out')+row('user','Kelola akun','','›','set')+'</div>',function(k,o){if(k==='out')pickGoogle();else accountPage();});}
@@ -17649,9 +17651,10 @@ function hub(){
  var old=document.getElementById('rc-hub');if(old)old.remove();
  var o=page('Pengaturan','<input class="find" type="search" placeholder="Cari pengaturan" aria-label="Cari pengaturan">'
  +group('',[[me.charAt(0).toUpperCase(),'Lihat profil',me,'›','akunku'],['sliders','Pengaturan akun','Email, perangkat login, keluar','›','setakun'],['swap','Ganti akun','','','ganti'],['star','Langganan','Lihat paket dan batas pemakaian','<em>Upgrade</em>','tagih']])
- +group('Sesuaikan RedCore',[['smile','RedCore Anda','','','anda'],['sliders','Kemampuan','','','kemampuan'],['grid','Aplikasi dan konektor','','','apps'],['wave','Suara',rcVoiceName(),'','voice'],['chat','Pengaturan bicara','','','suara']])
+ +group('Sesuaikan RedCore',[['smile','RedCore Anda','','','anda'],['sliders','Kemampuan','','','kemampuan'],['grid','Aplikasi dan konektor','','','apps'],['wave','Suara',rcVN(rcVoiceName()),'','voice'],['chat','Pengaturan bicara','','','suara']])
  +group('Aplikasi',[['sun','Tampilan','','','tampilan'],['globe','Bahasa','','','bahasa'],['phone','Getar saat ditekan','',S.haptik?'Aktif':'Mati','haptik'],['bell','Notifikasi','','','notif'],['link','Integrasi aplikasi','','','aplikasi']])
  +group('Data dan privasi',[['shield','Privasi','','','privasi'],['down','Ekspor data','','','ekspor'],['heart','Kesejahteraan','','','sejahtera'],['flask','Riset','','','riset']]),function(k,o){go(o,k);});o.id='rc-hub';
+ (function(){var a=[].slice.call(o.querySelectorAll(':scope>.gt,:scope>.box')),w=document.createElement('div'),L=document.createElement('div'),R=document.createElement('div'),n=0;w.className='rc-dua';w.appendChild(L);w.appendChild(R);o.appendChild(w);a.forEach(function(x){(n<2?L:R).appendChild(x);if(x.classList.contains('box'))n++;});})();
  o.querySelector('.find').oninput=function(){var q=this.value.toLowerCase();o.querySelectorAll('.box .row').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)<0?'none':'';});o.querySelectorAll('.gt,.box').forEach(function(x){x.hidden=false;});o.querySelectorAll('.box').forEach(function(b){var none=![].some.call(b.children,function(r){return r.style.display!=='none';});b.hidden=none;var t=b.previousElementSibling;if(t&&t.className==='gt')t.hidden=none;});};
 }
 function accountPage(){
@@ -19342,5 +19345,6 @@ html body #sh-more#sh-more .x,html body #rc8-panel#rc8-panel .rc8-x{background:#
 <style id="rc-rapi-sudut">html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(.rc4-row~.rc4-row){border-radius:16px 16px 0 0!important}html body #rc4-panel#rc4-panel .rc4-sheet .rc4-row:not(:has(~.rc4-row)){border-radius:0 0 16px 16px!important;border-bottom:0!important}html body #rc8-panel#rc8-panel{overflow-y:auto!important;max-height:88vh!important}</style>
 <style id="rc-tanpa-ketik">/* selama proses: hanya status; jawaban + file muncul setelah selesai */
 html body #chat .msg-a.rc-live>*:not(.lt):not(.think){display:none!important}</style>
+<style id="rc-landscape">@media (orientation:landscape) and (min-width:600px){html body .rcx:not(.pop):not(#a):not(#b):not(#c),html body #settings.show:not(#a):not(#b){left:0!important;right:0!important;width:auto!important;max-width:none!important;border:0!important;z-index:1000!important}html body #settings.show:not(#a):not(#b){z-index:1001!important}#rc-hub .rc-dua{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#rc-hub .rc-dua>div{min-width:0}#rc-hub .rc-dua>div:last-child>.gt:first-child{margin-top:0}}</style>
 </body>
 </html>

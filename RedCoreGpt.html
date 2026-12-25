@@ -873,7 +873,7 @@ html body #rc-ib input[type=checkbox]:checked::after{left:22px}
         <div class="cbox">
           <div class="attach" id="attach"></div>
           <textarea id="inp" rows="1" placeholder="Tanya RedCore" oninput="onType()"></textarea>
-          <div class="ctools"><button class="cbtn plus" onclick="openPlus(event)" aria-label="Tambah"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="pill" id="modelpill" onclick="openModelMenu(event)">RedCore <span>Sedang</span></button><span style="flex:1"></span><button class="cbtn mic" id="micbtn" onclick="toggleMic()" aria-label="Pesan suara"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="sendb" id="sendbtn" onclick="sendAction()" aria-label="Kirim"></button></div>
+          <div class="ctools"><button class="cbtn plus" onclick="openPlus(event)" aria-label="Tambah"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="pill" id="modelpill" onclick="openModelMenu(event)">RedCore <span>Sedang</span></button><span style="flex:1"></span><button class="cbtn" id="callbtn" onclick="startCall()" aria-label="Telepon suara"><svg class="ic ic-wajah" viewBox="0 0 24 24"><path d="M8.6 3.2c1.5 1.8 1.3 3.7-.1 5.5L6.6 11.2c-.4.6-.1 1.1.6 1.1h1.5c-.9.7-.9 1.7 0 2.3-.8.8-.6 1.9.5 2.2.4 2-.8 3.500-3.200 4.100M13.200 9.200a4.200 4.200 0 0 1 0 5.800M16.700 6.200a8.800 8.800 0 0 1 0 11.800" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic ic-gel" viewBox="0 0 24 24"><path d="M3 12h.01M7.5 9v6M12 4.5v15M16.5 8v8M21 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="cbtn mic" id="micbtn" onclick="toggleMic()" aria-label="Pesan suara"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="sendb" id="sendbtn" data-idle="1" onclick="sendAction()" aria-label="Kirim"></button></div>
         </div>
         <div class="disc">RedCore bisa salah. Periksa kembali info penting.</div>
       </div>
@@ -2212,8 +2212,9 @@ function onType() {
 function adjustPad() { const h = $('composer').offsetHeight; $('chat').style.paddingBottom = (h + 24) + 'px'; $('home').style.paddingBottom = (h + 20) + 'px'; }
 function updateSend() {
   const b = $('sendbtn'); const has = $('inp').value.trim() || attachments.length;
-  if (streaming) { b.innerHTML = IC.stop; b.className = 'sendb'; }
-  else if (has) { b.innerHTML = IC.up; b.className = 'sendb go'; }
+  const idle = !streaming && !has; b.dataset.idle = idle ? '1' : '0'; $('callbtn').classList.toggle('off', !!streaming); $('callbtn').classList.toggle('ketik', !idle); document.body.classList.toggle('rc-ketik', !idle);
+  if (streaming) { b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>'; b.className = 'sendb'; }
+  else if (has) { b.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 21V3.5M5.5 10 12 3.5 18.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; b.className = 'sendb go'; }
   else { b.innerHTML = IC.wave; b.className = 'sendb'; }
 }
 function sendAction() {
@@ -19903,10 +19904,137 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
   var L = null;
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function kirim(o) { if (L && L.ws && L.ws.readyState === 1) { L.ws.send(JSON.stringify({ realtimeInput: o })); return true; } return false; }
+  /* bola logam 3D + lampu sorot */
+  function bolaLogam(o) {
+    var cv = document.createElement('canvas'); cv.id = 'lv-orb'; o.prepend(cv);
+    var gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+    if (!gl) { cv.className = 'cadangan'; return; }
+    var FS = [
+      'precision highp float;uniform vec2 res;uniform float t,lv,dim,mode;uniform vec3 ca,cb,cc;',
+      'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
+      'float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}',
+      'mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}',
+      /* lingkungan studio yang dipantulkan logam */
+      'vec3 env(vec3 d){d.xz=rot(t*.25)*d.xz;float a=atan(d.x,d.z),y=d.y;',
+      ' vec3 c=mix(vec3(.02,.022,.03),vec3(.28,.30,.36),smoothstep(-.2,.9,y));',
+      ' c+=vec3(.55,.57,.62)*exp(-abs(y+.06)*14.);',
+      ' c+=ca*2.2*smoothstep(.34,.0,abs(a-1.6))*smoothstep(.75,.1,abs(y-.1));',
+      ' c+=cb*2.2*smoothstep(.30,.0,abs(a+1.7))*smoothstep(.7,.1,abs(y+.15));',
+      ' c+=cc*1.8*smoothstep(.22,.0,abs(abs(a)-2.95))*smoothstep(.6,.0,abs(y-.2));',
+      ' c+=vec3(3.2)*smoothstep(.86,.98,dot(d,normalize(vec3(-.35,.8,.45))));',
+      ' c+=vec3(.9)*smoothstep(.12,.0,abs(a-.5))*smoothstep(.45,.2,abs(y-.3));return c;}',
+      'vec3 lampu(vec3 n,vec3 v,vec3 dir,vec3 col){vec3 l=normalize(dir);float s=pow(max(dot(n,normalize(l+v)),0.),90.);return col*(s*3.+max(dot(n,l),0.)*.07);}',
+      /* cincin baja */
+      'vec4 cincin(vec3 ro,vec3 rd,float rad,float w,float ax,float az,float px){',
+      ' vec3 nr=vec3(0,1,0);nr.yz=rot(ax)*nr.yz;nr.xy=rot(az)*nr.xy;float dn=dot(rd,nr);if(abs(dn)<.002)return vec4(0,0,0,99.);',
+      ' float tt=-dot(ro,nr)/dn;vec3 p=ro+rd*tt;float d=length(p),x=(d-rad)/w;float al=1.-smoothstep(1.-px/w,1.+px/w,abs(x));if(al<=0.)return vec4(0,0,0,99.);',
+      ' vec3 n=nr*(dn>0.?-1.:1.);n=normalize(n*sqrt(max(1.-x*x*.8,.05))+p/d*x*.9);',
+      ' vec3 c=env(reflect(rd,n))*vec3(.78,.8,.86);c*=.85+.3*nz(vec2(d*260.,1.));',
+      ' vec3 e=cross(nr,vec3(0,0,1));e=normalize(e);float g=atan(dot(p,cross(nr,e)),dot(p,e));',
+      ' c+=mix(ca,cb,.5+.5*sin(g+t))*pow(max(cos(g-t*(1.2+rad)),0.),40.)*4.*al;',
+      ' return vec4(c*al,tt+(1.-al)*.001);}',
+      'void main(){',
+      ' float R=min(res.x*.27,res.y*.15);vec2 q=(gl_FragCoord.xy-res*vec2(.5,.55))/R;float px=1.3/R;',
+      ' vec3 col=vec3(.012,.012,.02)+mix(ca,cb,.5)*.07*exp(-dot(q,q)*.12);',
+      /* sorot */
+      ' float top=(res.y*.45)/R+.3;',
+      ' for(int i=0;i<3;i++){float f=float(i)-1.;vec2 s=vec2(f*2.6,top);vec2 aim=vec2(sin(t*.55+f*2.1)*.8,-1.4);vec2 dr=normalize(aim-s),w=q-s;',
+      '  float al=dot(w,dr),pr=abs(w.x*dr.y-w.y*dr.x);float cone=smoothstep(1.,.0,pr/(.08+al*.2))*step(0.,al)*exp(-al*.17);',
+      '  float debu=.65+.55*nz(vec2(pr*5.+f*7.,al*1.6-t*.7));vec3 lc=i==0?ca:(i==1?vec3(.75,.8,1.):cb);',
+      '  col+=lc*cone*debu*(.30+lv*.35);col+=lc*.05/(dot(w,w)*3.+.12);}',
+      /* lantai panggung */
+      ' vec2 fl=(q-vec2(0,-1.75))*vec2(1,4.2);float fd=length(fl);',
+      ' col+=mix(ca,cb,.5+.5*sin(t*.6+q.x))*(.35*exp(-fd*fd*.5)+.5*exp(-abs(fd-1.45)*22.)+.25*exp(-abs(fd-2.3-lv*.5)*16.))*(.7+lv);',
+      ' col*=1.-.45*exp(-fd*fd*3.);',
+      /* debu bercahaya */
+      ' for(int i=0;i<2;i++){float k=float(i);vec2 g=q*(3.+k*2.5)+vec2(sin(t*.2+k),-t*(.25+k*.15));vec2 id=floor(g),f=fract(g)-.5;float r=h(id+k*19.);',
+      '  if(r>.9)col+=mix(cc,vec3(1),.5)*smoothstep(.09,.0,length(f))*(.3+.7*abs(sin(t*2.+r*40.)));}',
+      /* bola */
+      ' vec3 ro=vec3(0,0,6),rd=normalize(vec3(q,-6.));float rr=1.+lv*.07+.008*sin(t*2.);',
+      ' float b=dot(ro,rd),c0=dot(ro,ro)-rr*rr,disc=b*b-c0;float ts=99.;',
+      ' float miss=sqrt(max(dot(ro,ro)-b*b,0.));col+=mix(ca,cb,.5+.5*sin(atan(q.y,q.x)*2.+t))*exp(-max(miss-rr,0.)*5.)*(.28+lv*.8);',
+      ' float cov=smoothstep(rr+px,rr-px,miss);',
+      ' if(cov>0.){ts=-b-sqrt(max(disc,0.));vec3 p=ro+rd*ts,n=normalize(p),v=-rd;',
+      '  vec3 m=n;m.yz=rot(.38)*m.yz;m.xz=rot(t*(.35+mode*.25))*m.xz;',
+      '  float la=asin(clamp(m.y,-1.,1.)),lo=atan(m.x,m.z);',
+      '  float riak=sin(la*16.-t*7.)*lv*.09*step(1.5,mode);n=normalize(n+vec3(0,riak,0));',
+      '  float alur=max(smoothstep(.022,.006,abs(abs(la)-.52)),smoothstep(.014,.004,abs(fract(lo*.95493)-.5)*1.047*cos(la))*step(.52,abs(la)));',
+      '  float sikat=nz(vec2(la*190.,lo*5.))*.6+nz(vec2(la*60.,lo*14.))*.4;',
+      '  float fr=pow(1.-max(dot(n,v),0.),4.);',
+      '  vec3 s=env(reflect(rd,n))*mix(vec3(.56,.58,.64),vec3(1),fr)*(.8+.36*sikat);',
+      '  s+=lampu(n,v,vec3(-.7,.8,.6),vec3(1));s+=lampu(n,v,vec3(1,.1,.4),ca);s+=lampu(n,v,vec3(-1,-.4,.3),cb);',
+      '  s+=mix(ca,cb,.5+.5*sin(lo+t))*fr*1.3;s*=1.-alur*.85;',
+      '  float eq=abs(la);s*=1.-smoothstep(.085,.07,eq)*.9;',
+      '  s+=mix(cc,cb,.5+.5*sin(lo*2.-t*2.))*(smoothstep(.04,.008,eq)*(1.6+lv*4.)+exp(-eq*22.)*(.25+lv))*(.75+.25*sin(lo*48.+t*5.));',
+      '  s+=cc*smoothstep(.018,.004,abs(abs(la)-.52))*(.5+lv*2.);',
+      '  col=mix(col,s,cov);}',
+      ' vec4 r1=cincin(ro,rd,1.38+lv*.08,.055,.35+sin(t*.4)*.25,.42,px*1.1);',
+      ' vec4 r2=cincin(ro,rd,1.62+lv*.14,.028,-.5+t*.5,-.55,px*1.1);',
+      ' if(r1.w<ts)col=col*(1.-smoothstep(0.,.3,length(r1.rgb))*.85)+r1.rgb;',
+      ' if(r2.w<ts)col=col*(1.-smoothstep(0.,.3,length(r2.rgb))*.85)+r2.rgb;',
+      /* silau lensa */
+      ' vec2 g=q-vec2(-.36,.52)*rr;float kil=(.75+.25*sin(t*3.))*(.8+lv*1.4);',
+      ' col+=vec3(1,.97,.93)*(.018/(dot(g,g)*14.+.035)+exp(-abs(g.y)*60.)*exp(-abs(g.x)*1.7)*.55+exp(-abs(g.x)*70.)*exp(-abs(g.y)*3.5)*.4)*kil;',
+      ' col+=ca*exp(-abs(q.y+.02)*38.)*exp(-abs(q.x)*.9)*(.10+lv*.5);',
+      ' col=(1.-exp(-col*1.35))*dim;col+=(h(gl_FragCoord.xy+t)-.5)/255.;',
+      ' gl_FragColor=vec4(col,1);}'
+    ].join('\n');
+    function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.className = 'cadangan'; return; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['res', 't', 'lv', 'dim', 'mode', 'ca', 'cb', 'cc'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    // warna: 0 siaga (biru), 1 mendengar (toska-ungu), 2 bicara (ungu-emas)
+    var W = [[[.15, .35, 1], [.55, .2, 1], [.3, .8, 1]], [[0, .85, 1], [.35, .25, 1], [.2, 1, .75]], [[1, .15, .65], [.45, .25, 1], [1, .65, .2]]];
+    var now = W[0].map(function (v) { return v.slice(); }), level = 0, dim = 1, f = new Uint8Array(128), last = 0, T = 0;
+    (function gambar(ms) {
+      if (!cv.isConnected) { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; }
+      requestAnimationFrame(gambar);
+      ms = ms || 0; var dt = Math.min(.05, (ms - last) / 1000); last = ms;
+      var mode = 0, v = 0, c = L;
+      if (c && c.an && c.t0) {
+        if (c.src.length) { mode = 2; c.an.getByteFrequencyData(f); for (var i = 2; i < 40; i++) v += f[i]; v = Math.min(1, v / 38 / 150); }
+        else if (!c.mute) { mode = 1; v = Math.min(1, (c.mlv || 0) * 9); }
+      }
+      level += (v - level) * (v > level ? .45 : .12);
+      dim += ((c && c.mute ? .5 : 1) - dim) * .1;
+      T += dt * (1 + level * 1.5);
+      var k = Math.min(1.5, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      for (var j = 0; j < 3; j++) for (var n = 0; n < 3; n++) now[j][n] += (W[mode][j][n] - now[j][n]) * .06;
+      gl.uniform2f(U.res, w, h); gl.uniform1f(U.t, T); gl.uniform1f(U.lv, level); gl.uniform1f(U.dim, dim); gl.uniform1f(U.mode, mode);
+      gl.uniform3fv(U.ca, now[0]); gl.uniform3fv(U.cb, now[1]); gl.uniform3fv(U.cc, now[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    })();
+  }
+  function gambarKirim(src, w, h) {
+    var k = Math.min(1, 768 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k;
+    cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+    return kirim({ video: { data: cv.toDataURL('image/jpeg', .7).split(',')[1], mimeType: 'image/jpeg' } });
+  }
+  function camOff(c) {
+    clearInterval(c.cTm); if (c.cam) c.cam.getTracks().forEach(function (t) { t.stop(); }); c.cam = null;
+    var v = document.getElementById('lv-vid'), b = document.getElementById('lv-cam');
+    if (v) { v.srcObject = null; v.hidden = true; } if (b) b.classList.remove('on');
+  }
+  async function camTekan() {
+    var c = L; if (!c) return; if (c.cam) return camOff(c);
+    try {
+      var m = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (L !== c || c.cam) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
+      c.cam = m; var v = document.getElementById('lv-vid'); v.srcObject = m; v.hidden = false; v.play();
+      document.getElementById('lv-cam').classList.add('on');
+      c.cTm = setInterval(function () { if (v.videoWidth) gambarKirim(v, v.videoWidth, v.videoHeight); }, 1500);
+    } catch (e) { st('Kamera tidak bisa dipakai'); }
+  }
   function st(t) { var e = document.getElementById('lv-st'); if (e) e.textContent = t; }
   function hush() { if (!L) return; L.src.forEach(function (s) { try { s.stop(); } catch (e) {} }); L.src = []; L.at = 0; }
   function stop() {
-    if (!L) return; var c = L; hush(); L = null;
+    if (!L) return; var c = L; hush(); L = null; camOff(c); clearInterval(c.tm); cancelAnimationFrame(c.raf);
     try { window.AndroidBridge && AndroidBridge.callBg && AndroidBridge.callBg(false); } catch (e) {}
     try { c.ws && c.ws.close(); } catch (e) {}
     try { c.node && c.node.disconnect(); } catch (e) {}
@@ -19916,16 +20044,17 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
   function play(b64) {
     var bin = atob(b64), n = bin.length >> 1, buf = L.ac.createBuffer(1, n, 24000), d = buf.getChannelData(0);
     for (var i = 0; i < n; i++) { var v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); d[i] = (v > 32767 ? v - 65536 : v) / 32768; }
-    var s = L.ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = L.rate; s.connect(L.ac.destination);
+    var s = L.ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = L.rate; s.connect(L.an);
     L.at = Math.max(L.at, L.ac.currentTime + 0.02); s.start(L.at); L.at += buf.duration / L.rate;
     L.src.push(s); s.onended = function () { if (L) L.src = L.src.filter(function (x) { return x !== s; }); };
   }
   async function connect() {
     var pick = document.getElementById('lv-v').value;
-    S.voiceName = pick; S.voiceUser = true; save(); stop();
+    stop();
     var c = L = { src: [], at: 0, rate: /\*$/.test(pick) ? 1.2 : 1 }; st('Menyambungkan…');
     try {
       c.ac = new (window.AudioContext || window.webkitAudioContext)(); c.ac.resume();
+      c.an = c.ac.createAnalyser(); c.an.fftSize = 256; c.an.connect(c.ac.destination);
       var mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       if (L !== c) { mic.getTracks().forEach(function (t) { t.stop(); }); return; }
       c.mic = mic;
@@ -19934,24 +20063,27 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     var ws = c.ws = new WebSocket(URL_WS);
     ws.onopen = function () {
       ws.send(JSON.stringify({ setup: { model: 'models/gemini-live-1',
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pick.replace('*', '') } } } },
+        outputAudioTranscription: {}, generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: pick.replace('*', '') } } } },
         systemInstruction: { parts: [{ text: 'Kamu RedCore, asisten AI. Bicara santai dan hangat dalam bahasa pengguna, jawab langsung dan singkat. Jika ditanya, jujur bahwa kamu AI. Tolak dengan sopan permintaan berbahaya atau ilegal.' }] } } }));
     };
     ws.onmessage = async function (ev) {
       var m; try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text()); } catch (e) { return; }
       if (L !== c) return;
       if (m.setupComplete) {
-        st('Silakan bicara');
+        st(''); c.t0 = Date.now(); c.tm = setInterval(function () { var x = Math.floor((Date.now() - c.t0) / 1000), e = document.getElementById('lv-t'); if (e) e.textContent = Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); }, 1000);
         var sn = c.ac.createMediaStreamSource(c.mic), p = c.node = c.ac.createScriptProcessor(2048, 1, 1), step = c.ac.sampleRate / 16000;
         p.onaudioprocess = function (e) {
-          if (L !== c || ws.readyState !== 1) return;
-          var f = e.inputBuffer.getChannelData(0), n = Math.floor(f.length / step), s = '';
+          if (L !== c || ws.readyState !== 1 || c.mute) return;
+          var f = e.inputBuffer.getChannelData(0), q = 0; for (var j = 0; j < f.length; j += 4) q += f[j] * f[j]; c.mlv = Math.sqrt(q * 4 / f.length);
+          var n = Math.floor(f.length / step), s = '';
           for (var i = 0; i < n; i++) { var v = Math.max(-1, Math.min(1, f[Math.floor(i * step)])) * 32767 | 0; s += String.fromCharCode(v & 255, (v >> 8) & 255); }
           ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: 'audio/pcm;rate=16000' } } }));
         };
         sn.connect(p); p.connect(c.ac.destination);
       }
       var sc = m.serverContent; if (!sc) return;
+      if (sc.outputTranscription) { var cp = document.getElementById('lv-cap'); if (c.baru) { cp.textContent = ''; c.baru = false; } cp.textContent = (cp.textContent + sc.outputTranscription.text).slice(-220); }
+      if (sc.turnComplete || sc.interrupted) c.baru = true;
       if (sc.interrupted) hush();
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function (x) { if (x.inlineData) play(x.inlineData.data); });
     };
@@ -20001,17 +20133,35 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     requestAnimationFrame(gambar);
   }
   window.rcStopCall = function () { stop(); var o = document.getElementById('lv-ov'); if (o) o.remove(); };
+  function ik(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>'; }
   window.startCallNow = function () {
     if (document.getElementById('lv-ov')) return;
     var o = document.createElement('div'); o.id = 'lv-ov';
-    o.innerHTML = '<b>Telepon RedCore</b><span id="lv-st">Pilih suara lalu tekan Mulai</span><canvas class="angkasa"></canvas>'
-      + '<select id="lv-v" aria-label="Suara">' + VOICES.map(function (v) { return '<option value="' + v[0] + '">' + rcVN(v[0].replace('*', '')) + (/\*$/.test(v[0]) ? ' (gaya anak)' : /^Cewek/.test(v[1]) ? ' (wanita)' : ' (pria)') + '</option>'; }).join('') + '</select>'
-      + '<div class="aksi"><button id="lv-end" aria-label="Akhiri">✕</button><button id="lv-go">Mulai</button></div>';
+    o.innerHTML = '<div class="atas"><span id="lv-t">0:00</span><div class="kap"><button id="lv-cc" aria-label="Teks">CC</button><button id="lv-set" aria-label="Pengaturan suara">' + ik('M4 8h9M19 8h1M4 16h1M11 16h9M16 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M8 13.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5') + '</button></div></div>'
+      + '<select id="lv-v" aria-label="Suara" hidden>' + VOICES.map(function (v) { return '<option value="' + v[0] + '">' + rcVN(v[0].replace('*', '')) + (/\*$/.test(v[0]) ? ' (gaya anak)' : /^Cewek/.test(v[1]) ? ' (wanita)' : ' (pria)') + '</option>'; }).join('') + '</select>'
+      + '<video id="lv-vid" playsinline muted hidden></video><div id="lv-ruang"></div><div id="lv-st"></div><div id="lv-cap" hidden></div>'
+      + '<form id="lv-form" hidden><input id="lv-teks" placeholder="Ketik pesan" autocomplete="off"><button aria-label="Kirim">' + ik('M12 19V5M5 12l7-7 7 7') + '</button></form>'
+      + '<input type="file" id="lv-file" accept="image/*" hidden>'
+      + '<div class="bawah"><button class="bulat" id="lv-plus" aria-label="Kirim foto">' + ik('M12 4v16M4 12h16') + '</button><div class="kap">'
+      + '<button id="lv-key" aria-label="Ketik">' + ik('M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M17 10h.01M8 14h8') + '</button>'
+      + '<button id="lv-cam" aria-label="Kamera">' + ik('M3 7h12v10H3zM15 10.500l6-3v9l-6-3') + '</button>'
+      + '<button id="lv-mic" aria-label="Matikan mik">' + ik('M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21') + '</button></div>'
+      + '<button class="bulat" id="lv-end" aria-label="Akhiri">' + ik('M6 6l12 12M18 6 6 18') + '</button></div>';
     document.body.appendChild(o);
-    document.getElementById('lv-v').value = rcVoiceName();
-    angkasa(o.querySelector('canvas'));
-    document.getElementById('lv-go').onclick = connect;
-    document.getElementById('lv-end').onclick = function () { stop(); o.remove(); };
+    function $$(i) { return document.getElementById(i); }
+    bolaLogam(o);
+    $$('lv-v').value = rcVoiceName();
+    $$('lv-cc').onclick = function () { var c = $$('lv-cap'); c.hidden = !c.hidden; this.classList.toggle('on', !c.hidden); };
+    $$('lv-set').onclick = function () { $$('lv-v').hidden = !$$('lv-v').hidden; };
+    $$('lv-v').onchange = function () { S.voiceName = this.value; S.voiceUser = true; save(); this.hidden = true; connect(); };
+    $$('lv-key').onclick = function () { var f = $$('lv-form'); f.hidden = !f.hidden; if (!f.hidden) $$('lv-teks').focus(); };
+    $$('lv-form').onsubmit = function (e) { e.preventDefault(); var i = $$('lv-teks'); if (i.value.trim() && kirim({ text: i.value.trim() })) i.value = ''; };
+    $$('lv-plus').onclick = function () { $$('lv-file').click(); };
+    $$('lv-file').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; var g = new Image(); g.onload = function () { st(gambarKirim(g, g.width, g.height) ? 'Foto terkirim, silakan tanya' : 'Belum tersambung'); URL.revokeObjectURL(g.src); }; g.src = URL.createObjectURL(f); };
+    $$('lv-cam').onclick = camTekan;
+    $$('lv-mic').onclick = function () { if (!L) return connect(); L.mute = !L.mute; this.classList.toggle('mati', L.mute); st(L.mute ? 'Mik mati' : ''); };
+    $$('lv-end').onclick = function () { window.rcStopCall(); };
+    connect();
   };
 })();
 </script>
@@ -20078,15 +20228,32 @@ window.fbk=function(i,v){
 };
 })();</script>
 <style id="rc-telepon-css">
-html body #lv-ov{position:fixed;inset:0;z-index:99999;background:#0b0b0d;color:#fff;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px calc(env(safe-area-inset-bottom,0px) + 32px);text-align:center}
-#lv-ov b{font-size:20px;font-weight:500}#lv-st{color:#a1a1aa;font-size:14px}
-#lv-ov .angkasa{width:min(340px,92vw);aspect-ratio:1;margin:auto;flex-shrink:1;min-height:0;object-fit:contain}
-html body #lv-ov select{width:100%;max-width:320px;padding:14px 18px;border-radius:99px;border:1px solid #2e2e33;background:#18181b;color:#fff;font-size:15px}
+html body #lv-ov{position:fixed;inset:0;z-index:99999;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 17px calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center}
 #lv-ov [hidden]{display:none!important}
-#lv-ov .aksi{display:flex;gap:14px;width:100%;max-width:320px}
-html body #lv-ov .aksi button{height:58px;border:0;border-radius:99px;font-size:16px}
-html body #lv-ov #lv-end{width:58px;flex-shrink:0;background:#e5484d;color:#fff}
-html body #lv-ov #lv-go{flex:1;background:#f4f4f5;color:#111}
+#lv-ov button{background:none;border:0;color:#fff;display:grid;place-items:center;touch-action:manipulation}
+#lv-ov svg{width:24px;height:24px}
+#lv-ov .atas,#lv-ov .bawah{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;flex-shrink:0}
+#lv-t{font-size:17px;padding-left:8px}
+#lv-ov .kap{display:flex;background:#1e1e1e;border:1px solid #2c2c2c;border-radius:99px;padding:0 4px}
+#lv-ov .kap button{min-width:50px;height:48px;border-radius:99px}
+#lv-cc{font-size:13px;font-weight:700}
+#lv-ov .kap button.on{background:#333}
+#lv-ov button.mati{color:#f87171}
+#lv-ov .bulat{width:52px;height:52px;border-radius:50%;border:1px solid #2c2c2c}
+#lv-ov #lv-end{background:#1a91ff;border:0}
+#lv-dots{margin:auto 0;display:flex;align-items:center;gap:10px;height:90px;flex-shrink:0}
+#lv-dots i{width:26px;height:26px;border-radius:99px;background:#4a3cff;transition:height .08s}
+#lv-dots i:nth-child(n+5){background:#8a48ff}
+#lv-dots i:nth-child(n+6){background:#b455f5}
+#lv-st{color:#a1a1aa;font-size:14px;min-height:22px}
+#lv-cap{font-size:16px;line-height:1.45;margin:6px 0 10px;max-width:520px}
+#lv-vid{width:100%;max-width:520px;min-height:0;max-height:40vh;margin-top:14px;border-radius:20px;object-fit:cover}
+html body #lv-ov select{width:100%;max-width:320px;margin-top:12px;padding:12px 18px;border-radius:99px;border:1px solid #2c2c2c;background:#1e1e1e;color:#fff;font-size:15px}
+#lv-form{display:flex;gap:8px;width:100%;max-width:520px;margin-bottom:10px}
+#lv-form input{flex:1;min-width:0;background:#1e1e1e;border:1px solid #2c2c2c;border-radius:99px;padding:12px 18px;color:#fff;font-size:15px}
+#lv-ov #lv-form button{width:46px;border-radius:50%;background:#1a91ff}
+html body #composer#composer#composer #callbtn#callbtn{background:#1a91ff!important;color:#fff!important}
+html body #composer#composer#composer #callbtn#callbtn svg{width:23px!important;height:23px!important}
 html body #cs-ov#cs-ov{background:rgba(0,0,0,.65)!important}
 html body #cs-ov#cs-ov .cs-sheet{background:#1f1f22!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
 html body #cs-ov#cs-ov .cs-sheet button.b2{margin-top:10px!important}
@@ -20097,5 +20264,61 @@ var lama=window.showSettings;
 window.showSettings=function(p){if(p==='suara'&&window.rcVoices)return rcVoices();return lama.apply(this,arguments)};
 window.rcVoicePicker=function(){rcVoices()};
 })();</script>
+<style id="rc-callbtn">
+html body #composer#composer#composer #callbtn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+html body #composer#composer#composer #callbtn svg{width:22px;height:22px}
+html body #composer#composer#composer #callbtn.off,html body #composer#composer#composer #sendbtn[data-idle="1"],html body.incall #composer#composer#composer #callbtn{display:none!important}
+</style>
+<style id="rc-micstop">
+html body #composer#composer#composer .ctools{display:flex;align-items:center;gap:8px}
+html body #composer#composer#composer :is(#micbtn,#callbtn,#sendbtn){width:38px!important;height:38px!important;min-width:38px!important;border:0!important;border-radius:50%!important;box-shadow:none!important;padding:0!important}
+html body #composer#composer#composer :is(#micbtn:not(.rec),#callbtn){background:rgba(127,127,127,.17)!important;color:var(--text2)!important}
+html body #composer#composer#composer #micbtn.rec{background:var(--danger)!important;color:#fff!important}
+html body #composer#composer#composer :is(#callbtn,#sendbtn) svg{width:20px!important;height:20px!important}
+html body #composer#composer#composer #micbtn svg{width:24px!important;height:24px!important}
+html body #composer#composer#composer .ctools .cbtn.plus{width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important}
+html body #composer#composer#composer #sendbtn.go svg{width:23px!important;height:23px!important;stroke-width:1.8!important}
+html body #composer#composer#composer #callbtn#callbtn{color:#e4e4e7!important}
+</style>
+<style id="rc-bola">
+#lv-ov{background:#050508!important;isolation:isolate}
+#lv-orb{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .3s}
+#lv-orb.cadangan{inset:auto;left:50%;top:45%;width:200px;height:200px;margin:-100px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#aab0c0 18%,#3a3f52 55%,#0b0c12);box-shadow:0 0 60px #6a48ff}
+#lv-ov:has(#lv-vid:not([hidden])) #lv-orb{opacity:.3}
+#lv-ruang{flex:1;min-height:0}
+#lv-st,#lv-cap{text-shadow:0 1px 8px #000}
+#lv-ov .kap,#lv-ov .bulat:not(#lv-end){background:rgba(28,28,34,.72)!important;border:1px solid rgba(255,255,255,.12)!important}
+html body #composer#composer#composer #micbtn{order:2}
+html body #composer#composer#composer #sendbtn{order:4}
+html body #composer#composer#composer #callbtn#callbtn{order:3;background:#1b2a5c!important;color:#d6e3ff!important}
+html body #composer#composer#composer #callbtn#callbtn.ketik{order:1;background:rgba(127,127,127,.17)!important;color:#e4e4e7!important}
+html body #composer#composer#composer #callbtn#callbtn.off{display:none!important}
+</style>
+<style id="rc-kotak">
+html body #composer#composer#composer #callbtn .ic-gel,html body #composer#composer#composer #callbtn.ketik .ic-wajah{display:none!important}
+html body #composer#composer#composer #callbtn.ketik .ic-gel{display:block!important}
+html body[data-m="dark"] #composer#composer#composer .cbox{background:#1f1f1f!important;border:1px solid #383838!important;border-radius:24px!important;box-shadow:none!important}
+html body[data-m="dark"] #composer#composer#composer :is(.cbtn.plus,#micbtn:not(.rec),#callbtn.ketik,#modelpill){background:#2c2c2c!important;border:0!important;color:#d4d4d4!important}
+html body[data-m="dark"] #composer#composer#composer #sendbtn.go{background:#f4f4f5!important;color:#111!important}
+html body[data-m="dark"] #composer#composer#composer #sendbtn.go svg{stroke:#111!important;color:#111!important}
+html body #composer#composer#composer #modelpill{height:38px!important;border-radius:99px!important;padding:0 18px!important}
+html body.rc-ketik .notice,html body.rc-ketik #composer .disc{display:none!important}
+</style>
+<style id="rc-kotak-persis">
+html body:not(#a):not(#b):not(#c) #composer#composer#composer .cbox{padding:12px 11px 11px!important;border-radius:22px!important;border-width:1px!important}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer #inp{font-size:18px!important;line-height:1.4!important;padding:2px 5px 0!important;min-height:44px}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer .ctools{display:flex!important;align-items:center;gap:6px!important;margin-top:6px}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer .ctools>span{order:0;flex:1}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer .cbtn.plus{order:-2}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer #modelpill{order:-1;height:40px!important;padding:0 7px!important;min-width:0;overflow:hidden;white-space:nowrap;border:0!important;border-radius:99px!important;font-size:13px!important;font-weight:500!important}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer #callbtn#callbtn{order:1!important}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer #micbtn{order:2!important}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer #sendbtn#sendbtn{order:3!important}
+html body:not(#a):not(#b):not(#c) #composer#composer#composer :is(.cbtn.plus,#callbtn#callbtn,#micbtn,#sendbtn#sendbtn){width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important}
+html body[data-m="dark"]:not(#a):not(#b):not(#c) #composer#composer#composer .cbox{background:#202020!important;border-color:#383838!important}
+html body[data-m="dark"]:not(#a):not(#b):not(#c) #composer#composer#composer :is(.cbtn.plus,#modelpill,#micbtn:not(.rec),#callbtn#callbtn.ketik){background:#2c2c2c!important;color:#e4e4e4!important}
+html body[data-m="dark"]:not(#a):not(#b):not(#c) #composer#composer#composer #modelpill span{color:#a0a0a0!important}
+html body[data-m="dark"]:not(#a):not(#b):not(#c) #composer#composer#composer #sendbtn#sendbtn:not([data-idle="1"]){background:#f4f4f4!important;color:#111!important}
+</style>
 </body>
 </html>

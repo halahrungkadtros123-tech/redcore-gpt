@@ -4992,17 +4992,49 @@ function rcMaleVoice(v) {
   var male = v.filter(function (x) { return /\b(male|pria|laki|rizki|andika|ardi|dimas|bagus)\b|id-id-x-id[bd]/i.test(x.name) && !/female|wanita|perempuan/i.test(x.name); });
   return male.find(function (x) { return /google|natural|online|neural/i.test(x.name); }) || male[0] || v.find(function (x) { return /google|natural|online|neural/i.test(x.name); }) || v[0] || null;
 }
+// cadangan: bacakan lewat Worker telepon (Gemini Live) kalau TTS biasa ditolak (mis. 429)
+let ttsJeda = 0;
+function liveBaca(text) {
+  return new Promise(ok => {
+    let ws, selesai = false; const potong = [];
+    const akhir = utuh => {
+      if (selesai) return; selesai = true; clearTimeout(tm); try { ws.close(); } catch (e) {}
+      const n = potong.reduce((a, b) => a + b.length, 0);
+      if (!utuh || !n) return ok(null);
+      const h = new DataView(new ArrayBuffer(44)), t = (o, x) => { for (let i = 0; i < x.length; i++) h.setUint8(o + i, x.charCodeAt(i)); };
+      t(0, 'RIFF'); h.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 24000, true); h.setUint32(28, 48000, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); t(36, 'data'); h.setUint32(40, n, true);
+      ok(URL.createObjectURL(new Blob([h.buffer].concat(potong), { type: 'audio/wav' })));
+    };
+    const tm = setTimeout(() => akhir(false), 45000);
+    try {
+      ws = new WebSocket('wss://redcore-live.kikoffth.workers.dev/live');
+      ws.onopen = () => ws.send(JSON.stringify({ setup: { model: 'models/gemini-live-1', generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: rcVoiceName() } } } }, systemInstruction: { parts: [{ text: 'Kamu pembaca teks. Bacakan persis teks dari pengguna, tanpa menambah, menjawab, atau mengomentari apa pun.' }] } } }));
+      ws.onmessage = async ev => {
+        try {
+          const m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text());
+          if (m.setupComplete) ws.send(JSON.stringify({ realtimeInput: { text: text } }));
+          const sc = m.serverContent; if (!sc) return;
+          ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(p => { if (p.inlineData) potong.push(Uint8Array.from(atob(p.inlineData.data), c => c.charCodeAt(0))); });
+          if (sc.turnComplete) akhir(true);
+        } catch (e) {}
+      };
+      ws.onclose = ws.onerror = () => akhir(false);
+    } catch (e) { akhir(false); }
+  });
+}
 async function ttsFetch(text) {
+  if (Date.now() < ttsJeda) return liveBaca(text);
   const TM = [CFG.ttsModel, CFG.ttsModel, 'gemini-2.5-flash-preview-tts'];
   for (let k = 0; k < 3; k++) try {
     const res = await fetch(API_BASE + TM[k] + ':generateContent?key=' + encodeURIComponent(CFG.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: rcVoiceStyleFor(text) + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: rcVoiceName() } } } } }) });
+    if (res.status === 429) { ttsJeda = Date.now() + 600000; break; }
     if (!res.ok) throw 0; const j = await res.json(), pt = j.candidates[0].content.parts.find(p => p.inlineData), bin = atob(pt.inlineData.data), pcm = new Uint8Array(bin.length);
     for (let q = 0; q < bin.length; q++) pcm[q] = bin.charCodeAt(q);
     const rm = /rate=(\d+)/.exec(pt.inlineData.mimeType || ''), rate = rm ? +rm[1] : 24000, w = new Uint8Array(44 + pcm.length), dv = new DataView(w.buffer), ws = (o, x) => { for (let q = 0; q < x.length; q++) dv.setUint8(o + q, x.charCodeAt(q)); };
     ws(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, pcm.length, true); w.set(pcm, 44);
     return URL.createObjectURL(new Blob([w], { type: 'audio/wav' }));
   } catch (e) {}
-  return null;
+  return liveBaca(text);
 }
 function ssSay(t, cb) {
   if (!window.speechSynthesis) return cb();
@@ -6484,7 +6516,8 @@ window.fixChk=function(i){
     tries = tries || 3;
     const vn = rcVoiceName(), key = vn + '|' + (window.rcStyleKey ? rcStyleKey() : '') + '|' + (rcIsEnglish(text) ? 'e' : 'i') + '|' + text;
     if (TC.has(key)) return TC.get(key);
-    if (Date.now() < (window._tts429 || 0)) return null;
+    const cadangan = async () => { if (dead && dead()) return null; const u = await liveBaca(text); if (u) TC.set(key, u); return u; };
+    if (Date.now() < (window._tts429 || 0)) return cadangan();
     const MD = [CFG.ttsModel, 'gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-preview-tts'];
     for (let k = 0; k < tries; k++) {
       if (dead && dead()) return null;
@@ -6510,10 +6543,10 @@ window.fixChk=function(i){
         if (TC.size > 40) { const f = TC.keys().next().value; try { URL.revokeObjectURL(TC.get(f)); } catch (e) {} TC.delete(f); }
         return url;
       }
-      if (st === 429 && k >= 1) { window._tts429 = Date.now() + 6000; return null; }
-      if (k < tries - 1) await sleep(st === 429 ? 1800 * (k + 1) : 450 * (k + 1));
+      if (st === 429) { window._tts429 = Date.now() + 600000; return cadangan(); }
+      if (k < tries - 1) await sleep(450 * (k + 1));
     }
-    return null;
+    return cadangan();
   };
 
   /* suara cadangan: TextToSpeech Android (lewat AndroidBridge), kalau tidak ada baru speechSynthesis browser */
@@ -19753,7 +19786,7 @@ var B=window.AndroidBridge;
 if(!B||!B.larasStatus)return;
 /* suara offline siap dan bahasa Indonesia: lewati suara online */
 var asli=ttsFetch;
-window.rcLarasSiap=function(){try{return !S.rcCepat&&!(window.rcCewek&&rcCewek())&&B.larasStatus()==='siap'&&/^id/.test(S.ttsLang||'id-ID');}catch(e){return false;}};
+window.rcLarasSiap=function(){try{return navigator.onLine===false&&!S.rcCepat&&!(window.rcCewek&&rcCewek())&&B.larasStatus()==='siap'&&/^id/.test(S.ttsLang||'id-ID');}catch(e){return false;}};
 window.rcLarasSiapkan=function(t){try{if(B.larasPrepare&&rcLarasSiap()&&!rcIsEnglish(t)&&!rcBahasa(t))B.larasPrepare(t);}catch(e){}};
 ttsFetch=function(t){
   if(rcLarasSiap()&&!rcIsEnglish(t)&&!rcBahasa(t))return Promise.resolve(null);

@@ -20463,6 +20463,7 @@ function pasang(o){
  /* kotak ketik tidak tertutup keyboard */
  var vv=window.visualViewport;
  if(vv){var atur=function(){if(!o.isConnected){vv.removeEventListener('resize',atur);vv.removeEventListener('scroll',atur);return}if(o.classList.contains('mini')){o.style.removeProperty('height');o.style.removeProperty('bottom');o.style.top='';return}o.style.setProperty('height','auto','important');o.style.top=vv.offsetTop+'px';o.style.setProperty('bottom',Math.max(0,innerHeight-vv.offsetTop-vv.height)+'px','important')};vv.addEventListener('resize',atur);vv.addEventListener('scroll',atur);atur()}
+ kecil(o);
  mauKetik=false;
 }
 /* telepon dari tombol saat mengetik: bar kecil di atas, chat tetap bisa dipakai */

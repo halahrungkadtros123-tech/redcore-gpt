@@ -3147,7 +3147,8 @@ async function streamOpenAI(provider, model, contents, signal, onDelta) {
 }
 async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
   if (!tok) throw new Error('LOGIN_ULANG');
-  const res = await fetch(CFG.aiUrl.replace(/\/+$/, '') + '/' + provider + '/v1/chat/completions', {
+  const dasar = provider === 'api' ? 'https://openrouter.ai' : CFG.aiUrl.replace(/\/+$/, ''); /* 'api' = uji coba OpenRouter */
+  const res = await fetch(dasar + '/' + provider + '/v1/chat/completions', {
     method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { 'Authorization': 'Bearer ' + tok } : {}),
     body: JSON.stringify({ model, messages: toOpenAI(contents), stream: true }), signal
   });
@@ -3182,6 +3183,20 @@ async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
   return total;
 }
 async function streamCall(model, contents, signal, onDelta) {
+  /* UJI COBA OpenRouter: ketik /or di chat. Key hanya disimpan di HP ini */
+  const akhir = (contents || [])[(contents || []).length - 1];
+  if (akhir && (akhir.parts || []).some(p => String(p.text || '').trim() === '/or')) {
+    const k = await ask('Key OpenRouter (kosongkan untuk mematikan)');
+    if (k !== null) { try { localStorage.setItem('rc_orkey', k.trim()); } catch (e) {} }
+    const t = k === null ? 'Batal.' : k.trim() ? 'Mode uji OpenRouter aktif.' : 'Mode uji OpenRouter mati.';
+    onDelta(t); lastFinish = 'STOP'; return t;
+  }
+  let orKey = ''; try { orKey = localStorage.getItem('rc_orkey') || ''; } catch (e) {}
+  if (orKey) {
+    const bersih = (contents || []).filter(c => !(c.parts || []).some(p => ['/or', 'Batal.', 'Mode uji OpenRouter aktif.', 'Mode uji OpenRouter mati.'].includes(String(p.text || '').trim())));
+    try { return await rcOpenAIRun('api', 'openrouter/free', bersih, signal, onDelta, orKey); }
+    catch (e) { const t = 'OpenRouter gagal: ' + (e.message === 'LOGIN_ULANG' ? 'key ditolak (401), ketik /or untuk isi ulang' : e.message); onDelta(t); lastFinish = 'STOP'; return t; }
+  }
   /* chat lewat redcore-ai; worker memeriksa login pengguna, jadi otomatis untuk semua akun */
   const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
   if (!tok) throw new Error('LOGIN_ULANG');

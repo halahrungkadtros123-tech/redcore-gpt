@@ -20370,6 +20370,10 @@ html body #lv-ov #lv-form button{width:42px;height:42px;flex-shrink:0}
 html body #lv-ov.ketik :is(#lv-plus,#lv-cam){display:none}
 html body #lv-ov.ketik #lv-orb{opacity:.35}
 </style>
+<style id="rc-telpon-tombol">
+/* baris tombol telepon dinaikkan supaya tidak terpotong di bawah layar */
+html body #lv-ov#lv-ov:not(.mini):not(.ketik){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}
+</style>
 <style id="rc-urutan-telpon">
 /* kolom kosong: mik di kiri, telepon di kanan. Saat mengetik: telepon, mik, kirim */
 html body:not(#a):not(#b):not(#c) #composer#composer#composer #callbtn#callbtn:not(.ketik){order:3!important}
@@ -20560,6 +20564,21 @@ html body #sh-qris#sh-qris h3{color:#fff!important}
 html body #sh-qris#sh-qris #qris-body *:not(button){border-color:#3f3f46!important;box-shadow:none!important}
 html body #sh-qris#sh-qris #qris-body button{background:#232327!important;background-image:none!important;color:#f4f4f5!important;border:1px solid #3f3f46!important;border-radius:99px!important;box-shadow:none!important}
 html body #sh-qris#sh-qris #qris-body button:first-of-type{background:#fff!important;color:#000!important}
+</style>
+<style id="rc-lengkung">
+/* lembar yang tertutup benar-benar tersembunyi */
+html body .sheet:not(.show):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){visibility:hidden!important}
+html body #sh-upgrade#sh-upgrade:not(.show):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){transform:translateY(110%)!important}
+html body .sheet:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){border-radius:28px!important}
+html body #sh-upgrade#sh-upgrade:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){border-radius:28px!important;border:1px solid #3a3a3e!important;overflow:hidden!important;top:8px!important;bottom:8px!important;height:auto!important}
+html body #sh-upgrade .lg-box{border-radius:24px!important;margin-bottom:2px}
+@media (orientation:landscape){
+ html body #sh-upgrade#sh-upgrade.show:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){left:0!important;right:0!important;width:auto!important;max-width:560px!important;margin:0 auto!important;padding:0!important}
+
+ html body #rc-hub#rc-hub:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),html body .rcx:not(.pop):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),html body #settings.show:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){clip-path:inset(6px 4px round 24px)}
+ html body:has(#rc-hub) #app,html body:has(#settings.show) #app{visibility:hidden}
+ html body:has(#rc-hub),html body:has(#settings.show){background:#000!important}
+}
 </style>
 </body>
 </html>

@@ -20953,7 +20953,8 @@ document.addEventListener('pointerup',lepas,true);document.addEventListener('poi
     if (!b) {
       if (Date.now() < jeda) return null; /* null = dibacakan suara HP */
       try {
-        b = await kirim('/openrouter/v1/audio/speech', { input: text }, 25000);
+        try { b = await kirim('/openrouter/v1/audio/speech', { input: text }, 25000); }
+        catch (e) { if (e.status === 429 || e.status === 503) throw e; b = await kirim('/openrouter/v1/audio/speech', { input: text }, 15000); }
         if (!b.size) return null;
         TC.set(text, b); if (TC.size > 30) TC.delete(TC.keys().next().value);
       } catch (e) { window.__rcTtsErr = e.status || 'jaringan'; if (e.status === 429 || e.status === 503) jeda = Date.now() + 60000; return null; }
@@ -20968,32 +20969,41 @@ document.addEventListener('pointerup',lepas,true);document.addEventListener('poi
     const colek = () => { if (bangun) { bangun(); bangun = null; } };
     const tutup = () => { if (!jalan && selesai && !antre.length && !stop) { selesai = false; o.done && o.done(); } };
     const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); window.AndroidBridge && AndroidBridge.ttsStop && AndroidBridge.ttsStop(); } catch (e) {} };
+    let nx = null, main = false;
+    const panjang = () => antre.reduce((n, x) => n + x.length + 1, 0);
+    /* potongan maksimal 600 huruf supaya suara cepat jadi; n dipakai untuk menyimpan posisi baca */
+    const bikin = () => {
+      let t = antre.shift(), n = 1;
+      while (antre.length && t.length + antre[0].length < 600) { t += ' ' + antre.shift(); n++; }
+      return { t: t, n: n, p: (call && call.quiet) ? Promise.resolve(null) : ttsFetch(t) };
+    };
+    /* siapkan suara potongan berikutnya SELAGI yang sekarang diputar, supaya tidak ada jeda */
+    const siap = () => { if (main && !nx && !stop && antre.length && (selesai || panjang() >= 200)) nx = bikin(); };
     async function play() {
       if (jalan) return; jalan = true;
-      const panjang = () => antre.reduce((n, x) => n + x.length + 1, 0);
-      while (!stop && antre.length) {
-        while (mulai && !selesai && !stop && panjang() < 600) await new Promise(r => { bangun = r; });
+      while (!stop && (nx || antre.length)) {
+        while (!nx && mulai && !selesai && !stop && panjang() < 200) await new Promise(r => { bangun = r; });
         if (stop) break;
-        /* ambil kalimat utuh sampai 1500 huruf; jumlahnya dipakai untuk menyimpan posisi baca */
-        let t = antre.shift(), n = 1;
-        while (antre.length && t.length + antre[0].length < 1500) { t += ' ' + antre.shift(); n++; }
-        const u = (call && call.quiet) ? null : await ttsFetch(t);
+        const it = nx || bikin(); nx = null;
+        const t = it.t, u = await it.p; let n = it.n;
         if (stop) break;
         if (!mulai) { mulai = true; o.start && o.start(); }
         await new Promise(r => {
           res = r;
           if (call && call.quiet) return r();
+          main = true; siap();
           if (!u) return ssSay(t, r);
           cur = playWav(u, SPD(), ok => { URL.revokeObjectURL(u); if (ok === false) ssSay(t, r); else r(); });
         });
+        main = false;
         if (!stop && o.step) while (n--) o.step();
       }
       jalan = false; tutup();
     }
     return {
       mute() { if (cur) cur.pause(); hush(); res && res(); },
-      add(t) { if (stop || !String(t || '').trim()) return; antre.push(String(t).trim()); colek(); play(); },
-      end() { selesai = true; colek(); tutup(); },
+      add(t) { if (stop || !String(t || '').trim()) return; antre.push(String(t).trim()); siap(); colek(); play(); },
+      end() { selesai = true; siap(); colek(); tutup(); },
       stop() { stop = true; antre.length = 0; colek(); if (cur) cur.pause(); hush(); res && res(); o.done && o.done(1); }
     };
   };

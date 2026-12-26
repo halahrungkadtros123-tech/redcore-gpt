@@ -19908,127 +19908,15 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
   function kirim(o) { if (L && L.siap && L.ws && L.ws.readyState === 1) { L.ws.send(JSON.stringify({ realtimeInput: o })); return true; } return false; }
   /* bola logam 3D + lampu sorot */
   function bolaLogam(o) {
-    var cv = document.createElement('canvas'); cv.id = 'lv-orb'; o.prepend(cv);
-    var gl = cv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
-    if (!gl) { cv.className = 'cadangan'; return; }
-    var FS = [
-      'precision highp float;uniform vec2 res,tk;uniform float t,lv,dim,mode;uniform vec3 ca,cb,cc;',
-      'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
-      'float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}',
-      'mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}',
-      /* lingkungan studio yang dipantulkan logam */
-      'vec3 env(vec3 d){d.xz=rot(t*.25)*d.xz;float a=atan(d.x,d.z),y=d.y;',
-      ' vec3 c=mix(vec3(.02,.022,.03),vec3(.28,.30,.36),smoothstep(-.2,.9,y));',
-      ' c+=vec3(.55,.57,.62)*exp(-abs(y+.06)*14.);',
-      ' c+=ca*2.2*smoothstep(.34,.0,abs(a-1.6))*smoothstep(.75,.1,abs(y-.1));',
-      ' c+=cb*2.2*smoothstep(.30,.0,abs(a+1.7))*smoothstep(.7,.1,abs(y+.15));',
-      ' c+=cc*1.8*smoothstep(.22,.0,abs(abs(a)-2.95))*smoothstep(.6,.0,abs(y-.2));',
-      ' c+=vec3(3.2)*smoothstep(.86,.98,dot(d,normalize(vec3(-.35,.8,.45))));',
-      ' c+=vec3(.9)*smoothstep(.12,.0,abs(a-.5))*smoothstep(.45,.2,abs(y-.3));return c;}',
-      'vec3 lampu(vec3 n,vec3 v,vec3 dir,vec3 col){vec3 l=normalize(dir);float s=pow(max(dot(n,normalize(l+v)),0.),90.);return col*(s*3.+max(dot(n,l),0.)*.07);}',
-      /* cincin baja */
-      'vec4 cincin(vec3 ro,vec3 rd,float rad,float w,float ax,float az,float px){',
-      ' vec3 nr=vec3(0,1,0);nr.yz=rot(ax)*nr.yz;nr.xy=rot(az)*nr.xy;float dn=dot(rd,nr);if(abs(dn)<.002)return vec4(0,0,0,99.);',
-      ' float tt=-dot(ro,nr)/dn;vec3 p=ro+rd*tt;float d=length(p),x=(d-rad)/w;float al=1.-smoothstep(1.-px/w,1.+px/w,abs(x));if(al<=0.)return vec4(0,0,0,99.);',
-      ' vec3 n=nr*(dn>0.?-1.:1.);n=normalize(n*sqrt(max(1.-x*x*.8,.05))+p/d*x*.9);',
-      ' vec3 c=env(reflect(rd,n))*vec3(.78,.8,.86);c*=.85+.3*nz(vec2(d*260.,1.));',
-      ' vec3 e=cross(nr,vec3(0,0,1));e=normalize(e);float g=atan(dot(p,cross(nr,e)),dot(p,e));',
-      ' c+=mix(ca,cb,.5+.5*sin(g+t))*pow(max(cos(g-t*(1.2+rad)),0.),40.)*4.*al;',
-      ' return vec4(c*al,tt+(1.-al)*.001);}',
-      'void main(){',
-      ' float R=min(res.x*.27,res.y*.15);vec2 q=(gl_FragCoord.xy-res*vec2(.5,.5))/R;float px=1.3/R;',
-      ' vec3 col=vec3(.012,.012,.02)+mix(ca,cb,.5)*.07*exp(-dot(q,q)*.12);',
-      /* sorot */
-      ' float top=(res.y*.45)/R+.3;',
-      ' for(int i=0;i<3;i++){float f=float(i)-1.;vec2 s=vec2(f*2.6,top);vec2 aim=vec2(sin(t*.55+f*2.1)*.8,-1.4);vec2 dr=normalize(aim-s),w=q-s;',
-      '  float al=dot(w,dr),pr=abs(w.x*dr.y-w.y*dr.x);float cone=smoothstep(1.,.0,pr/(.08+al*.2))*step(0.,al)*exp(-al*.17);',
-      '  float debu=.65+.55*nz(vec2(pr*5.+f*7.,al*1.6-t*.7));vec3 lc=i==0?ca:(i==1?vec3(.75,.8,1.):cb);',
-      '  col+=lc*cone*debu*(.30+lv*.35);col+=lc*.05/(dot(w,w)*3.+.12);}',
-      /* lantai panggung */
-      ' vec2 fl=(q-vec2(0,-1.75))*vec2(1,4.2);float fd=length(fl);',
-      ' col+=mix(ca,cb,.5+.5*sin(t*.6+q.x))*(.35*exp(-fd*fd*.5)+.5*exp(-abs(fd-1.45)*22.)+.25*exp(-abs(fd-2.3-lv*.5)*16.))*(.7+lv);',
-      ' col*=1.-.45*exp(-fd*fd*3.);',
-      /* debu bercahaya */
-      ' for(int i=0;i<2;i++){float k=float(i);vec2 g=q*(3.+k*2.5)+vec2(sin(t*.2+k),-t*(.25+k*.15));vec2 id=floor(g),f=fract(g)-.5;float r=h(id+k*19.);',
-      '  if(r>.9)col+=mix(cc,vec3(1),.5)*smoothstep(.09,.0,length(f))*(.3+.7*abs(sin(t*2.+r*40.)));}',
-      /* bola */
-      ' vec2 tu=tk/(length(tk)+1e-4);float tp=dot(q,vec2(-tu.y,tu.x));q-=tk*smoothstep(0.,1.4,dot(q,tu))*exp(-tp*tp*.7);',
-      ' vec3 ro=vec3(0,0,6),rd=normalize(vec3(q,-6.));float rr=1.+lv*.07+.008*sin(t*2.);',
-      ' float b=dot(ro,rd),c0=dot(ro,ro)-rr*rr,disc=b*b-c0;float ts=99.;',
-      ' float miss=sqrt(max(dot(ro,ro)-b*b,0.));col+=mix(ca,cb,.5+.5*sin(atan(q.y,q.x)*2.+t))*exp(-max(miss-rr,0.)*5.)*(.28+lv*.8);',
-      ' float cov=smoothstep(rr+px,rr-px,miss);',
-      ' if(cov>0.){ts=-b-sqrt(max(disc,0.));vec3 p=ro+rd*ts,n=normalize(p),v=-rd;',
-      '  vec3 m=n;m.yz=rot(.38)*m.yz;m.xz=rot(t*(.35+mode*.25))*m.xz;',
-      '  float la=asin(clamp(m.y,-1.,1.)),lo=atan(m.x,m.z);',
-      '  float riak=sin(la*16.-t*7.)*lv*.09*step(1.5,mode);n=normalize(n+vec3(0,riak,0));',
-      '  float alur=max(smoothstep(.022,.006,abs(abs(la)-.52)),smoothstep(.014,.004,abs(fract(lo*.95493)-.5)*1.047*cos(la))*step(.52,abs(la)));',
-      '  float sikat=nz(vec2(la*190.,lo*5.))*.6+nz(vec2(la*60.,lo*14.))*.4;',
-      '  float fr=pow(1.-max(dot(n,v),0.),4.);',
-      '  vec3 s=env(reflect(rd,n))*mix(vec3(.56,.58,.64),vec3(1),fr)*(.8+.36*sikat);',
-      '  s+=lampu(n,v,vec3(-.7,.8,.6),vec3(1));s+=lampu(n,v,vec3(1,.1,.4),ca);s+=lampu(n,v,vec3(-1,-.4,.3),cb);',
-      '  s+=mix(ca,cb,.5+.5*sin(lo+t))*fr*1.3;s*=1.-alur*.85;',
-      '  float eq=abs(la);s*=1.-smoothstep(.085,.07,eq)*.9;',
-      '  s+=mix(cc,cb,.5+.5*sin(lo*2.-t*2.))*(smoothstep(.04,.008,eq)*(1.6+lv*4.)+exp(-eq*22.)*(.25+lv))*(.75+.25*sin(lo*48.+t*5.));',
-      '  s+=cc*smoothstep(.018,.004,abs(abs(la)-.52))*(.5+lv*2.);',
-      '  col=mix(col,s,cov);}',
-      ' vec4 r1=cincin(ro,rd,1.38+lv*.08,.055,.35+sin(t*.4)*.25,.42,px*1.1);',
-      ' vec4 r2=cincin(ro,rd,1.62+lv*.14,.028,-.5+t*.5,-.55,px*1.1);',
-      ' if(r1.w<ts)col=col*(1.-smoothstep(0.,.3,length(r1.rgb))*.85)+r1.rgb;',
-      ' if(r2.w<ts)col=col*(1.-smoothstep(0.,.3,length(r2.rgb))*.85)+r2.rgb;',
-      /* silau lensa */
-      ' vec2 g=q-vec2(-.36,.52)*rr;float kil=(.75+.25*sin(t*3.))*(.8+lv*1.4);',
-      ' col+=vec3(1,.97,.93)*(.018/(dot(g,g)*14.+.035)+exp(-abs(g.y)*60.)*exp(-abs(g.x)*1.7)*.55+exp(-abs(g.x)*70.)*exp(-abs(g.y)*3.5)*.4)*kil;',
-      ' col+=ca*exp(-abs(q.y+.02)*38.)*exp(-abs(q.x)*.9)*(.10+lv*.5);',
-      ' col=(1.-exp(-col*1.35))*dim;col+=(h(gl_FragCoord.xy+t)-.5)/255.;',
-      ' gl_FragColor=vec4(col,1);}'
-    ].join('\n');
-    function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.className = 'cadangan'; return; }
-    gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    var a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['res', 'tk', 't', 'lv', 'dim', 'mode', 'ca', 'cb', 'cc'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    // warna: 0 siaga (biru), 1 mendengar (toska-ungu), 2 bicara (ungu-emas)
-    var W = [[[.15, .35, 1], [.55, .2, 1], [.3, .8, 1]], [[0, .85, 1], [.35, .25, 1], [.2, 1, .75]], [[1, .15, .65], [.45, .25, 1], [1, .65, .2]]];
-    /* bola terkunci di tengah: ditarik hanya melar, lalu membal kembali */
-    var tahan = false, x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, x0 = 0, y0 = 0;
-    o.addEventListener('pointerdown', function (e) {
-      if (e.target !== o && e.target.id !== 'lv-ruang') return;
-      var r = cv.getBoundingClientRect(), R = Math.min(r.width * .27, r.height * .15);
-      if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > R * 1.8) return;
-      tahan = true; x0 = e.clientX; y0 = e.clientY; tx = ty = 0; try { o.setPointerCapture(e.pointerId); } catch (z) {}
-    });
-    o.addEventListener('pointermove', function (e) {
-      if (!tahan) return;
-      var r = cv.getBoundingClientRect(), R = Math.min(r.width * .27, r.height * .15), dx = (e.clientX - x0) / R, dy = (y0 - e.clientY) / R, d = Math.hypot(dx, dy) || 1, k = .65 * Math.tanh(d / 1.3) / d;
-      tx = dx * k; ty = dy * k;
-    });
-    ['pointerup', 'pointercancel'].forEach(function (n) { o.addEventListener(n, function () { tahan = false; }); });
-    var now = W[0].map(function (v) { return v.slice(); }), level = 0, dim = 1, f = new Uint8Array(128), last = 0, T = 0, mutu = 1, rata = .016;
-    (function gambar(ms) {
-      if (!cv.isConnected) { var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; }
-      requestAnimationFrame(gambar);
-      ms = ms || 0; var dt = Math.min(.05, (ms - last) / 1000); last = ms;
-      var mode = 0, v = 0, c = L;
-      if (c && c.an && c.t0) {
-        if (c.src.length) { mode = 2; c.an.getByteFrequencyData(f); for (var i = 2; i < 40; i++) v += f[i]; v = Math.min(1, v / 38 / 150); }
-        else if (!c.mute) { mode = 1; v = Math.min(1, (c.mlv || 0) * 9); }
-      }
-      level += (v - level) * (v > level ? .45 : .12);
-      dim += ((c && c.mute ? .5 : 1) - dim) * .1;
-      T += dt * (1 + level * 1.5);
-      if (o.classList.contains('mini')) return;
-      rata += (dt - rata) * .05; if (rata > .024 && mutu > .55) { mutu -= .15; rata = .016; }
-      var k = Math.min(1, window.devicePixelRatio || 1) * mutu, w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-      for (var j = 0; j < 3; j++) for (var n = 0; n < 3; n++) now[j][n] += (W[mode][j][n] - now[j][n]) * .06;
-      if (tahan) { x += (tx - x) * .35; y += (ty - y) * .35; vx = vy = 0; }
-      else { vx = (vx - x * .14) * .84; vy = (vy - y * .14) * .84; x += vx; y += vy; }
-      gl.uniform2f(U.tk, x, y); gl.uniform2f(U.res, w, h); gl.uniform1f(U.t, T); gl.uniform1f(U.lv, level); gl.uniform1f(U.dim, dim); gl.uniform1f(U.mode, mode);
-      gl.uniform3fv(U.ca, now[0]); gl.uniform3fv(U.cb, now[1]); gl.uniform3fv(U.cc, now[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    })();
+    var b = document.createElement('div'); b.id = 'lv-orb'; b.innerHTML = '<i></i>'; o.prepend(b);
+    var i = b.firstChild, lama = 1;
+    var tm = setInterval(function () {
+      if (!o.isConnected) return clearInterval(tm);
+      var c = L, v = 0;
+      if (c && c.an && c.src.length) { var f = new Uint8Array(c.an.frequencyBinCount); c.an.getByteFrequencyData(f); for (var k = 2; k < 40; k++) v += f[k]; v = Math.min(1, v / 38 / 150); }
+      else if (c && !c.mute) v = Math.min(1, (c.mlv || 0) * 9);
+      var sk = Math.round((1 + v * .25) * 50) / 50; if (sk !== lama) { lama = sk; i.style.transform = 'scale(' + sk + ')'; }
+    }, 80);
   }
   function gambarKirim(src, w, h) {
     var k = Math.min(1, 768 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k;
@@ -20041,28 +19929,30 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     if (v) { v.srcObject = null; v.hidden = true; } if (b) b.classList.remove('on');
   }
   async function camTekan() {
-    if (!L) await connect(); var c = L; if (!c) return; if (c.cam) return camOff(c);
+    if (!L) connect(); var c = L; if (!c) return; if (c.cam) return camOff(c);
     try {
-      var m = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      var m = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } });
       if (L !== c || c.cam) { m.getTracks().forEach(function (t) { t.stop(); }); return; }
       c.cam = m; var v = document.getElementById('lv-vid'); v.srcObject = m; v.hidden = false; v.play();
-      document.getElementById('lv-cam').classList.add('on');
+      document.getElementById('lv-cam').classList.add('on'); var bk = document.getElementById('lv-buka'); if (bk && document.getElementById('lv-ov').classList.contains('mini')) bk.click();
       c.cTm = setInterval(function () { if (v.videoWidth) gambarKirim(v, v.videoWidth, v.videoHeight); }, 1500);
     } catch (e) { st('Kamera tidak bisa dipakai'); }
   }
   function st(t) { var e = document.getElementById('lv-st'); if (e) e.textContent = t; }
-  function layarTombol(on) { var b = document.getElementById('lv-layar'); if (b) { b.classList.toggle('on', on); b.dataset.l = on ? 'Stop' : 'Layar'; } }
+  function layarTombol(on) { var b = document.getElementById('lv-layar'); if (b) { b.classList.toggle('on', on); b.dataset.l = on ? 'Stop' : 'Layar'; } var g = document.getElementById('lv-scr'); if (g && !on) { g.hidden = true; g.removeAttribute('src'); } }
   window.rcScreen = function (d) {
     var c = L;
     if (!d) { if (c) c.layar = false; layarTombol(false); return; }
-    if (!c) { window.AndroidBridge.screenShare(false); return; }
+    if (!document.getElementById('lv-ov')) { window.AndroidBridge.screenShare(false); return; }
+    if (!c) { connect(); c = L; }
     if (c.cam) camOff(c);
     if (!c.layar) { c.layar = true; layarTombol(true); st('Layar sedang dibagikan'); }
+    var g = document.getElementById('lv-scr'); if (g) { g.src = 'data:image/jpeg;base64,' + d; g.hidden = false; }
     kirim({ video: { data: d, mimeType: 'image/jpeg' } });
   };
   window.rcLayar = function () {
     if (!window.AndroidBridge || !AndroidBridge.screenShare) return toast('Bagikan layar butuh APK versi terbaru', 'error');
-    var c = L; if (!c) return st('Belum tersambung');
+    if (!L) connect(); var c = L;
     if (c.layar) { c.layar = false; layarTombol(false); st(''); return AndroidBridge.screenShare(false); }
     AndroidBridge.screenShare(true);
   };
@@ -20096,12 +19986,13 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
       c.mic = mic;
       try { window.AndroidBridge && AndroidBridge.callBg && AndroidBridge.callBg(true); } catch (x) {}
       }
-    } catch (e) { stop(); return st('Mikrofon tidak bisa dipakai'); }
+    } catch (e) { if (L !== c) return; st('Mikrofon tidak bisa dipakai'); }
     sambung(c, pick);
   }
   function gantiSuara() {
     var c = L, pick = document.getElementById('lv-v').value;
-    if (!c || !c.mic || c.habis || !c.ws) return connect();
+    if (!c || c.habis || !c.ws) return connect();
+    c.ulang = 0;
     hush(); c.siap = false; c.baru = true; c.rate = /\*$/.test(pick) ? 1.2 : 1;
     try { c.ws.close(); } catch (e) {}
     st('Mengganti suara…'); c.ac.resume(); sambung(c, pick);
@@ -20117,9 +20008,11 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
       var m; try { m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text()); } catch (e) { return; }
       if (L !== c || c.ws !== ws) return;
       if (m.setupComplete) {
-        c.siap = true;
+        c.siap = true; c.ulang = 0;
+        (c.antri || []).splice(0).forEach(function (t) { kirim({ text: t }); });
         if (c.habis) return mintaUcapLimit(c);
         st(c.mute ? 'Mik mati' : ''); if (c.node) return; c.t0 = Date.now(); c.tm = setInterval(function () { var x = Math.floor((Date.now() - c.t0) / 1000), e = document.getElementById('lv-t'); if (e) e.textContent = Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); if (!c.habis && habis()) mintaUcapLimit(c); }, 1000);
+        if (!c.mic) return;
         var sn = c.ac.createMediaStreamSource(c.mic), p = c.node = c.ac.createScriptProcessor(2048, 1, 1), step = c.ac.sampleRate / 16000;
         p.onaudioprocess = function (e) {
           if (L !== c || !c.siap || c.ws.readyState !== 1 || c.mute) return;
@@ -20137,7 +20030,9 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
       if (sc.interrupted) hush();
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function (x) { if (x.inlineData) { if (c.habis) c.bersuara = true; play(x.inlineData.data); } });
     };
-    ws.onclose = function (ev) { if (L !== c || c.ws !== ws) return; if (c.habis) return ucapHP(c); console.warn('suara ditutup', ev.code, ev.reason); stop(); st('Server suara AI sedang ada kendala di server (kode ' + ev.code + ')'); };
+    ws.onclose = function (ev) { if (L !== c || c.ws !== ws) return; if (c.habis) return ucapHP(c); console.warn('suara ditutup', ev.code, ev.reason); c.siap = false; c.ulang = (c.ulang || 0) + 1;
+      if (c.ulang > 5) return st('AI belum tersambung (kode ' + ev.code + '). Kamera dan layar tetap bisa dipakai');
+      st('Menyambung ulang AI…'); setTimeout(function () { if (L === c && c.ws === ws) sambung(c, document.getElementById('lv-v').value); }, 800 * c.ulang); };
   }
   function angkasa(cv) {
     var W = 340, R = Math.min(3, window.devicePixelRatio || 1), g = cv.getContext('2d'), C = W / 2, T = Math.PI * 2;
@@ -20218,7 +20113,7 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     var o = document.createElement('div'); o.id = 'lv-ov';
     o.innerHTML = '<div class="atas"><span id="lv-t">0:00</span><div class="kap"><button id="lv-cc" aria-label="Teks">CC</button><button id="lv-set" aria-label="Pengaturan suara">' + ik('M4 8h9M19 8h1M4 16h1M11 16h9M16 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M8 13.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5') + '</button></div></div>'
       + '<select id="lv-v" aria-label="Suara" hidden>' + VOICES.map(function (v) { return '<option value="' + v[0] + '">' + rcVN(v[0].replace('*', '')) + (/\*$/.test(v[0]) ? ' (gaya anak)' : /^Cewek/.test(v[1]) ? ' (wanita)' : ' (pria)') + '</option>'; }).join('') + '</select>'
-      + '<video id="lv-vid" playsinline muted hidden></video><div id="lv-ruang"></div><div id="lv-st"></div><div id="lv-cap" hidden></div>'
+      + '<video id="lv-vid" playsinline muted hidden></video><img id="lv-scr" alt="Layar yang dibagikan" hidden><div id="lv-ruang"></div><div id="lv-st"></div><div id="lv-cap" hidden></div>'
       + '<form id="lv-form" hidden><input id="lv-teks" placeholder="Ketik pesan" autocomplete="off"><button aria-label="Kirim">' + ik('M12 19V5M5 12l7-7 7 7') + '</button></form>'
       + '<input type="file" id="lv-file" accept="image/*" hidden>'
       + '<div class="bawah"><button class="bulat" id="lv-plus" aria-label="Kirim foto">' + ik('M12 4v16M4 12h16') + '</button><div class="kap">'
@@ -20234,7 +20129,7 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     $$('lv-set').onclick = function () { $$('lv-v').hidden = !$$('lv-v').hidden; };
     $$('lv-v').onchange = function () { if (ketik) S.voiceKetik = this.value; else S.voiceTel = this.value; save(); this.hidden = true; gantiSuara(); };
     $$('lv-key').onclick = function () { var f = $$('lv-form'); f.hidden = !f.hidden; if (!f.hidden) $$('lv-teks').focus(); };
-    $$('lv-form').onsubmit = function (e) { e.preventDefault(); var i = $$('lv-teks'); if (i.value.trim() && kirim({ text: i.value.trim() })) i.value = ''; };
+    $$('lv-form').onsubmit = function (e) { e.preventDefault(); var i = $$('lv-teks'); var t = i.value.trim(); if (!t) return; if (!kirim({ text: t })) { if (!L) connect(); (L.antri = L.antri || []).push(t); st('Pesan dikirim begitu AI tersambung'); } i.value = ''; };
     $$('lv-plus').onclick = function () { $$('lv-file').click(); };
     $$('lv-file').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; var g = new Image(); g.onload = function () { st(gambarKirim(g, g.width, g.height) ? 'Foto terkirim, silakan tanya' : 'Belum tersambung'); URL.revokeObjectURL(g.src); }; g.src = URL.createObjectURL(f); };
     $$('lv-cam').onclick = camTekan;
@@ -20728,6 +20623,16 @@ html.rc-edge body #lv-ov#lv-ov#lv-ov:not(.mini){padding-top:calc(var(--rc-top) +
 html body #lv-ov#lv-ov#lv-ov:not(.mini):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){clip-path:inset(0 3px 2px round 28px)}
 html body #lv-ov#lv-ov#lv-ov.mini{top:calc(env(safe-area-inset-top,0px) + 6px)!important}
 html body.rc-lvmini #chat#chat{padding-top:96px!important}
+</style>
+<style id="rc-telpon-ringan">
+html body #lv-ov #lv-orb{position:absolute;inset:0;width:auto;height:auto;z-index:-2;background:#000;opacity:1;display:grid;place-items:center;pointer-events:none}
+#lv-orb i{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9ecbff 30%,#2f6bff 68%,#14286b);transition:transform .08s linear}
+html body #lv-ov.ketik #lv-orb i,html body #lv-ov.mini #lv-orb{display:none}
+html body #lv-ov:not(.mini) #lv-vid,html body #lv-ov:not(.mini) #lv-scr{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;z-index:-1;background:#000;object-fit:cover}
+html body #lv-ov:not(.mini) #lv-scr{object-fit:contain}
+html body #lv-ov.mini #lv-vid,html body #lv-ov.mini #lv-scr{display:none}
+html body #lv-ov#lv-ov #lv-mic.mati{position:relative;background:#dc2626!important;border-color:#dc2626!important;color:#fff}
+#lv-mic.mati::after{content:"";position:absolute;width:3px;height:30px;border-radius:3px;background:#fff;transform:rotate(-45deg)}
 </style>
 </body>
 </html>

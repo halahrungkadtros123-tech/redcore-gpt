@@ -1221,9 +1221,8 @@ function rcBusy() { return MEDIA_BUSY; }
 })();
 /* Worker redcore-ai: aktif hanya kalau APP_TOKEN sudah diisi */
 const RC_AI_URL = 'https://redcore-ai.kikoffth.workers.dev';
-const RC_AI_TOKEN = (function () { try { return localStorage.getItem('rc_apptoken') || ''; } catch (e) { return ''; } })(); /* diisi lewat Pengaturan, jangan ditulis di sini */
-const RC_AI_ON = !!RC_AI_TOKEN;
-async function rcTokenAsk() { const k = await ask('APP_TOKEN (kosongkan untuk hapus)'); if (k === null) return; try { localStorage.setItem('rc_apptoken', k.trim()); } catch (e) {} location.reload(); }
+const RC_AI_TOKEN = 'GANTI_APP_TOKEN';
+const RC_AI_ON = RC_AI_TOKEN !== 'GANTI_APP_TOKEN';
 window.RC_LIVE_URL = RC_AI_ON ? RC_AI_URL.replace('https', 'wss') + '/live?token=' + encodeURIComponent(RC_AI_TOKEN) : 'wss://redcore-live.kikoffth.workers.dev/live';
 if (RC_AI_ON) {
   const asli = window.fetch.bind(window);
@@ -3183,17 +3182,27 @@ async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
   return total;
 }
 async function streamCall(model, contents, signal, onDelta) {
-  /* ketik /token di chat untuk mengisi APP_TOKEN (disimpan di HP ini saja) */
-  const akhir = (contents || [])[(contents || []).length - 1];
-  if (akhir && (akhir.parts || []).some(p => String(p.text || '').trim() === '/token')) { await rcTokenAsk(); const t = 'Token tidak diubah.'; onDelta(t); lastFinish = 'STOP'; return t; }
-  /* tanpa APP_TOKEN: Workers AI (redcore-gate). Dengan APP_TOKEN: Gemini lewat redcore-ai */
-  if (!RC_AI_ON) {
-    const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
-    return rcOpenAIRun('workers', 'auto', contents, signal, onDelta, tok);
+  /* chat lewat redcore-ai; worker memeriksa login pengguna, jadi otomatis untuk semua akun */
+  const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
+  if (!tok) throw new Error('LOGIN_ULANG');
+  const batas = new AbortController(); let lambat = false;
+  if (signal) { if (signal.aborted) batas.abort(); else signal.addEventListener('abort', () => batas.abort()); }
+  const jam = setTimeout(() => { lambat = true; batas.abort(); }, 45000);
+  let res;
+  try {
+    res = await fetch(RC_AI_URL + '/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(reqBody(contents)), signal: batas.signal
+    });
+  } catch (e) {
+    if (lambat) throw new Error('redcore-ai tidak merespons 45 detik');
+    throw e;
+  } finally { clearTimeout(jam); }
+  if (res.status === 401) throw new Error('LOGIN_ULANG');
+  rcQuotaRead(res);
+  if (res.status === 429 && (await res.clone().text()).includes('QUOTA_EXCEEDED')) {
+    if (RC_Q) RC_Q.full = true;
+    sbPaint(); drawLimit(); const qe = new Error('QUOTA_EXCEEDED'); qe.quota = true; throw qe;
   }
-  const res = await fetch(API_BASE + model + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(CFG.apiKey), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reqBody(contents)), signal
-  });
   if (!res.ok) {
     const er = await errText(res);
     if (!noThink && /thinking|thought/i.test(er)) { noThink = true; return streamCall(model, contents, signal, onDelta); }
@@ -19929,7 +19938,7 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
 <script id="rc-live-js">
 /* Telepon Gemini Live lewat Worker redcore-live */
 (function () {
-  var URL_WS = window.RC_LIVE_URL;
+  var URL_WS = 'wss://redcore-ai.kikoffth.workers.dev/live';
   var VOICES = [["Algenib", "Cowok"], ["Charon", "Cowok"], ["Orus", "Cowok"], ["Alnilam", "Cowok"], ["Rasalgethi", "Cowok"], ["Enceladus", "Cowok"], ["Fenrir", "Cowok"], ["Puck", "Cowok"], ["Iapetus", "Cowok"], ["Umbriel", "Cowok"], ["Algieba", "Cowok"], ["Schedar", "Cowok"], ["Achird", "Cowok"], ["Zubenelgenubi", "Cowok"], ["Sadachbia", "Cowok"], ["Sadaltager", "Cowok"], ["Aoede", "Cewek"], ["Kore", "Cewek"], ["Leda", "Cewek"], ["Zephyr", "Cewek"], ["Callirrhoe", "Cewek"], ["Autonoe", "Cewek"], ["Despina", "Cewek"], ["Erinome", "Cewek"], ["Laomedeia", "Cewek"], ["Achernar", "Cewek"], ["Gacrux", "Cewek"], ["Pulcherrima", "Cewek"], ["Vindemiatrix", "Cewek"], ["Sulafat", "Cewek"]];
   var L = null;
   function get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -20048,6 +20057,8 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
       try { window.AndroidBridge && AndroidBridge.callBg && AndroidBridge.callBg(true); } catch (x) {}
       }
     } catch (e) { if (L !== c) return; st('Mikrofon tidak bisa dipakai'); }
+    c.tok = await sbToken();
+    if (L !== c) return;
     sambung(c, pick);
   }
   function gantiSuara() {
@@ -20059,7 +20070,8 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     st('Mengganti suara…'); c.ac.resume(); sambung(c, pick);
   }
   function sambung(c, pick) {
-    var ws = c.ws = new WebSocket(URL_WS);
+    var ws = c.ws = new WebSocket(URL_WS + '?token=' + encodeURIComponent(c.tok || ''));
+    sbToken().then(function (t) { if (t) c.tok = t; }); /* token segar untuk sambung ulang */
     setTimeout(function () { if (L !== c || c.ws !== ws || c.siap) return; if (c.habis) return ucapHP(c); peringatan(true); }, 8000);
     ws.onopen = function () {
       ws.send(JSON.stringify({ setup: { model: 'models/gemini-live-1',
@@ -20092,7 +20104,7 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
       if (sc.interrupted) hush();
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach(function (x) { if (x.inlineData) { if (c.habis) c.bersuara = true; play(x.inlineData.data); } });
     };
-    ws.onclose = function (ev) { if (L !== c || c.ws !== ws) return; if (c.habis) return ucapHP(c); console.warn('suara ditutup', ev.code, ev.reason); c.siap = false; c.ulang = (c.ulang || 0) + 1; peringatan(true);
+    ws.onclose = function (ev) { if (L !== c || c.ws !== ws) return; if (ev.code === 4429) { c.habis = true; c.mute = true; hush(); st(PESAN_LIMIT); return ucapHP(c); } if (c.habis) return ucapHP(c); console.warn('suara ditutup', ev.code, ev.reason); c.siap = false; c.ulang = (c.ulang || 0) + 1; peringatan(true);
       if (c.ulang > 5) return st('Suara belum tersedia. Coba lagi nanti');
       st('Menyambung ulang AI…'); setTimeout(function () { if (L === c && c.ws === ws) sambung(c, document.getElementById('lv-v').value); }, 800 * c.ulang); };
   }
@@ -20141,7 +20153,7 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
   }
   var PESAN_LIMIT = 'Penggunaan suara tercapai. Silakan upgrade, atau tunggu sampai limit direset.';
   var ketik = false;
-  var JATAH = { free: 5, go: 30, plus: 60, pro: 180 }, SESI_SUARA = 3.5 * 3600000;
+  var JATAH = { free: 40 / 60 /* 40 detik, satuan menit */, go: 30, plus: 60, pro: 180 }, SESI_SUARA = 3.5 * 3600000;
   function kunciSuara() { return 'rc_suara_' + (S.email || 'tamu'); }
   function pakaiSuara() { var u = null; try { u = JSON.parse(localStorage.getItem(kunciSuara())); } catch (e) {} return u && Date.now() - u.mulai < SESI_SUARA ? u : { mulai: Date.now(), detik: 0 }; }
   function sisaSuara() { if (isOwner()) return Infinity; var k = tierKey() || 'free'; return Math.max(0, (JATAH[k] || JATAH.free) * 60 - pakaiSuara().detik); }

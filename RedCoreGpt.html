@@ -1221,8 +1221,9 @@ function rcBusy() { return MEDIA_BUSY; }
 })();
 /* Worker redcore-ai: aktif hanya kalau APP_TOKEN sudah diisi */
 const RC_AI_URL = 'https://redcore-ai.kikoffth.workers.dev';
-const RC_AI_TOKEN = 'GANTI_APP_TOKEN';
-const RC_AI_ON = RC_AI_TOKEN !== 'GANTI_APP_TOKEN';
+const RC_AI_TOKEN = (function () { try { return localStorage.getItem('rc_apptoken') || ''; } catch (e) { return ''; } })(); /* diisi lewat Pengaturan, jangan ditulis di sini */
+const RC_AI_ON = !!RC_AI_TOKEN;
+async function rcTokenAsk() { const k = await ask('APP_TOKEN (kosongkan untuk hapus)'); if (k === null) return; try { localStorage.setItem('rc_apptoken', k.trim()); } catch (e) {} location.reload(); }
 window.RC_LIVE_URL = RC_AI_ON ? RC_AI_URL.replace('https', 'wss') + '/live?token=' + encodeURIComponent(RC_AI_TOKEN) : 'wss://redcore-live.kikoffth.workers.dev/live';
 if (RC_AI_ON) {
   const asli = window.fetch.bind(window);
@@ -3182,9 +3183,14 @@ async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
   return total;
 }
 async function streamCall(model, contents, signal, onDelta) {
-  /* semua model chat lewat Workers AI (redcore-gate) */
-  const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
-  return rcOpenAIRun('workers', 'auto', contents, signal, onDelta, tok);
+  /* ketik /token di chat untuk mengisi APP_TOKEN (disimpan di HP ini saja) */
+  const akhir = (contents || [])[(contents || []).length - 1];
+  if (akhir && (akhir.parts || []).some(p => String(p.text || '').trim() === '/token')) { await rcTokenAsk(); const t = 'Token tidak diubah.'; onDelta(t); lastFinish = 'STOP'; return t; }
+  /* tanpa APP_TOKEN: Workers AI (redcore-gate). Dengan APP_TOKEN: Gemini lewat redcore-ai */
+  if (!RC_AI_ON) {
+    const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
+    return rcOpenAIRun('workers', 'auto', contents, signal, onDelta, tok);
+  }
   const res = await fetch(API_BASE + model + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(CFG.apiKey), {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reqBody(contents)), signal
   });

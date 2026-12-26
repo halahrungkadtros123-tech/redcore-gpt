@@ -3022,7 +3022,7 @@ async function generate(chat, extraParts) {
   if (call && call.feed && call.spk) { if (!call.feed.n && full && !failed) feedPush(call.feed, full); feedPush(call.feed, '', 1); call.spk.end(); }
   if (failed === 'abort') { chat.messages.push({ role: 'model', text: full.trim() ? full : '', th: TH, stopped: 1, srcs: rcTakeSrcs(chat) }); }
   else if (failed === 'quota') chat.messages.push({ role: 'model', text: 'Batas chat paket kamu sudah habis. Tunggu reset sesi atau upgrade paket (tombol "Upgrade ke Pro" di atas kolom ketik).', err: true });
-  else if (failed) chat.messages.push({ role: 'model', text: 'Terjadi kesalahan: ' + friendly(failed), err: true });
+  else if (failed) chat.messages.push({ role: 'model', text: 'Terjadi kesalahan: ' + friendly(failed) + (isOwner() ? '\n\nDetail (hanya owner): ' + String(failed).slice(0, 200) : ''), err: true });
   else { full = typeof stripYtMarkers === 'function' ? stripYtMarkers(full || '') : (full || ''); if (!full.trim()) full = '(Tidak ada respons)'; chat.messages.push({ role: 'model', text: full, th: TH, cut: lastFinish === 'MAX_TOKENS' || lastFinish === 'CUT', srcs: rcTakeSrcs(chat) }); }
   save(); render(); updateSend(); notifyDone(failed); try { if (AR) AR.end(failed, full); else window.rcAutoRead && window.rcAutoRead(failed, chat); } catch (e) {}
   if (document.querySelector('#rs[data-live]')) { if (failed) closeRingkasan(); else openRingkasan(chat.messages.length - 1); }
@@ -3191,22 +3191,30 @@ async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
 async function orChat(contents, signal, onDelta) {
   const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
   const ctl = new AbortController(), stop = () => ctl.abort();
-  let tmr = null, lambat = false;
-  const arm = () => { clearTimeout(tmr); tmr = setTimeout(() => { lambat = true; ctl.abort(); }, 45000); };
+  let tmr = null, lambat = false, total1 = false;
+  const arm = () => { clearTimeout(tmr); tmr = setTimeout(() => { lambat = true; ctl.abort(); }, total1 ? 45000 : 25000); };
   if (signal) { if (signal.aborted) stop(); else signal.addEventListener('abort', stop); }
   arm();
   try {
-    return await rcOpenAIRun('openrouter', 'openrouter/free', contents, ctl.signal, d => { arm(); onDelta(d); }, tok);
+    return await rcOpenAIRun('openrouter', 'openrouter/free', contents, ctl.signal, d => { total1 = true; arm(); onDelta(d); }, tok);
   } catch (e) {
-    if (lambat) throw new Error('timeout: server tidak merespons 45 detik');
+    if (lambat) throw new Error('timeout: server tidak merespons');
     throw e;
   } finally { clearTimeout(tmr); if (signal) signal.removeEventListener('abort', stop); }
 }
 async function streamCall(model, contents, signal, onDelta) {
   /* chat lewat Worker OpenRouter (key hanya ada di Worker).
      Lampiran selain gambar, YouTube, dan pencarian web tetap lewat jalur lama karena OpenRouter gratis tidak mendukungnya. */
-  const perluLama = S.web || (contents || []).some(c => (c.parts || []).some(p => p.fileData || (p.inlineData && !/^image\//.test(p.inlineData.mimeType || ''))));
-  if (OR_WORKER && !perluLama) return orChat(contents, signal, onDelta);
+  const perluLama = (S.web && tvFail) || (contents || []).some(c => (c.parts || []).some(p => p.fileData || (p.inlineData && !/^image\//.test(p.inlineData.mimeType || ''))));
+  if (OR_WORKER && !perluLama) {
+    let adaTeks = false;
+    try { return await orChat(contents, signal, d => { if (d) adaTeks = true; onDelta(d); }); }
+    catch (e) {
+      /* worker OpenRouter gagal sebelum menjawab: coba jalur cadangan (redcore-ai) */
+      if (adaTeks || e.quota || e.name === 'AbortError' || (signal && signal.aborted)) throw e;
+      console.warn('OpenRouter gagal:', e.message);
+    }
+  }
   /* chat lewat redcore-ai; worker memeriksa login pengguna, jadi otomatis untuk semua akun */
   const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
   if (!tok) throw new Error('LOGIN_ULANG');

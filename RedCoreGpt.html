@@ -3179,6 +3179,7 @@ async function rcOpenAIRun(provider, model, contents, signal, onDelta, tok) {
       try {
         const j = JSON.parse(js), ch = j.choices && j.choices[0]; if (!ch) continue;
         if (ch.finish_reason) lastFinish = ch.finish_reason === 'length' ? 'MAX_TOKENS' : 'STOP';
+        if (ch.delta && (ch.delta.reasoning || ch.delta.reasoning_content)) onDelta(''); /* model masih berpikir: jangan dianggap macet */
         const t = ch.delta && ch.delta.content; if (t) { total += t; onDelta(t); }
       } catch (e) {}
     }
@@ -4830,8 +4831,11 @@ function playWav(u, rate, done) {
   const ctl = { pause() { stopped = true; try { src && src.stop(); } catch (e) {} try { window._ua && window._ua.pause(); } catch (e) {} end(true); } };
   (async () => {
     try {
-      const el = window._ua || (window._ua = new Audio()); el.onended = el.onerror = null; el.src = u; el.playbackRate = rate; el.preservesPitch = el.webkitPreservesPitch = true;
-      el.onended = () => end(true); el.onerror = () => end(false); await el.play(); return;
+      const el = window._ua || (window._ua = new Audio()); el.onended = el.onerror = el.onpause = null; el.src = u; el.playbackRate = rate; el.preservesPitch = el.webkitPreservesPitch = true;
+      el.onended = () => end(true); el.onerror = () => end(false);
+      /* kalau dijeda sistem (bukan oleh pengguna), lanjutkan lagi; paling banyak 5 kali */
+      let ulang = 0; el.onpause = () => { setTimeout(() => { if (!fin && !stopped && !window.__rcJeda && el.paused && !el.ended && ulang++ < 5) el.play().catch(() => {}); }, 800); };
+      await el.play(); return;
     } catch (e) { if (stopped) return; }
     try {
       if (ACX && ACX.state === 'suspended') await ACX.resume().catch(() => {});
@@ -12662,14 +12666,14 @@ html body .msg-u .bubble{align-self:flex-end}
     nLive = 0; clearTimeout(endT);
     endT = setTimeout(function () {
       if (nLive > 0) return;
-      heldWav = null; heldSay = null; paused = false; why = '';
+      heldWav = null; heldSay = null; paused = false; why = ''; W.__rcJeda = false;
       if (notified) { notified = false; nat('readEnd'); }
     }, 600);
   }
 
   function doPause(r) {
     if (paused) { if (r === 'user') why = 'user'; return; }
-    paused = true; why = r || 'user';
+    paused = true; why = r || 'user'; W.__rcJeda = true;
     try {
       if (curWav) {
         var el = W._ua;
@@ -12684,7 +12688,7 @@ html body .msg-u .bubble{align-self:flex-end}
   }
   function doResume() {
     if (!paused) return;
-    paused = false; why = '';
+    paused = false; why = ''; W.__rcJeda = false;
     try {
       if (heldWav) {
         var h = heldWav; heldWav = null;
@@ -12702,13 +12706,13 @@ html body .msg-u .bubble{align-self:flex-end}
   function stopAll() {
     Object.keys(live).forEach(function (k) { try { live[k].stop(); } catch (e) {} });
     try { if (typeof SPKM !== 'undefined' && SPKM && SPKM.sp) SPKM.sp.stop(); } catch (e) {}
-    heldWav = null; heldSay = null; paused = false; why = '';
+    heldWav = null; heldSay = null; paused = false; why = ''; W.__rcJeda = false;
   }
   /* dipanggil dari aplikasi Android: notifikasi (pause/resume/stop) dan fokus audio (hold) */
   W.rcReadCtl = function (cmd) {
     try {
       if (cmd === 'pause') doPause('user');
-      else if (cmd === 'hold') doPause('focus');
+      else if (cmd === 'hold') return; /* sering dipicu suara bacaan sendiri */
       else if (cmd === 'resume') doResume();
       else if (cmd === 'stop') stopAll();
     } catch (e) {}
@@ -12769,7 +12773,7 @@ html body .msg-u .bubble{align-self:flex-end}
   }
   function wrapSpk(oS) {
     var f = function () {
-      if (paused && why === 'user') { paused = false; why = ''; heldWav = null; heldSay = null; }
+      if (paused && why === 'user') { paused = false; why = ''; heldWav = null; heldSay = null; W.__rcJeda = false; }
       return oS.apply(this, arguments);
     };
     f.__rc65 = 1; return f;

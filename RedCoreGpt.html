@@ -3212,18 +3212,10 @@ async function orChat(contents, signal, onDelta) {
   } finally { clearTimeout(tmr); if (signal) signal.removeEventListener('abort', stop); }
 }
 async function streamCall(model, contents, signal, onDelta) {
-  /* chat lewat Worker OpenRouter (key hanya ada di Worker).
-     Lampiran selain gambar, YouTube, dan pencarian web tetap lewat jalur lama karena OpenRouter gratis tidak mendukungnya. */
-  const perluLama = (S.web && tvFail) || (contents || []).some(c => (c.parts || []).some(p => p.fileData || (p.inlineData && !/^image\//.test(p.inlineData.mimeType || ''))));
-  if (OR_WORKER && !perluLama) {
-    let adaTeks = false;
-    try { return await orChat(contents, signal, d => { if (d) adaTeks = true; onDelta(d); }); }
-    catch (e) {
-      /* worker OpenRouter gagal sebelum menjawab: coba jalur cadangan (redcore-ai) */
-      if (adaTeks || e.quota || e.name === 'AbortError' || (signal && signal.aborted)) throw e;
-      console.warn('OpenRouter gagal:', e.message);
-    }
-  }
+  /* chat selalu Gemini lewat redcore-ai; OpenRouter hanya untuk pembacaan suara */
+  return geminiCall(model, contents, signal, onDelta);
+}
+async function geminiCall(model, contents, signal, onDelta) {
   /* chat lewat redcore-ai; worker memeriksa login pengguna, jadi otomatis untuk semua akun */
   const tok = await Promise.race([sbToken(), new Promise(r => setTimeout(() => r(''), 8000))]);
   if (!tok) throw new Error('LOGIN_ULANG');
@@ -3247,7 +3239,7 @@ async function streamCall(model, contents, signal, onDelta) {
   }
   if (!res.ok) {
     const er = await errText(res);
-    if (!noThink && /thinking|thought/i.test(er)) { noThink = true; return streamCall(model, contents, signal, onDelta); }
+    if (!noThink && /thinking|thought/i.test(er)) { noThink = true; return geminiCall(model, contents, signal, onDelta); }
     throw new Error(er);
   }
   TH = '';

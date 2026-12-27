@@ -1720,7 +1720,7 @@ function logout() {
   o.innerHTML = '<div class="del-card"><h3>Keluar dari akun?</h3><p>Anda akan keluar dari <b>' + esc(S.email) + '</b>. Chat tetap tersimpan di perangkat ini dan muncul lagi saat Anda masuk kembali.</p>'
     + '<label class="ckrow"><input type="checkbox" id="lg-del"><span>Hapus akun ini juga (semua chat, proyek, dan pengaturan dihapus permanen)</span></label>'
     + '<div class="del-btns"><button id="lg-no">Batal</button><button id="lg-go" class="pri" style="background:var(--btn-inv);color:var(--btn-inv-text)">Keluar</button></div></div>';
-  document.body.appendChild(o);
+  (document.querySelector('dialog:modal') || document.body).appendChild(o);
   const go = $('lg-go'), ck = $('lg-del');
   ck.onchange = () => { go.textContent = ck.checked ? 'Lanjutkan' : 'Keluar'; if (ck.checked) { go.className = 'dng'; go.style.background = ''; go.style.color = ''; } else { go.className = 'pri'; go.style.background = 'var(--btn-inv)'; go.style.color = 'var(--btn-inv-text)'; } };
   $('lg-no').onclick = () => o.remove();
@@ -2815,8 +2815,26 @@ function sysPromptAsli() {
   if (isOwner()) { muatAlamatOwner(); const mc = memberCtx(); if (mc) { const bp = sysPromptDasar(pr); return bp + '\n\n' + mc; } }
   return sysPromptDasar(pr);
 }
+const RC_AHLI = `
+
+STANDAR AHLI KODE (Roblox Luau, HTML/CSS/JS, Python, Kotlin/Android, dan lainnya):
+1. Pahami permintaan dan baca seluruh kode/lampiran dulu. Cari akar masalah, bukan hanya gejalanya.
+2. Sebelum menjawab, telusuri ulang kodenya: sintaks, kurung/end/tag yang belum tertutup, nama variabel dan fungsi, nil/null, urutan pemanggilan, async, koneksi event ganda, kebocoran memori, tampilan HP potret dan landscape.
+3. Roblox: bedakan Script, LocalScript, ModuleScript; sebut letaknya; validasi RemoteEvent di server; pakai task.wait/task.spawn; pertimbangkan sentuhan HP.
+4. Kalau diminta memperbaiki: ubah hanya yang perlu, jangan menghapus fitur, API key, atau model tanpa diminta. Beri kode lengkap tanpa "..." atau "sisanya sama" bila diminta file utuh.
+5. Kalau kode sebelumnya (buatanmu atau AI lain) error, terpotong, atau tidak lengkap: perbaiki langsung, tulis versi utuh yang tertutup rapi, jelaskan penyebabnya singkat.
+6. Jangan mengarang API, fungsi, atau hasil tes. Bila tidak yakin atau butuh pesan error, katakan terus terang dan minta.
+7. Pertanyaan di luar kode: jawab jelas, akurat, langsung ke inti, dalam bahasa pengguna.
+
+STANDAR VISUAL (HTML, animasi, game, UI), berlaku saat diminta membuat tampilan:
+- Tentukan dulu konsep, palet warna, dan komposisi yang cocok dengan subjeknya; jangan template polos.
+- Detail berlapis: latar, objek utama, pencahayaan, bayangan, gradasi, tekstur, partikel seperlunya. Bentuk objek nyata digambar dengan SVG path atau canvas berproporsi benar, bukan kotak dan lingkaran seadanya.
+- Gerak alami: easing, percepatan, gerak sekunder, loop mulus; pakai requestAnimationFrame berbasis delta waktu.
+- Tajam dan tidak burik: canvas mengikuti devicePixelRatio, ikon dan gambar pakai SVG bila bisa.
+- Lancar di HP: responsif potret dan landscape, mendukung sentuhan, batasi partikel dan blur, hormati prefers-reduced-motion.
+- Bila diminta realistis, kejar sedetail mungkin dan katakan jujur bila butuh foto atau model 3D asli.`;
 function sysPrompt() {
-  return sysPromptAsli() + '\n\nNAMA AI LAIN: jangan pernah menyebut nama AI, model, atau perusahaan AI lain sebagai contoh, pembanding, saran, atau identitasmu. Sebut dirimu hanya RedCore; bila membahas AI secara umum, katakan "model AI" saja.' + '\n\nSAAT MEMBUAT ATAU MENGUBAH FILE/KODE: awali dengan satu kalimat singkat tentang yang akan dikerjakan, lalu blok kode lengkap, lalu penjelasan singkat berupa poin tentang apa yang dibuat atau diubah dan cara memakainya. Jangan mengaku sudah mengetes kalau belum.';
+  return sysPromptAsli() + RC_AHLI + '\n\nNAMA AI LAIN: jangan pernah menyebut nama AI, model, atau perusahaan AI lain sebagai contoh, pembanding, saran, atau identitasmu. Sebut dirimu hanya RedCore; bila membahas AI secara umum, katakan "model AI" saja.' + '\n\nSAAT MEMBUAT ATAU MENGUBAH FILE/KODE: awali dengan satu kalimat singkat tentang yang akan dikerjakan, lalu blok kode lengkap, lalu penjelasan singkat berupa poin tentang apa yang dibuat atau diubah dan cara memakainya. Jangan mengaku sudah mengetes kalau belum.';
 }
 function sysPromptDasar(pr) {
   if (isOwner() && S.ownerOn && S.ownerPrompt) {
@@ -4861,8 +4879,12 @@ function openMsgMenu(i, bubble) {
   pop.innerHTML = '<button data-a="copy">' + IC.copy + '<span>Salin pesan</span></button><button data-a="sel">' + SEL + '<span>Pilih teks</span></button>' + (m.role === 'user' ? '<button data-a="edit">' + ED + '<span>Edit</span></button>' : '');
   o.appendChild(pop); document.body.appendChild(o);
   const r = bubble.getBoundingClientRect(), ph = pop.offsetHeight || 170;
-  let top = r.bottom + 8; if (top + ph > innerHeight - 16) top = Math.max(12, r.top - ph - 8);
+  let top = r.bottom + 4; if (top + ph > innerHeight - 8) top = Math.max(12, r.top - ph - 4);
+  pop.style.animation = 'none'; pop.style.bottom = 'auto';
   pop.style.top = top + 'px'; pop.style.right = Math.max(12, innerWidth - r.right) + 'px';
+  const geser = top - pop.getBoundingClientRect().top; /* koreksi bila posisi asli meleset */
+  if (Math.abs(geser) > 1) pop.style.top = (top + geser) + 'px';
+  pop.style.animation = 'popIn3 .12s ease';
   o.addEventListener('click', e => {
     const bt = e.target.closest('button');
     if (!bt) { if (Date.now() - t0 > 300) closeMM(); return; }
@@ -5378,7 +5400,7 @@ zipMsg=function(i){
 };
 
 function printCode(name,code){
-  if(WV&&!window.AndroidBridge){copyText(code);toast('Cetak tidak didukung di aplikasi APK. Kode disalin, tempel ke aplikasi lain untuk dicetak','info');return}
+  if(WV&&!(window.AndroidBridge&&AndroidBridge.print)){rcCetakPdf(name,code);return}
   if(window.AndroidBridge&&AndroidBridge.print){AndroidBridge.print(name,code);return}
   const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';
   f.srcdoc='<title>'+esc(name)+'</title><pre style="white-space:pre-wrap;word-break:break-word;font:11px monospace">'+esc(code)+'</pre>';
@@ -13673,7 +13695,7 @@ window.drawAttach=function(){
     function chips(card, max) { var l = MODELS.filter(function (x) { return (x.lock || 0) <= max; }), d = D.createElement('div'); d.className = 'rc-mdl'; d.innerHTML = '<b>' + l.length + ' model tersedia</b>' + l.map(function (x) { return '<span>' + rcML(x.n) + '</span>'; }).join(''); card.appendChild(d); }
     chips(cards[0], 1); chips(cards[1], 2); chips(cards[2], 3);
     var fc = D.createElement('div'); fc.className = 'plancard';
-    fc.innerHTML = '<h4>Free</h4><div class="d">Untuk mencoba, gratis selamanya</div><div style="font-size:26px;font-weight:500;margin-top:12px">Rp 0</div><ul><li>20 pesan per sesi</li><li>15 file atau media per sesi</li></ul>';
+    fc.innerHTML = '<h4>Free</h4><div class="d">Untuk mencoba, gratis selamanya</div><div style="font-size:26px;font-weight:500;margin-top:12px">Rp 0</div><ul><li>15 pesan per sesi</li><li>15 file atau media per sesi</li></ul>';
     chips(fc, 0);
     cards[0].parentNode.insertBefore(fc, cards[0]);
   } catch (e) {}
@@ -14835,7 +14857,7 @@ html body #modelmenu{overflow-y:auto;overscroll-behavior:contain}
     if (mode === 'effort') {
       m.innerHTML = head('Upaya') + ['Rendah', 'Sedang', 'Tinggi', 'Ekstra', 'Maks'].map(function (n) {
         var on = S.effort === n;
-        return '<button class="mdl-item ' + (on ? 'cur' : '') + '" data-eff="' + n + '"><div><b>' + n + '</b>' + (n === 'Sedang' ? '<span class="tag">Direkomendasikan</span>' : '') + '</div>' + (on ? '<span class="mcek">✓</span>' : '') + '</button>';
+        return '<button class="mdl-item ' + (on ? 'cur' : '') + '" data-eff="' + n + '"><div><b>' + n + '</b>' + (n === 'Sedang' ? '<span class="tag">Direkomendasikan</span>' : '') + (n === 'Maks' ? '<span class="rc-awas">⚠ Limit lebih cepat habis</span>' : '') + '</div>' + (on ? '<span class="mcek">✓</span>' : '') + '</button>';
       }).join('') + '<div class="mfoot">Upaya yang lebih tinggi berarti respons lebih menyeluruh, tetapi butuh waktu lebih lama.</div>';
     } else if (mode === 'more') {
       var rest = MODELS.filter(function (x) { return main.indexOf(x) < 0; }).sort(function (a, b) { return (a.lock || 0) - (b.lock || 0); });
@@ -16306,7 +16328,7 @@ window.RC14={place:place};
 .rc15-maks{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a3d,#e5321e);box-shadow:0 0 10px rgba(255,80,30,.8);flex:none}
 .rc15-badge{color:#ff7a45;font-size:12px;font-weight:700}
 </style><script>(function(){
-var LEVELS=[['Rendah','Paling cepat'],['Sedang','Seimbang, direkomendasikan'],['Tinggi','Lebih teliti'],['Ekstra','Sangat teliti'],['Maks','Paling dalam · gratis, tanpa upgrade']];
+var LEVELS=[['Rendah','Paling cepat'],['Sedang','Seimbang, direkomendasikan'],['Tinggi','Lebih teliti'],['Ekstra','Sangat teliti'],['Maks','Paling dalam<span class="rc-awas">⚠ Limit lebih cepat habis</span>']];
 function build(){
  var rows=document.querySelectorAll('#rc10-set .rc10-row');
  var row=null;rows.forEach(function(r){if(/Upaya Berpikir/.test(r.textContent))row=r;});
@@ -16331,7 +16353,7 @@ rcTik(build,700);setTimeout(build,1000);
 })();</script><!-- v16 upaya gratis di semua tempat --><script>(function(){
 window.setEffort=function(e){if(typeof S!=='undefined'){S.effort=e;if(typeof save==='function')save();}if(typeof closeAll==='function')closeAll();if(typeof refreshUI==='function')refreshUI();};
 window.renderEffort=function(){
- var list=[['Rendah','Paling cepat'],['Sedang','Direkomendasikan'],['Tinggi','Lebih teliti'],['Ekstra','Sangat teliti'],['Maks','Paling dalam · gratis, tanpa upgrade']];
+ var list=[['Rendah','Paling cepat'],['Sedang','Direkomendasikan'],['Tinggi','Lebih teliti'],['Ekstra','Sangat teliti'],['Maks','Paling dalam<span class="rc-awas">⚠ Limit lebih cepat habis</span>']];
  var el=document.getElementById('effort-list');if(!el)return;
  el.innerHTML=list.map(function(x){
   var maks=x[0]==='Maks';
@@ -16592,7 +16614,7 @@ function place(){
  m.style.setProperty('left',Math.max(10,r.left)+'px','important');
  m.style.setProperty('bottom',(window.innerHeight-r.top+8)+'px','important');
 }
-setInterval(place,250);
+/* penempat kedua dimatikan: membuat menu + melompat/kedip */
 })();</script><!-- v41 anti kepotong + tempel instan + kartu sama --><style id="rc41">
 .chips-in .fcard.sq{background:rgb(31,31,35)!important;border-radius:14px!important;border-color:rgba(255,255,255,.09)!important}
 </style><script>(function(){
@@ -17392,7 +17414,7 @@ window.addEventListener('click',function(e){
     return 0;
   }
   async function sambung(panggil, contents, signal, onDelta) {
-    var total = '', pikir = '', sumber = [], gagal = 0;
+    var total = '', pikir = '', sumber = [], gagal = 0, tutup = 0;
     for (var ke = 0; ke <= MAKS; ke++) {
       var isi = ke && total ? contents.concat([{ role: 'model', parts: [{ text: total }] }, { role: 'user', parts: [{ text: MINTA }] }]) : contents;
       var tahan = '', lepas = !total, sebelum = total.length, salah = null;
@@ -17420,7 +17442,8 @@ window.addEventListener('click',function(e){
         if (signal && signal.aborted) throw new DOMException('', 'AbortError');
         total = ''; pikir = ''; TH = ''; sumber = []; onDelta('\u0000ULANG'); continue;
       }
-      if (!salah && !putus()) break;
+      var bolong = (total.match(/^[ \t]*```/gm) || []).length % 2 === 1; /* blok kode belum ditutup */
+      if (!salah && !putus() && !(bolong && !tutup++)) break;
       lastFinish = 'CUT';
       gagal = total.length > sebelum ? 0 : gagal + 1;
       if (gagal >= 2) break;
@@ -20461,9 +20484,9 @@ html body #login#login#login #gwrap .gbtn:active{transform:scale(.97)}
     }
     requestAnimationFrame(gambar);
   }
-  var PESAN_LIMIT = 'Penggunaan suara tercapai. Silakan upgrade, atau tunggu sampai limit direset.';
+  var PESAN_LIMIT = 'Panggilan diakhiri. Coba lagi nanti.';
   var ketik = false;
-  var JATAH = { free: 40 / 60 /* 40 detik, satuan menit */, go: 30, plus: 60, pro: 180 }, SESI_SUARA = 3.5 * 3600000;
+  var JATAH = { free: 15 /* menit */, go: 30, plus: 60, pro: 180 }, SESI_SUARA = 3.5 * 3600000;
   function kunciSuara() { return 'rc_suara_' + (S.email || 'tamu'); }
   function pakaiSuara() { var u = null; try { u = JSON.parse(localStorage.getItem(kunciSuara())); } catch (e) {} return u && Date.now() - u.mulai < SESI_SUARA ? u : { mulai: Date.now(), detik: 0 }; }
   function sisaSuara() { if (isOwner()) return Infinity; var k = tierKey() || 'free'; return Math.max(0, (JATAH[k] || JATAH.free) * 60 - pakaiSuara().detik); }
@@ -20790,15 +20813,15 @@ html body #sh-upgrade#sh-upgrade .rc-mdl span{border-radius:8px}
 .rc-pakai small{color:var(--text2)}
 </style>
 <script id="rc-limit-lokal">(function(){
-var MAKS_PESAN=20,MAKS_FILE=15,SESI=3.5*3600000;
+var MAKS_PESAN=15,MAKS_FILE=15,SESI=3.5*3600000;
 function gratis(){return !isOwner()&&!tierKey()}
 function kunci(){return 'rc_pakai_'+(S.email||'tamu')}
 function baca(){var u=null;try{u=JSON.parse(localStorage.getItem(kunci()))}catch(e){}return u&&Date.now()-u.mulai<SESI?u:{mulai:Date.now(),pesan:0,file:0}}
 function habis(){var u=baca();return gratis()&&(u.pesan>=MAKS_PESAN||u.file>=MAKS_FILE)}
 function jam(){return new Date(baca().mulai+SESI).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
-function kalimat(){return 'Batas paket Free tercapai. Reset pukul '+jam()+'.'}
+function kalimat(){return 'Coba lagi nanti.'}
 window.rcLokal={habis:habis,kartu:function(){
- if(!gratis())return '';var u=baca();
+ return '';var u=baca();
  function bar(n,a,m){return '<div><span>'+n+'</span><span>'+Math.min(a,m)+' / '+m+'</span></div><i><b style="width:'+Math.min(100,a/m*100)+'%"></b></i>'}
  return '<div class="sgrp rc-pakai">'+bar('Pesan',u.pesan,MAKS_PESAN)+bar('File dan media',u.file,MAKS_FILE)+'<small>'+(u.pesan||u.file?'Reset pukul '+jam():'Sesi 3,5 jam mulai saat pesan pertama')+'</small></div>'}};
 var lamaBoleh=window.canUse;
@@ -20806,8 +20829,8 @@ window.canUse=function(){
  if(!lamaBoleh())return false;if(!gratis())return true;
  var u=baca(),n=attachments.length;
  if(habis()){toast(kalimat(),'error');drawLimit();return false}
- if(u.file+n>MAKS_FILE){toast('Sisa jatah file sesi ini: '+(MAKS_FILE-u.file),'error');return false}
- u.pesan++;u.file+=n;try{localStorage.setItem(kunci(),JSON.stringify(u))}catch(e){}
+ if(u.file+n>MAKS_FILE){toast('Lampiran tidak bisa dikirim. Kurangi jumlahnya.','error');return false}
+ u.pesan+=S.effort==='Maks'?2:1;u.file+=n;try{localStorage.setItem(kunci(),JSON.stringify(u))}catch(e){}
  setTimeout(drawLimit,0);return true};
 var lamaGambar=window.drawLimit;
 window.drawLimit=function(){
@@ -20849,7 +20872,7 @@ html body #sh-upgrade#sh-upgrade{inset:0!important;max-height:none!important;hei
 D.head.appendChild(st);
 var U=['free','go','plus','pro','ent'];
 var T={
-free:{n:'Free',big:'Gratis',sub:'20 pesan per sesi 3,5 jam',dr:'Paket awal:',ai:['Model RedCore dasar','15 file atau media per sesi','Riwayat chat'],max:0},
+free:{n:'Free',big:'Gratis',sub:'15 pesan per sesi 3,5 jam',dr:'Paket awal:',ai:['Model RedCore dasar','15 file atau media per sesi','Riwayat chat'],max:0},
 go:{n:'Starter',big:'10x',sub:'pesan dibanding Free (200 per sesi)',dr:'Semua di Free, dan:',ai:['Model utama lebih kuat','Unggahan file lebih banyak','Akses awal ke fitur baru'],max:1},
 plus:{n:'Pro',big:'2,5x',sub:'pesan dibanding Starter (500 per sesi)',dr:'Semua di Starter, dan:',ai:['Upaya Ekstra','Penalaran lebih dalam','Model RedCore Code','Proyek tanpa batas'],max:2},
 pro:{n:'Advanced',big:'4x',sub:'pesan dibanding Pro (2.000 per sesi)',dr:'Semua di Pro, dan:',ai:['Upaya Maks','Penalaran terdalam','Prioritas saat server ramai'],max:3},
@@ -20881,6 +20904,7 @@ else buyPlan(pilih)});
 gambar();
 function bar(n,a,m){return '<div class="br"><span>'+n+'</span><span>'+Math.min(a,m)+' dari '+m+'</span></div><i><b style="width:'+Math.min(100,a/m*100)+'%"></b></i>'}
 function pakai(){
+return '';
 if(isOwner())return '<h5>Pemakaian</h5><small>Akun owner, tanpa batas pesan.</small>';
 var k=tierKey();
 if(k){var r=rcQ();return '<h5>Pemakaian sesi ini</h5>'+(r&&r.limit?bar('Pesan',r.used,r.limit):'<small>'+TIERS[k].limit+' pesan per sesi 3,5 jam</small>')}
@@ -20897,7 +20921,6 @@ var k=tierKey(),own=isOwner(),now=k||'free';
 var sampai=k?new Date(S.pro).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
 D.getElementById('settings').innerHTML=sHead('Penagihan','')+
 '<div class="tg"><div class="tg-h">'+tanda(own?'ent':now,42)+'<div><b>'+planName()+'</b><small>'+(own?'Akses owner':k?'Aktif sampai '+sampai:'Gratis, tanpa tagihan')+'</small></div></div>'+(own?'':'<button class="tg-cta" onclick="rcTagih.buka()">'+(k?'Perpanjang atau ganti paket':'Tingkatkan paket')+'</button>')+'</div>'+
-'<div class="tg">'+pakai()+'</div>'+
 '<div class="tg"><h5>Semua paket</h5>'+U.map(function(p){return r(T[p].n+(p===now&&!own?' (aktif)':''),p==='ent'?'Harga khusus':p==='free'?'Rp 0':TIERS[p].price,"rcTagih.buka('"+p+"')")}).join('')+'</div>'+
 '<div class="tg"><h5>Pembayaran</h5>'+r('Metode','QRIS','rcTagih.buka()')+r('Perpanjangan','Manual, per 30 hari','rcTagih.buka()')+r('Kode aktivasi','Masukkan','rcTagih.kode()')+'</div>'+
 '<div class="tg"><h5>Kebijakan</h5>'+r('Ketentuan Layanan','Baca',"rcTagih.hukum('k')")+r('Kebijakan Privasi','Baca',"rcTagih.hukum('p')")+'</div>';
@@ -22701,6 +22724,51 @@ body.rc-ada-bawah #rc-jar,body.rc-ada-bawah #rc-jg{display:none!important}
   };
   setInterval(function () { if (antre.length || document.querySelector('#rc-muat > *')) gambar(); }, 200);
 })();
+</script>
+<style id="rc-keluar-depan">
+html body #lg-ov#lg-ov,html body div:has(>.del-card){z-index:2147483500!important;overflow-y:auto;align-items:safe center!important}
+html body .del-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+</style>
+<style id="rc-tanpa-peringatan">#limitbar,#lv-sisa,.rc-pakai{display:none!important}</style>
+<style id="rc-awas-css">.rc-awas{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#e8b84a}html.rc-light .rc-awas{color:#8a6100}</style>
+<script id="rc-cetak-pdf">
+/* APK tanpa fitur cetak: isi file dijadikan PDF lalu diunduh, dicetak dari pembuka PDF */
+window.rcCetakPdf = function (nama, isi) {
+  try {
+    var W = 1240, H = 1754, M = 70, LH = 26, MAKS = 60;
+    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+    var font = '19px monospace'; g.font = font;
+    var lebar = Math.floor((W - 2 * M) / g.measureText('M').width), baris = [];
+    String(isi || '').replace(/\t/g, '  ').split(/\r?\n/).forEach(function (l) {
+      do { baris.push(l.slice(0, lebar)); l = l.slice(lebar); } while (l);
+    });
+    var per = Math.floor((H - 2 * M) / LH), n = Math.max(1, Math.ceil(baris.length / per)), hal = [];
+    if (n > MAKS) { n = MAKS; toast('File sangat panjang: PDF dibatasi ' + MAKS + ' halaman', 'info'); }
+    for (var p = 0; p < n; p++) {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.font = font; g.textBaseline = 'top';
+      baris.slice(p * per, (p + 1) * per).forEach(function (l, i) { g.fillText(l, M, M + i * LH); });
+      hal.push(atob(c.toDataURL('image/jpeg', 0.85).split(',')[1]));
+    }
+    var obj = ['<</Type/Catalog/Pages 2 0 R>>', ''], anak = [];
+    hal.forEach(function (j) {
+      var i = obj.length + 1, cm = 'q 595 0 0 842 0 0 cm /I Do Q';
+      anak.push(i + ' 0 R');
+      obj.push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ' + (i + 2) + ' 0 R>>>>/Contents ' + (i + 1) + ' 0 R>>',
+        '<</Length ' + cm.length + '>>stream\n' + cm + '\nendstream',
+        '<</Type/XObject/Subtype/Image/Width ' + W + '/Height ' + H + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + j.length + '>>stream\n' + j + '\nendstream');
+    });
+    obj[1] = '<</Type/Pages/Kids[' + anak.join(' ') + ']/Count ' + anak.length + '>>';
+    var out = '%PDF-1.4\n', pos = [];
+    obj.forEach(function (o, k) { pos.push(out.length); out += (k + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var x = out.length;
+    out += 'xref\n0 ' + (obj.length + 1) + '\n0000000000 65535 f \n' + pos.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') +
+      'trailer\n<</Size ' + (obj.length + 1) + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF';
+    var u = new Uint8Array(out.length); for (var q = 0; q < out.length; q++) u[q] = out.charCodeAt(q) & 255;
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/pdf' }));
+    a.download = String(nama || 'RedCore').replace(/\.[^.]*$/, '') + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    toast('PDF dibuat. Buka dari folder Download, lalu cetak', 'info');
+  } catch (e) { toast('Gagal membuat PDF', 'error'); }
+};
 </script>
 </body>
 </html>

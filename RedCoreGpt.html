@@ -3252,9 +3252,12 @@ async function geminiCall(model, contents, signal, onDelta) {
   const jam = setTimeout(() => { lambat = true; batas.abort(); }, 45000);
   let res;
   try {
-    res = await fetch('https://redcore-gemini.kikoffth.workers.dev/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(reqBody(contents)), signal: batas.signal
-    });
+    const badan = JSON.stringify(reqBody(contents)), jalur = model + ':streamGenerateContent?alt=sse';
+    const kirim = (dasar, hd) => fetch(dasar + jalur, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, hd), body: badan, signal: batas.signal });
+    res = await kirim('https://redcore-gemini.kikoffth.workers.dev/v1beta/models/', { 'Authorization': 'Bearer ' + tok });
+    /* cadangan: kunci di worker habis/ditolak -> pakai API key dari config atau panel kunci, langsung ke Google */
+    if (CFG.apiKey && [403, 429, 500, 502, 503].includes(res.status) && !(await res.clone().text()).includes('QUOTA_EXCEEDED'))
+      res = await kirim('https://generativelanguage.googleapis.com/v1beta/models/', { 'x-goog-api-key': CFG.apiKey });
   } catch (e) {
     if (lambat) throw new Error('redcore-ai tidak merespons 45 detik');
     throw e;

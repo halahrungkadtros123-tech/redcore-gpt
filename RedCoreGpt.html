@@ -21634,7 +21634,24 @@ html body #rv .rv-body{position:relative}
   /* penampil file: lingkaran memuat + menu titik tiga */
   var IK = { view: sv('<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>'), code: sv('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'),
     copy: sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>'), dl: sv('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
-    share: sv('<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'), print: sv('<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>'), lain: sv('<path d="M5 12h.1M12 12h.1M19 12h.1"/>') };
+    share: sv('<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'), print: sv('<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>'), lain: sv('<g fill="currentColor" stroke="none"><circle cx="4" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="20" cy="12" r="2.4"/></g>') };
+  /* Lainnya: hanya pilihan yang belum ada di menu utama */
+  function lainnya(r) {
+    asli = true; r.querySelector('.rv-h [data-a="more"]').click(); asli = false;
+    var lama = r.querySelector('.rv-menu'); if (!lama) return;
+    lama.hidden = true;
+    var ikon = { reload: sv('<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>'), wa: sv('<path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/>'), pub: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'),
+      wrap: sv('<path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-5M4 18h4"/>'), big: sv('<path d="M12 5v14M5 12h14"/>'), small: sv('<path d="M5 12h14"/>') };
+    var m = document.createElement('div'); m.className = 'rc-menu';
+    [].forEach.call(lama.querySelectorAll('button[data-a]'), function (t) {
+      var a = t.getAttribute('data-a'); if (!ikon[a]) return;
+      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = ikon[a];
+      b.appendChild(document.createTextNode(a === 'wa' ? 'Kirim ke WhatsApp' : t.textContent));
+      b.onclick = function (e) { e.stopPropagation(); m.remove(); t.click(); };
+      m.appendChild(b);
+    });
+    r.appendChild(m);
+  }
   function tutup(r) { var m = r.querySelector('.rc-menu'); if (m) m.remove(); }
   function klik(r, a) { var b = r.querySelector('.rv-h [data-a="' + a + '"],.rv-s [data-a="' + a + '"]'), sementara = !b;
     if (sementara) { b = document.createElement('button'); b.setAttribute('data-a', a); b.hidden = true; r.appendChild(b); }
@@ -21659,7 +21676,7 @@ html body #rv .rv-body{position:relative}
     var p = e.target.closest('[data-rcm]');
     if (p) { e.stopPropagation(); var a = p.getAttribute('data-rcm'); tutup(r);
       if (a === 'terbit') terbit(r);
-      else if (a === 'lain') { asli = true; r.querySelector('.rv-h [data-a="more"]').click(); asli = false; } else klik(r, a); return; }
+      else if (a === 'lain') lainnya(r); else klik(r, a); return; }
     if (!e.target.closest('.rv-h [data-a="more"]')) return tutup(r);
     e.stopPropagation();
     if (r.querySelector('.rc-menu')) return tutup(r);

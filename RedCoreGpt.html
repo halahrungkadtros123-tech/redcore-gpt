@@ -2360,7 +2360,8 @@ function handleFiles(files) {
           if (cut) { t = '[DIPOTONG: file ' + rcMB(f.size) + ', hanya bagian awal dan akhir yang dibaca, bagian tengah tidak terlihat]\n' + t; toast(f.name + ' besar: hanya bagian awal dan akhir yang dibaca', 'info'); }
           rcPush({ name: f.name, mime: 'text/plain', b64: '', url: '', txt: t, size: f.size });
         };
-        rt.onerror = () => toast('Gagal membaca ' + f.name, 'error');
+        rt.onprogress = ev => window.rcProg && rcProg(f, ev.loaded);
+        rt.onerror = () => { window.rcGagal && rcGagal(f); toast('Gagal membaca ' + f.name, 'error'); };
         rt.readAsText(cut ? new Blob([f.slice(0, 250000), '\n\n[... BAGIAN TENGAH DILEWATI ...]\n\n', f.slice(f.size - 130000)]) : f); return;
       }
       if (!/^(image|audio|video)\//.test(f.type || '') && f.type !== 'application/pdf') { rcPush({ name: f.name, mime: f.type || 'application/octet-stream', b64: '', url: '', txt: '(File biner: ' + f.name + ', tipe ' + (f.type || 'tidak diketahui') + ', ' + Math.max(1, Math.round(f.size / 1024)) + ' KB. Isinya tidak bisa dibaca langsung; jika perlu, minta pengguna menempelkan isi atau menjelaskannya.)', size: f.size }); return; }
@@ -2368,6 +2369,7 @@ function handleFiles(files) {
       if (f.size <= RC_INLINE_MAX && inl + f.size <= RC_INLINE_SUM) {
         inl += f.size;
         const r = new FileReader();
+        r.onprogress = ev => window.rcProg && rcProg(f, ev.loaded);
         r.onload = () => {
           const url = r.result; const b64 = String(url).split(',')[1] || '';
           const at = { name: f.name, mime, b64, url: f.type.startsWith('image/') ? url : '', thumb: '', size: f.size };
@@ -2376,7 +2378,7 @@ function handleFiles(files) {
           attachments.push(at); drawAttach(); updateSend();
           if (/^(image|video)\//.test(f.type || '')) mkThumb(f).then(t => { at.thumb = t; drawAttach(); });
         };
-        r.onerror = () => toast('Gagal membaca ' + f.name, 'error');
+        r.onerror = () => { window.rcGagal && rcGagal(f); toast('Gagal membaca ' + f.name, 'error'); };
         r.readAsDataURL(f); return;
       }
       /* file besar: tidak dimuat utuh ke memori, dipakai lewat tautan lokal supaya tidak macet */
@@ -2851,6 +2853,7 @@ async function sendMessage() {
   const _eoAtt = !!(_eo && ((_eo.files || []).length || (_eo.media || []).length || (_eo.vd || []).length));
   if (!text && !attachments.length && !_eoAtt) return;
   if (streaming) return;
+  if (window.rcSibuk && rcSibuk()) { toast('Tunggu lampiran selesai dimuat', 'info'); return; }
   if (!isOwner() && text.length > 100000) { toast('Pesan terlalu panjang (maks 100.000 karakter)', 'error'); return; }
   if (!canUse()) return;
   let editOld = null;
@@ -22399,13 +22402,15 @@ html:not(.rc-edge) body #rcm#rcm{top:6px!important}
 </script>
 <style id="rc-putar-css">
 .rc-pc{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:12px;background:rgba(120,120,130,.18)}
-.rc-r{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;box-shadow:0 0 0 4px rgba(0,0,0,.35);animation:rcpt .8s linear infinite;pointer-events:none;z-index:3}
+.rc-r{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;box-shadow:0 0 0 4px rgba(0,0,0,.35);animation:rcputarkartu .8s linear infinite;pointer-events:none;z-index:3}
 .rc-host{position:relative!important}
 .rc-uk{position:absolute;left:50%;top:calc(50% + 17px);transform:translateX(-50%);font:600 10px sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:6px;padding:1px 5px;white-space:nowrap;z-index:3;pointer-events:none}
 #rc-tunggu{display:none!important}
 .rc-busy{position:relative;color:transparent!important;pointer-events:none}.rc-busy>*{visibility:hidden}
-.rc-busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-11px;border-radius:50%;border:2px solid rgba(128,128,128,.35);border-top-color:#888;animation:rcpt .8s linear infinite}
-@keyframes rcpt{to{transform:rotate(360deg)}}
+.rc-busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-11px;border-radius:50%;border:2px solid rgba(128,128,128,.35);border-top-color:#888;animation:rcputarkartu .8s linear infinite}
+html body .rc-r,html body .rc-busy::after{animation:rcputarkartu .8s linear infinite!important;animation-duration:.8s!important;animation-iteration-count:infinite!important}
+#rc-tg{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#fff;font:14px sans-serif}#rc-tg .rc-r{margin-top:-55px}
+@keyframes rcputarkartu{to{transform:rotate(360deg)}}
 </style>
 <script id="rc-putar-js">
 /* lingkaran putar: lampiran disiapkan, foto/video dikirim, login */
@@ -22427,14 +22432,22 @@ html:not(.rc-edge) body #rcm#rcm{top:6px!important}
   function kartu() {
     var box = D.getElementById('attach'); if (!box || typeof attachments === 'undefined') return;
     attachments.forEach(function (a, i) {
-      var c = box.children[i]; if (!c || !a || a.audio || a.paste) return;
+      var c = box.children[i]; if (!c || !a) return;
+      var besar = a.size || String(a.text || a.data || '').length;
       var habis = jadwal.get(a);
-      if (!habis) { var ms = lama(a.size); habis = Date.now() + ms; jadwal.set(a, habis); setTimeout(drawAttach, ms + 30); }
+      if (!habis) { var ms = lama(besar); habis = Date.now() + ms; jadwal.set(a, habis); setTimeout(drawAttach, ms + 30); }
+      if (navigator.onLine === false) jadwal.set(a, habis = Infinity);
       if (Date.now() >= habis) return;
       c.classList.add('rc-host'); c.appendChild(ring());
-      var l = D.createElement('span'); l.className = 'rc-uk'; l.textContent = ukuran(a.size); c.appendChild(l);
+      var l = D.createElement('span'); l.className = 'rc-uk'; l.textContent = ukuran(besar); c.appendChild(l);
     });
   }
+  addEventListener('offline', function () { if (typeof drawAttach === 'function') drawAttach(); });
+  addEventListener('online', function () {
+    (attachments || []).forEach(function (a) { if (jadwal.get(a) === Infinity) jadwal.delete(a); });
+    drawAttach();
+  });
+  function tersambung() { return new Promise(function (ok) { if (navigator.onLine !== false) return ok(); addEventListener('online', function () { ok(); }, { once: true }); }); }
   if (typeof drawAttach === 'function') { var od = drawAttach; drawAttach = function () { var r = od.apply(this, arguments); kartu(); chips(); return r; }; }
   if (typeof handleFiles === 'function') {
     var oh = handleFiles;
@@ -22488,12 +22501,205 @@ html:not(.rc-edge) body #rcm#rcm{top:6px!important}
     var ol = handleLogin, jalan = null;
     handleLogin = function () {
       if (jalan) return jalan;
-      jalan = Promise.resolve(ol.apply(this, arguments));
+      var ini = this, arg = arguments; jalan = navigator.onLine === false ? tersambung().then(function () { return ol.apply(ini, arg); }) : Promise.resolve(ol.apply(ini, arg));
       var usai = function () { jalan = null; }; jalan.then(usai, usai);
       return sibuk(D.querySelector('#login button[onclick="handleLogin()"]'), jalan);
     };
   }
-  if (typeof gcb === 'function') { var og = gcb; gcb = function (r) { return sibuk(D.querySelector('#gwrap .gbtn'), og(r)); }; }
+  if (typeof gcb === 'function') { var og = gcb; gcb = function (r) { return sibuk(D.querySelector('#gwrap .gbtn'), tersambung().then(function () { return og(r); })); }; }
+  if (typeof doLogout === 'function') {
+    var ok = doLogout;
+    doLogout = function () {
+      if (D.getElementById('rc-tg')) return;
+      var o = D.createElement('div'); o.id = 'rc-tg'; o.appendChild(ring());
+      var t = D.createElement('span'); o.appendChild(t); D.body.appendChild(o);
+      t.textContent = navigator.onLine === false ? 'Menunggu jaringan… ketuk untuk batal' : 'Keluar…';
+      var batal = false; o.onclick = function () { if (navigator.onLine === false) { batal = true; o.remove(); } };
+      tersambung().then(function () { if (batal) return; t.textContent = 'Keluar…'; setTimeout(function () { ok(); setTimeout(function () { o.remove(); }, 3000); }, 600); });
+    };
+  }
+})();
+</script>
+<style id="rc-jar-css">
+#rc-jg{position:fixed;left:50%;top:calc(var(--rc-top,0px) + env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:2147483646;display:none;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:999px;background:#2a2a2e;border:1px solid #55555e;color:#f4f4f5;font:500 14px sans-serif;white-space:nowrap;pointer-events:none}
+#rc-jg i,#rc-gerbang i{box-sizing:border-box;border-radius:50%;border:3px solid rgba(160,160,170,.35);border-top-color:#fff}
+html body #rc-jg i{width:18px;height:18px;animation:rcJar .8s linear infinite!important}
+html body #rc-gerbang i{width:44px;height:44px;animation:rcJar .8s linear infinite!important}
+#rc-gerbang{position:fixed;inset:0;z-index:2147483645;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.65);color:#fff;font:14px sans-serif}
+#rc-gerbang button{padding:10px 26px;border-radius:99px;border:1px solid #71717a;background:transparent;color:#fff;font:inherit}
+img.rc-muat,video.rc-muat{min-width:44px;min-height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15' fill='none' stroke='%23999' stroke-width='4' stroke-dasharray='60 40'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 20 20' to='360 20 20' dur='.8s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") center/36px 36px no-repeat}
+#login #rc-kirim:disabled::after{content:"";display:inline-block;width:16px;height:16px;margin-left:10px;vertical-align:-3px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(0,0,0,.25);border-top-color:#1b1917;animation:rcJar .8s linear infinite}
+@keyframes rcJar{to{transform:rotate(360deg)}}
+</style>
+<script id="rc-jar-js">
+/* Penjaga jaringan: muter saat internet mati, WiFi tanpa kuota, atau lambat */
+(function () {
+  var D = document, asli = window.fetch.bind(window), mati = false, lambat = 0, cek = null, antre = [], ulang = 0;
+  var pil = D.createElement('div'); pil.id = 'rc-jg'; pil.innerHTML = '<i></i><span></span>'; D.body.appendChild(pil);
+  function gambar() {
+    /* WiFi mati total sudah ditangani #rc-jar bawaan */
+    var t = navigator.onLine === false ? '' : mati ? 'Menunggu jaringan…' : (lambat > 0 && !(typeof streaming !== 'undefined' && streaming) ? 'Memuat…' : '');
+    pil.lastChild.textContent = t; pil.style.display = t ? 'flex' : 'none';
+  }
+  function coba(url) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 6000);
+    return asli(url + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: c.signal }).finally(function () { clearTimeout(t); });
+  }
+  function periksa() {
+    if (cek) return cek;
+    if (navigator.onLine === false) { jadi(true); return Promise.resolve(); }
+    var u = [(typeof SB_URL === 'string' ? SB_URL : 'https://www.google.com') + '/auth/v1/health', 'https://www.gstatic.com/generate_204'];
+    cek = coba(u[0]).catch(function () { return coba(u[1]); })
+      .then(function () { jadi(false); }, function () { jadi(true); })
+      .finally(function () { cek = null; });
+    return cek;
+  }
+  function jadi(v) {
+    var dulu = mati; mati = window.rcMati = v; gambar();
+    clearTimeout(ulang); if (mati) ulang = setTimeout(periksa, 3000);
+    if (dulu && !mati) pulih();
+  }
+  function pulih() {
+    if (!window.supabase) { var s = D.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; D.head.appendChild(s); s.onload = lanjut; s.onerror = function () { s.remove(); jadi(true); }; }
+    else lanjut();
+    [].forEach.call(D.querySelectorAll('img.rc-gagal,video.rc-gagal'), function (m) {
+      m.classList.remove('rc-gagal'); m.classList.add('rc-muat');
+      if (m.tagName === 'VIDEO') m.load(); else { var u = m.getAttribute('src'); m.removeAttribute('src'); m.setAttribute('src', u); }
+    });
+  }
+  function lanjut() { antre.splice(0).forEach(function (f) { f(); }); }
+  addEventListener('offline', function () { jadi(true); });
+  addEventListener('online', periksa);
+
+  /* permintaan yang dipicu pengguna: muter bila lebih dari 0,8 detik */
+  var ketuk = 0;
+  D.addEventListener('click', function () { ketuk = Date.now(); }, true);
+  window.fetch = function () {
+    var p = asli.apply(null, arguments), dipicu = Date.now() - ketuk < 2000, hitung = false;
+    var t1 = setTimeout(function () { if (dipicu) { hitung = true; lambat++; gambar(); } }, 800);
+    var t2 = setTimeout(periksa, 8000);
+    function usai() { clearTimeout(t1); clearTimeout(t2); if (hitung) { hitung = false; lambat--; gambar(); } }
+    p.then(function () { usai(); if (mati) jadi(false); }, function (e) { usai(); if (!e || e.name !== 'AbortError') periksa(); });
+    return p;
+  };
+
+  /* login, Google, keluar: tahan selama tidak ada jaringan, lanjut otomatis */
+  var SEL = '#rc-kirim,#rc-cek,#gwrap .gbtn,#login button[onclick="handleLogin()"],#login .ret-acc,#lg-go';
+  function gerbang(el) {
+    if (D.getElementById('rc-gerbang')) return;
+    var o = D.createElement('div'); o.id = 'rc-gerbang';
+    o.innerHTML = '<i></i><span>Menunggu jaringan…</span><button type="button">Batal</button>';
+    D.body.appendChild(o);
+    function jalan() { o.remove(); el.dataset.rcLolos = '1'; if (el.isConnected) el.click(); else if (el.id === 'lg-go' && el.onclick) el.onclick(); delete el.dataset.rcLolos; }
+    o.lastChild.onclick = function () { o.remove(); var i = antre.indexOf(jalan); if (i > -1) antre.splice(i, 1); };
+    antre.push(jalan); periksa();
+  }
+  D.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest(SEL);
+    if (!el || el.dataset.rcLolos) return;
+    if (!mati && navigator.onLine !== false) { periksa(); return; }
+    if (e.target.closest('.ret-dots')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); gerbang(el);
+  }, true);
+
+  /* foto dan video di kartu mana pun */
+  function pasang(m) {
+    var u = m.getAttribute('src'); if (!u || /^data:/.test(u) || m.closest('.msg-u')) return;
+    if (m.tagName === 'IMG' ? !m.complete : m.readyState < 2) m.classList.add('rc-muat');
+  }
+  ['load', 'loadeddata', 'canplay', 'playing'].forEach(function (n) { D.addEventListener(n, function (e) { var c = e.target.classList; if (c) { c.remove('rc-muat'); c.remove('rc-gagal'); } }, true); });
+  ['waiting', 'stalled'].forEach(function (n) { D.addEventListener(n, function (e) { var m = e.target; if (m.tagName === 'VIDEO' && m.readyState < 3) m.classList.add('rc-muat'); }, true); });
+  D.addEventListener('error', function (e) {
+    var m = e.target; if (!/^(IMG|VIDEO)$/.test(m.tagName)) return;
+    m.classList.remove('rc-muat');
+    if (!/^https?:/.test(m.getAttribute('src') || '')) return;
+    m.classList.add('rc-gagal'); periksa().then(function () { if (mati) m.classList.add('rc-muat'); });
+  }, true);
+  new MutationObserver(function (l) {
+    l.forEach(function (x) {
+      if (x.type === 'attributes') { if (/^(IMG|VIDEO)$/.test(x.target.tagName)) pasang(x.target); return; }
+      [].forEach.call(x.addedNodes, function (n) {
+        if (n.nodeType !== 1) return;
+        [].forEach.call(/^(IMG|VIDEO)$/.test(n.tagName) ? [n] : n.querySelectorAll('img,video'), pasang);
+      });
+    });
+  }).observe(D.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  setInterval(function () { if (!D.hidden) periksa(); }, 10000);
+  periksa();
+})();
+</script>
+<style id="rc-bawah-css">
+#rc-bawah{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;color:var(--text2,#a1a1aa);font:15px/1.6 sans-serif}
+#rc-bawah b{flex:0 0 auto;color:#d97a4a;font-size:17px;display:inline-block}
+html body #rc-bawah b{animation:rcJar 2s linear infinite!important}
+body.rc-ada-bawah #rc-jar,body.rc-ada-bawah #rc-jg{display:none!important}
+</style>
+<script id="rc-bawah-js">
+/* teks status di bawah chat: offline atau jawaban lama */
+(function () {
+  var D = document, isi = '', sejak = Date.now();
+  function cek() {
+    var chat = D.getElementById('chat'), n = D.getElementById('rc-bawah'), t = '', jalan = false;
+    try { jalan = !!streaming; } catch (e) {}
+    var live = D.querySelector('#chat .msg-a.rc-live'), kini = jalan && live ? live.textContent : '';
+    if (!jalan || kini !== isi) { isi = kini; sejak = Date.now(); }
+    if (navigator.onLine === false || window.rcMati) t = 'Anda Sedang Offline Tunggu Jaringan Untuk Melanjutkan';
+    else if (jalan && Date.now() - sejak > 6000) t = 'Memerlukan waktu lebih lama dari biasanya. Masih mencoba…';
+    if (chat && !chat.getClientRects().length) chat = chat.parentElement;
+    var ada = !!(t && chat && chat.getClientRects().length);
+    D.body.classList.toggle('rc-ada-bawah', ada);
+    if (!ada) { if (n) n.remove(); return; }
+    if (!n) { n = D.createElement('div'); n.id = 'rc-bawah'; n.setAttribute('role', 'status'); n.innerHTML = '<b>✳</b><span></span>'; }
+    if (n.lastChild.textContent !== t) n.lastChild.textContent = t;
+    if (chat.lastElementChild !== n) { chat.appendChild(n); n.scrollIntoView({ block: 'nearest' }); }
+  }
+  addEventListener('online', cek); addEventListener('offline', cek);
+  setInterval(cek, 500);
+})();
+</script>
+<style id="rc-muat-kartu-css">
+.rcm{position:relative;display:inline-block;width:112px;height:112px;margin:2px 8px 6px 0;border-radius:14px;border:1px solid var(--border);background:var(--card2);vertical-align:top}
+.rcm .rc-uk{top:auto;bottom:10px}
+.rcm .rc-r{margin-top:-24px}
+#rc-muat{display:flex;overflow-x:auto;max-width:100%}
+#rc-muat:empty{display:none}
+#chat .rc-r,#chat .rc-uk{display:none!important}
+</style>
+<script id="rc-muat-kartu-js">
+/* kartu "memuat": lingkaran di tengah, angka sesuai byte yang benar-benar sudah dibaca */
+(function () {
+  var antre = [], asli = window.handleFiles;
+  if (!asli) return;
+  function uk(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function jumlah(n) { return attachments.filter(function (a) { return a.name === n; }).length; }
+  function gambar() {
+    var at = document.getElementById('attach'); if (!at) return;
+    antre = antre.filter(function (x) { return jumlah(x.f.name) < x.butuh && Date.now() - x.gerak < 90000; });
+    var box = document.getElementById('rc-muat');
+    if (!box) { if (!antre.length) return; box = document.createElement('div'); box.id = 'rc-muat'; at.parentNode.insertBefore(box, at); }
+    while (box.children.length > antre.length) box.lastChild.remove();
+    antre.forEach(function (x, i) {
+      var c = box.children[i];
+      if (!c) { c = document.createElement('span'); c.className = 'rcm'; c.innerHTML = '<i class="rc-r"></i><span class="rc-uk"></span>'; box.appendChild(c); }
+      var t = x.baca ? uk(x.baca) + ' / ' + uk(x.f.size) : uk(x.f.size);
+      if (c.lastChild.textContent !== t) c.lastChild.textContent = t;
+    });
+    if (typeof adjustPad === 'function') adjustPad();
+  }
+  window.rcProg = function (f, n) { antre.forEach(function (x) { if (x.f === f) { x.baca = n; x.gerak = Date.now(); } }); gambar(); };
+  window.rcGagal = function (f) { antre = antre.filter(function (x) { return x.f !== f; }); gambar(); };
+  window.rcSibuk = function () { gambar(); return antre.length > 0; };
+  window.handleFiles = function (files) {
+    var list = [].slice.call(files), max = rcMaxFile();
+    list.forEach(function (f) {
+      if (!f || f.size > max) return;
+      var sama = antre.filter(function (x) { return x.f.name === f.name; }).length;
+      antre.push({ f: f, baca: 0, gerak: Date.now(), butuh: jumlah(f.name) + sama + 1 });
+    });
+    gambar();
+    return asli.call(this, list);
+  };
+  setInterval(function () { if (antre.length || document.querySelector('#rc-muat > *')) gambar(); }, 200);
 })();
 </script>
 </body>

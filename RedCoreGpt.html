@@ -1933,7 +1933,7 @@ function msgHTML(m, i, c) {
   if (m.role === 'user' && m.text === RC_LANJUT) return '';
   if (m.role === 'user') {
     const mdn = m.media || [], mfs = MEDIA.get(m) || [];
-    const ch = rccChat(m, i, mdn, mfs);
+    const ch = rccChat(m, i, mdn.filter(x => !x.s), mfs.filter((_, k) => !(mdn[k] && mdn[k].s)));
     const au = (VOICE.get(m) || []).map(v => '<button class="vpill" data-vp="' + v.u + '"><span class="vb">' + Array.from({ length: 22 }, (_, k) => '<i style="height:' + (6 + Math.floor(Math.abs(Math.sin(k * 1.7)) * 16)) + 'px"></i>').join('') + '</span><small>' + (v.d || '') + ' dtk</small></button>').join('');
     return '<div class="msg-u" data-i="' + i + '"><div style="max-width:86%;display:flex;flex-direction:column;align-items:flex-end">' + ch + (au || (m.vd || []).map(d => '<div class="vpill" style="opacity:.6">🎤 <small>' + esc(String(d || '')) + '</small></div>').join('')) + (/^\((lampiran|pesan suara)\)$/.test(m.text) ? '' : '<div class="bubble">' + esc(m.text) + '</div>') + '</div></div>';
   }
@@ -1941,6 +1941,8 @@ function msgHTML(m, i, c) {
   const sv = d => '<svg class="ic" viewBox="0 0 24 24">' + d + '</svg>';
   const cp = '<button onclick="copyMsg(' + i + ',this)" title="Salin">' + IC.copy + '</button>';
   if (m.err) return '<div class="msg-a' + (/server|sibuk|koneksi|jaringan|network/i.test(m.text) ? ' rc-senyap' : '') + '" data-i="' + i + '"><div class="errcard">' + sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>') + '<span>Respons ' + AI_NAME + ' terhenti.</span>' + (last ? '<button onclick="regen()">Coba lagi</button>' : '') + '</div><div class="errd">' + esc(m.text) + '</div><div class="acts">' + cp + '</div></div>';
+  const um = c.messages[i - 1], umd = (um && um.role === 'user' && um.media) || [], umf = (um && MEDIA.get(um)) || [];
+  const shot = umd.some(x => x.s) ? '<div style="display:flex;justify-content:flex-start;margin-bottom:8px">' + rccChat(um, i - 1, umd.filter(x => x.s), umf.filter((_, k) => umd[k] && umd[k].s)).replace('class="rcc-row"', 'class="rcc-row" style="justify-content:flex-start"') + '</div>' : '';
   const stopBtn = last ? '<button onclick="regen()" title="Coba lagi">' + IC.redo + 'Coba lagi</button>' : '';
   const stopCard = m.stopped ? '<div class="errcard stopc">' + sv('<rect x="7" y="7" width="10" height="10" rx="2"/>') + '<span>Respons dihentikan.</span>' + stopBtn + '</div>' : '';
   if (m.stopped && !String(m.text || '').trim()) return '<div class="msg-a" data-i="' + i + '">' + stopCard + '</div>';
@@ -1949,7 +1951,7 @@ function msgHTML(m, i, c) {
   const UP = sv('<path d="M3 10.5h3.5v10H3zM9.5 10.5l3.2-6.8c1.5 0 2.7 1.1 2.4 2.7L14.5 9H19a1.8 1.8 0 0 1 1.8 2.1l-1.3 7.4a2.4 2.4 0 0 1-2.3 2H9.5z"/>');
   const DN = sv('<path transform="matrix(1 0 0 -1 0 24)" d="M3 10.5h3.5v10H3zM9.5 10.5l3.2-6.8c1.5 0 2.7 1.1 2.4 2.7L14.5 9H19a1.8 1.8 0 0 1 1.8 2.1l-1.3 7.4a2.4 2.4 0 0 1-2.3 2H9.5z"/>');
   const SH = sv('<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>');
-  return '<div class="msg-a" data-i="' + i + '">' + sumHTML(m.text, i, m.th) + '<div class="body">' + md(m.text) + '</div>' + arts + zipCard(m, i) + stopCard +
+  return '<div class="msg-a" data-i="' + i + '">' + sumHTML(m.text, i, m.th) + shot + '<div class="body">' + md(m.text) + '</div>' + arts + zipCard(m, i) + stopCard +
     '<div class="acts">' + cp + '<button onclick="selMsg(' + i + ')" title="Pilih teks"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4H6M12 4h-3M9 4v16M9 20H6M9 20h3M15 8h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3"/></svg></button><button onclick="shareMsg(' + i + ')" title="Bagikan">' + SH + '</button><button class="spkb' + (spkOn(i) ? ' on live' : '') + '" data-spk="' + i + '" onclick="speakMsg(' + i + ')" title="Bacakan">' + IC.speak + '<span class="wv"><i></i><i></i><i></i><i></i><i></i></span></button>' +
     '<button data-fb="up" class="' + (m.fb === 'up' ? 'on' : '') + '" onclick="fbk(' + i + ',\'up\')" title="Suka">' + UP + '</button><button data-fb="down" class="' + (m.fb === 'down' ? 'on' : '') + '" onclick="fbk(' + i + ',\'down\')" title="Tidak suka">' + DN + '</button>' +
     (last ? '<button onclick="regen()" title="Ulangi">' + IC.redo + '</button>' : '') + (last && m.cut ? '<button onclick="continueGen()" style="width:auto;padding:0 12px;font-size:13px;color:var(--accent)">Lanjutkan ▸</button>' : '') + '</div>' +
@@ -12353,7 +12355,7 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
       var data = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result)); }; r.onerror = no; r.readAsDataURL(blob); });
       var th = await thumbOf(data), b64 = data.split(',')[1], nf = 'screenshot-' + nama.replace(/\.html?$/i, '') + '.png';
       u.ss = 1;
-      u.media = (u.media || []).concat([{ k: 'i', t: th, n: nf }]);
+      u.media = (u.media || []).concat([{ k: 'i', t: th, n: nf, s: 1 }]);
       u.files = (u.files || []).concat([nf]);
       try { var parts = FILEPARTS.get(u) || []; parts.push({ inlineData: { mimeType: blob.type, data: b64 } }); FILEPARTS.set(u, parts); } catch (e) {}
       try { MEDIA.set(u, (MEDIA.get(u) || []).concat([data])); } catch (e) {}
@@ -12374,6 +12376,11 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     if (!SS_RE.test(t) || /\b(cara|bagaimana|gimana|how to|how do|kenapa|mengapa)\b/i.test(t)) return;
     var target = urlsIn(t)[0] || '';
     if (!target) for (var i = 0; i < SITES.length; i++) if (SITES[i][0].test(t)) { target = SITES[i][1]; break; }
+    if (target && !urlsIn(t)[0]) {
+      var q = t.replace(/screen\s?shot(?:\s?in)?|tangkap(?:an)?\s+layar(?:kan)?|\b(coba|tolong|dong|in|di|ke|dari|cari(?:kan|in)?|tiktok|youtube|yt|google|shopee|tokopedia)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+      var cari = { 'https://www.tiktok.com/': 'https://www.tiktok.com/search?q=', 'https://www.youtube.com/': 'https://www.youtube.com/results?search_query=', 'https://www.google.com/': 'https://www.google.com/search?q=', 'https://shopee.co.id/': 'https://shopee.co.id/search?keyword=', 'https://www.tokopedia.com/': 'https://www.tokopedia.com/search?q=' }[target];
+      if (q && cari) target = cari + encodeURIComponent(q);
+    }
     var screen = !target && (previewOpen() || /\b(layar ini|aplikasi ini|app ini|tampilan ini|preview|pratinjau|hasil html)\b/i.test(t));
     if (!target && !screen && await potretFile(chat, u, signal)) return;
     if (!target && !screen) return;
@@ -12382,7 +12389,7 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     var id = 'ss' + Date.now(), p = shotWait(id, signal);
     if (screen) { try { B().shotScreen(id); } catch (e) {} }
     var auto = null;
-    if (!screen && !/log ?in|masuk|sign ?in/i.test(String(u.text || ''))) {
+    if (!screen && !/tiktok\.com|instagram\.com|facebook\.com/i.test(target) && !/log ?in|masuk|sign ?in/i.test(String(u.text || ''))) {
       try {
         tt('Memotret halaman…', 'info');
         var res = await fetch('https://redcore-all.kikoffth.workers.dev/shot', { method: 'POST', signal: signal, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (await sbToken()) }, body: JSON.stringify({ url: target }) });
@@ -12398,7 +12405,7 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
       var parts = (typeof FILEPARTS !== 'undefined' && FILEPARTS.get(u)) || [];
       parts.push({ inlineData: { mimeType: 'image/jpeg', data: r.img } });
       if (typeof FILEPARTS !== 'undefined') FILEPARTS.set(u, parts);
-      u.media = (u.media || []).concat([{ k: 'i', t: th, n: 'tangkapan-layar.jpg' }]);
+      u.media = (u.media || []).concat([{ k: 'i', t: th, n: 'tangkapan-layar.jpg', s: 1 }]);
       if (typeof MEDIA !== 'undefined') MEDIA.set(u, (MEDIA.get(u) || []).concat([data]));
       u.files = (u.files || []).concat(['tangkapan-layar.jpg']);
       try { save(); } catch (e) {}

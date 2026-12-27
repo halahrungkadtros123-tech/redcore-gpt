@@ -3224,7 +3224,7 @@ async function geminiCall(model, contents, signal, onDelta) {
   const jam = setTimeout(() => { lambat = true; batas.abort(); }, 45000);
   let res;
   try {
-    res = await fetch(RC_AI_URL + '/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {
+    res = await fetch('https://redcore-gemini.kikoffth.workers.dev/v1beta/models/' + model + ':streamGenerateContent?alt=sse', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok }, body: JSON.stringify(reqBody(contents)), signal: batas.signal
     });
   } catch (e) {

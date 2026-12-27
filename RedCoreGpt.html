@@ -758,10 +758,13 @@ function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return 
 function db(mode,fn){return new Promise(function(ok,no){var o=indexedDB.open('rc-lampiran',1);
  o.onupgradeneeded=function(){o.result.createObjectStore('f');};o.onerror=function(){no(o.error);};
  o.onsuccess=function(){var t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=function(){ok(r&&r.result);o.result.close();};t.onerror=t.onabort=function(){no(t.error);o.result.close();};};});}
+function taruh(b,id,n){return db('readwrite',function(s){return s.put(b,id);}).catch(function(err){
+ if(n>=5||!err||err.name!=='QuotaExceededError')throw err;
+ return db('readwrite',function(s){var r=s.getAllKeys();r.onsuccess=function(){r.result.sort().slice(0,5).forEach(function(k){s.delete(k);});};return r;}).then(function(){return taruh(b,id,n+1);});});}
 window.rccSimpan=function(media,at){media.forEach(function(x,k){
  var a=at[k],src=a.vurl||a.url;if(!src)return;
  x.id='m'+Date.now()+'-'+k+'-'+Math.random().toString(36).slice(2,7);
- fetch(src).then(function(r){return r.blob();}).then(function(b){return db('readwrite',function(s){return s.put(b,x.id);});})
+ fetch(src).then(function(r){return r.blob();}).then(function(b){return taruh(b,x.id,0);})
  .catch(function(){if(window.toast)toast('Penyimpanan penuh, video/foto tidak tersimpan permanen','error');});
 });};
 function muat(id){if(MINTA[id])return;MINTA[id]=1;
@@ -16943,7 +16946,8 @@ function player(src){
  v.addEventListener('timeupdate',sync);v.addEventListener('loadedmetadata',sync);
  v.addEventListener('play',sync);v.addEventListener('pause',sync);
  v.addEventListener('error',function(){
-  o.querySelector('.stage').innerHTML='<div style="padding:28px;text-align:center;line-height:1.6;font-size:15px">Video ini formatnya tidak bisa diputar di aplikasi.<br>Coba kirim ulang sebagai MP4.</div>';
+  o.querySelector('.stage').innerHTML='<div style="padding:28px;text-align:center;line-height:1.6;font-size:15px">Video gagal dimuat.<br><button style="margin-top:14px;padding:11px 22px;border:0;border-radius:999px;background:#fff;color:#111;font-weight:600">Coba lagi</button></div>';
+  o.querySelector('.stage button').onclick=function(){o.remove();player(src);};
  });
  function toggle(){if(v.paused)v.play().catch(function(){});else v.pause();}
  pb.onclick=toggle;big.onclick=toggle;v.onclick=toggle;
@@ -21441,7 +21445,7 @@ html body #chat .rz-src{display:inline-flex;align-items:center;background:none;b
         if (k === 'tutup') return window.closeRingkasan();
         if (k === 'kembali') { var f = el.querySelector('.rz-full'); if (f) return f.remove(); buka = null; gambar(); el.querySelector('.rz-ls').scrollTop = 0; }
         if (k === 'besar') { var d = document.createElement('div'); d.className = 'rz-full'; var src = a.getAttribute('src'), r0 = baris.filter(function (z) { return z.id === buka; })[0];
-          if (r0 && r0.pos) {
+          if (r0 && r0.pos && ((pesan()[r0.pos[0]] || {}).media || [])[r0.pos[1]].k === 'i') {
             var um = pesan()[r0.pos[0]], kartu = document.querySelectorAll('#chat .msg-u[data-i="' + r0.pos[0] + '"] .rcc')[r0.pos[1]];
             src = (um && (MEDIA.get(um) || [])[r0.pos[1]]) || (kartu && kartu.dataset.src) || src;
           }
@@ -22349,5 +22353,49 @@ html body #rcm#rcm{border-radius:0 28px 28px 0!important;bottom:6px!important;he
 html.rc-edge body #rcm#rcm{top:calc(6px - var(--rc-top))!important;padding-top:calc(var(--rc-top) - 6px)!important}
 html:not(.rc-edge) body #rcm#rcm{top:6px!important}
 </style>
+<style id="rc-muter-css">
+.rc-muter,#rc-tunggu i{box-sizing:border-box;border-radius:50%;border:3px solid rgba(160,160,170,.35);border-top-color:#fff;animation:rcMuterTerus .8s linear infinite}
+.rc-muter{position:fixed;left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px;z-index:2147483647;pointer-events:none}
+#rc-tunggu{position:fixed;left:50%;top:calc(var(--rc-top,0px) + 70px);transform:translateX(-50%);z-index:2147483600;display:none;align-items:center;gap:10px;padding:9px 16px 9px 12px;border-radius:999px;background:#2a2a2e;border:1px solid #44444b;color:#f4f4f5;font:500 14px sans-serif;white-space:nowrap;pointer-events:none}
+#rc-tunggu i{width:18px;height:18px}
+@keyframes rcMuterTerus{to{transform:rotate(360deg)}}
+</style>
+<script id="rc-muter-js">
+/* berputar selama foto/video dimuat atau tersendat, dan selama aksi menunggu jaringan */
+(function () {
+  var D = document, KOTAK = '#rc52v,.mv-browse,.rz-full,#rc-foto,.mview,.ed-sheet';
+  function kotak(m) { return m && m.closest && /^(IMG|VIDEO)$/.test(m.tagName) && m.closest(KOTAK); }
+  function mulai(m) { var k = kotak(m); if (!k || k.querySelector('.rc-muter')) return; var d = D.createElement('div'); d.className = 'rc-muter'; k.appendChild(d); }
+  function selesai(m) { var k = kotak(m) || (m.closest && m.closest(KOTAK)); if (k) [].forEach.call(k.querySelectorAll('.rc-muter'), function (d) { d.remove(); }); }
+  ['load', 'loadeddata', 'canplay', 'playing', 'error'].forEach(function (n) { D.addEventListener(n, function (e) { if (e.target.nodeType === 1) selesai(e.target); }, true); });
+  ['loadstart', 'waiting', 'stalled'].forEach(function (n) { D.addEventListener(n, function (e) { var m = e.target; if (m.tagName === 'VIDEO' && m.readyState < 3) mulai(m); }, true); });
+  new MutationObserver(function (list) {
+    list.forEach(function (x) {
+      [].forEach.call(x.addedNodes, function (n) {
+        if (n.nodeType !== 1) return;
+        var all = /^(IMG|VIDEO)$/.test(n.tagName) ? [n] : n.querySelectorAll('img,video');
+        [].forEach.call(all, function (m) { if (m.tagName === 'IMG' ? !m.complete : m.readyState < 2) mulai(m); });
+      });
+    });
+  }).observe(D.documentElement, { childList: true, subtree: true });
+
+  var pil = D.createElement('div'), ketuk = 0, jalan = 0, timer = 0;
+  pil.id = 'rc-tunggu'; pil.innerHTML = '<i></i><span></span>'; D.body.appendChild(pil);
+  function tampil() { pil.lastChild.textContent = navigator.onLine === false ? 'Menunggu jaringan…' : 'Memuat…'; pil.style.display = 'flex'; }
+  function tutup() { clearTimeout(timer); timer = 0; pil.style.display = 'none'; }
+  D.addEventListener('click', function () { ketuk = Date.now(); }, true);
+  D.addEventListener('keydown', function (e) { if (e.key === 'Enter') ketuk = Date.now(); }, true);
+  var asli = window.fetch;
+  if (!asli) return;
+  window.fetch = function () {
+    var p = asli.apply(this, arguments);
+    if (Date.now() - ketuk > 1500) return p; /* proses latar belakang tidak ditampilkan */
+    jalan++; if (!timer) timer = setTimeout(tampil, 500);
+    var usai = function () { if (--jalan <= 0) { jalan = 0; tutup(); } };
+    p.then(usai, usai);
+    return p;
+  };
+})();
+</script>
 </body>
 </html>

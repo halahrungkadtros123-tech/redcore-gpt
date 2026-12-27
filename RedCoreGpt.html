@@ -4837,14 +4837,15 @@ function unlockAudio() {
 function playWav(u, rate, done) {
   let stopped = false, src = null, fin = false; const end = ok => { if (!fin) { fin = true; done(ok); } };
   const ctl = { pause() { stopped = true; try { src && src.stop(); } catch (e) {} try { window._ua && window._ua.pause(); } catch (e) {} end(true); } };
+  /* matikan suara cadangan HP sebelum suara AI diputar, supaya tidak dobel */
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  try { window.AndroidBridge && AndroidBridge.ttsStop && AndroidBridge.ttsStop(); } catch (e) {}
   (async () => {
     try {
       const el = window._ua || (window._ua = new Audio()); el.onended = el.onerror = el.onpause = null; el.src = u; el.playbackRate = rate; el.preservesPitch = el.webkitPreservesPitch = true;
       el.onended = () => end(true); el.onerror = () => end(false);
-      /* kalau dijeda sistem (bukan oleh pengguna), lanjutkan lagi; paling banyak 5 kali */
-      let ulang = 0; el.onpause = () => { setTimeout(() => { if (!fin && !stopped && !window.__rcJeda && el.paused && !el.ended && ulang++ < 5) el.play().catch(() => {}); }, 800); };
       await el.play(); return;
-    } catch (e) { if (stopped) return; }
+    } catch (e) { if (stopped) return; try { window._ua.onended = window._ua.onerror = null; window._ua.pause(); } catch (x) {} } /* jangan sampai dua pemutar jalan */
     try {
       if (ACX && ACX.state === 'suspended') await ACX.resume().catch(() => {});
       const ab = await (await fetch(u)).arrayBuffer(), buf = await new Promise((ok, no) => ACX.decodeAudioData(ab, ok, no));

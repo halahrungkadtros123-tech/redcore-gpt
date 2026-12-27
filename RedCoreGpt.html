@@ -8312,6 +8312,8 @@ html body #dlg .dbtns button.pri,html body dialog button.pri{background:var(--ac
     if (curChat() === c) render();
   }
   var AIV = /(ubah|ganti|jadikan|jadi\b|buat|bikin|edit|tambah|hapus|hilang|warna|gaya|style|anime|kartun|sinematik|cinematic|latar|background|animasikan|hidupkan|remake|versi|suasana|malam|siang|hujan|salju|add|change|make|turn|remove|replace)/i;
+  var VCMD = /^\s*(?:(?:tolong|coba|bisa|please|can you|could you)\s+)*(?:kamu\s+)?(?:(?:video|klip)(?:\s*nya|\s+(?:ini|itu|saya|ku))?\s+)?(?:ubah(?:kan|in)?|ganti(?:kan|in)?|jadikan|jadiin|buat(?:kan|in)?|bikin(?:kan|in)?|edit(?:kan|in)?|tambah(?:kan|in)?|hapus(?:kan|in)?|hilang(?:kan|in)?|animasikan|hidupkan|remake|add|change|make|turn|remove|replace|potong|trim|cut|ambil|percepat|cepatkan|perlambat|lambatkan|bisukan|mute|cerahkan|terangkan|gelapkan|redupkan|buramkan|kaburkan|putar|rotate|cermin(?:kan)?|balik(?:kan)?|flip|kasih|beri(?:kan)?|pasang(?:kan|in)?|pakai(?:kan|in)?)\b/i;
+  var OPINI = /\b(bagus|keren|jelek|menurut\w*|gimana|bagaimana|nilai|komentar)\b/i;
   var QWV = /^\s*(?:apa|siapa|dimana|di mana|kenapa|mengapa|bagaimana|gimana|jelaskan|deskripsikan|ceritakan|sebutkan|berapa|kapan|what|who|where|why|how|describe|explain)\b/i;
   function vidFrame(url) {
     return new Promise(function (ok, no) {
@@ -8342,10 +8344,10 @@ html body #dlg .dbtns button.pri,html body dialog button.pri{background:var(--ac
     var text = ($('inp').value || '').trim();
     var VS = window.__rcVidS;
     var vid = attachments.length === 1 && attachments[0] && /^video\//.test(attachments[0].mime || '') && attachments[0].vurl ? attachments[0] : null;
-    var ops = vid && text.length <= 300 && !/\?\s*$/.test(text) ? parseOps(text) : null;
+    var ops = vid && text.length <= 300 && !/\?\s*$/.test(text) && !OPINI.test(text) ? parseOps(text) : null;
     if (!VS || !vid || editIdx !== null || streaming) return _send.apply(this, arguments);
     if (!ops) { /* bukan edit lokal -> edit gaya AI: baca frame video, terapkan perubahan, buat video baru */
-      if (!AIV.test(text) || QWV.test(text) || text.length > 600 || !CFG.otpUrl || !S.tok) return _send.apply(this, arguments);
+      if (!VCMD.test(text) || OPINI.test(text) || /\?\s*$/.test(text) || QWV.test(text) || text.length > 600 || !CFG.otpUrl || !S.tok) return _send.apply(this, arguments);
       return aiVideoEdit(this, text, vid, _send, arguments);
     }
     if (!canUse()) return;
@@ -10493,8 +10495,10 @@ video.rs{width:100%;max-height:34vh;border-radius:12px;background:#000}
     if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
     return saveBlob(blob, name);
   }
-  function toChat(blob, name) {
+  function toChat(blob, name, asal) {
     if (typeof handleFiles !== 'function') { say('Fitur lampiran belum siap', 'error'); return false; }
+    var i = asal && typeof attachments !== 'undefined' ? attachments.findIndex(function (a) { return a.url === asal || a.vurl === asal || a.thumb === asal; }) : -1;
+    if (i >= 0 && blob.size <= rcMaxFile()) rmAttach(i);
     handleFiles([new File([blob], name, { type: blob.type })]);
     say('Hasil edit ditambahkan ke pesan', 'success'); return true;
   }
@@ -10759,7 +10763,7 @@ video.rs{width:100%;max-height:34vh;border-radius:12px;background:#000}
           if (a === 'png') exportBlob('image/png').then(function (bl) { return saveBlob(bl, n + '.png'); }).then(function () { s.remove(); dirty = false; }).catch(fail);
           else if (a === 'jpg') exportBlob('image/jpeg').then(function (bl) { return saveBlob(bl, n + '.jpg'); }).then(function () { s.remove(); dirty = false; }).catch(fail);
           else if (a === 'sh') exportBlob('image/png').then(function (bl) { return shareBlob(bl, n + '.png'); }).then(function () { s.remove(); }).catch(fail);
-          else if (a === 'chat') exportBlob('image/jpeg').then(function (bl) { if (toChat(bl, n + '.jpg')) { s.remove(); dirty = false; dispose(); closeAllViewers(); } }).catch(fail);
+          else if (a === 'chat') exportBlob('image/jpeg').then(function (bl) { if (toChat(bl, n + '.jpg', src)) { s.remove(); dirty = false; dispose(); closeAllViewers(); } }).catch(fail);
         });
       });
     }
@@ -10974,12 +10978,14 @@ video.rs{width:100%;max-height:34vh;border-radius:12px;background:#000}
     }
     function resultSheet(blob) {
       var url = URL.createObjectURL(blob), ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', n = 'redcore-' + stamp() + '.' + ext;
-      var s = sheet(root, '<b>Video siap</b><video src="' + url + '" controls playsinline class="rs"></video><small>' + (blob.size / 1048576).toFixed(2) + ' MB · format ' + ext.toUpperCase() + '</small><div class="ed-list"><button data-a="dl">Unduh</button><button data-a="sh">Bagikan</button><button data-a="chat">Kirim ke pesan</button><button data-a="x">Tutup</button></div>', function (s) {
+      var s = sheet(root, '<b>Video siap</b><video src="' + url + '" autoplay muted loop playsinline class="rs"></video><small>' + (blob.size / 1048576).toFixed(2) + ' MB · format ' + ext.toUpperCase() + '</small><div class="ed-list"><button data-a="dl">Unduh</button><button data-a="sh">Bagikan</button><button data-a="chat">Kirim ke pesan</button><button data-a="x">Tutup</button></div>', function (s) {
+        var pv = s.querySelector('video'); pv.muted = true; pv.play().catch(function () {});
+        pv.onclick = function () { pv.muted = !pv.muted; pv.play().catch(function () {}); };
         s.addEventListener('click', function (e) {
           var bt = e.target.closest('button'); if (!bt) return; var k = bt.dataset.a;
           if (k === 'dl') saveBlob(blob, n).then(function () { dirty = false; }).catch(function () { say('Gagal menyimpan', 'error'); });
           else if (k === 'sh') shareBlob(blob, n).catch(function () { say('Gagal membagikan', 'error'); });
-          else if (k === 'chat') { if (toChat(blob, n)) { s.remove(); dispose(); closeAllViewers(); } }
+          else if (k === 'chat') { if (toChat(blob, n, src)) { s.remove(); dispose(); closeAllViewers(); } }
           else if (k === 'x') { s.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (x) {} }, 500); }
         });
       });

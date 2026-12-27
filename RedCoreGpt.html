@@ -2620,7 +2620,9 @@ function feedPush(f, d, fin) {
   while ((m = re.exec(f.buf))) k = m.index;
   if (k < 0 && !f.n && !fin) { const c = f.buf.search(/[,;:](?=\s)/); if (c > 24) k = c; }
   const cut = fin ? f.buf.length : k + 1; if (cut <= 0) return;
-  const t = cleanSay(f.buf.slice(0, cut)); f.buf = f.buf.slice(cut);
+  const luar = f.buf.slice(0, cut).split('```').filter((x, i) => { const kode = (i % 2 === 1) !== !!f.kode; return !kode; }).join(' ');
+  if ((f.buf.slice(0, cut).split('```').length - 1) % 2) f.kode = !f.kode;
+  const t = cleanSay(luar); f.buf = f.buf.slice(cut);
   if (t && call && call.spk) { f.n++; splitSay(t, f.n === 1).forEach(x => call.spk.add(x)); }
 }
 function endCall() { if (!call) return; const c = call; call = null; clearInterval(c.tm); document.body.classList.remove('incall'); adjustPad(); callEndCard(Math.floor((Date.now() - c.t0) / 1000)); if (c.wl) c.wl.release().catch(() => {}); if (c.rec) { c.rec.onend = null; try { c.rec.abort(); } catch (e) {} } if (c.spk) c.spk.stop(); if (streaming) stopGen(); if (c.stream) c.stream.getTracks().forEach(t => t.stop()); if (c.ac) { try { c.ac.close(); } catch (e) {} } c.el.remove(); }
@@ -5083,11 +5085,8 @@ document.addEventListener('click', e => {
 });
 const SPD = () => ({ 'Sangat lambat': .8, Lambat: .95, Normal: 1.12, Cepat: 1.3, 'Sangat cepat': 1.55 }[S.speed] || 1.12);
 function rcKode(t) {
-  return String(t).replace(/```([^\n`]*)(\n|$)([\s\S]*?)(```|$)/g, function (m, lang, nl, code, tutup) {
-    if (!nl) return ' ';
-    var isi = code.replace(/`{1,2}$/, '').replace(/_/g, ' ').replace(/===?/g, ' sama dengan ').replace(/=/g, ' diisi ').replace(/\.(?=\w)/g, ' titik ').replace(/[{}()\[\];<>"'\/\\`]/g, ' ');
-    return '\nKode ' + lang.trim() + '.\n' + isi + (tutup ? '\nSelesai kode.\n' : '');
-  });
+  /* blok kode tidak dibacakan, cukup dilewati */
+  return String(t).replace(/```[\s\S]*?(```|$)/g, '\n');
 }
 /* bahasa di luar Indonesia/Inggris, dikenali dari hurufnya */
 function rcBahasa(t) {
@@ -12454,7 +12453,7 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
   ssSay = function (t, cb) {
     var dn = false, fn = function () { if (!dn) { dn = true; cb(); } };
     /* suara robot HP dimatikan: hanya suara yang mirip manusia */
-    if (S.ttsRobot === false) {
+    if (S.ttsRobot !== true) {
       if (Date.now() - (W._vf || 0) > 15000) { W._vf = Date.now(); try { toast('Suara belum bisa dimuat. Cek internet lalu coba lagi.', 'info'); } catch (e) {} }
       return fn();
     }
@@ -12462,11 +12461,11 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     if (fem || S.rcCepat) lang = lang.replace(/^id/, 'ID'); /* kode huruf besar = lewati Laras di aplikasi */
     if (has('ttsSpeak3')) {
       var id3 = ++NT2; NTCB2[id3] = fn;
-      try { B().ttsSpeak3(id3, t, lang, rate, devPitch(pitch, rcVoiceName()), fem, rcVoiceName()); setTimeout(fn, AndroidBridge.larasStatus && AndroidBridge.larasStatus() === 'siap' ? 180000 + t.length * 600 : Math.max(6000, t.length * 150)); return; } catch (e) { delete NTCB2[id3]; }
+      try { B().ttsSpeak3(id3, t, lang, rate, 1, fem, rcVoiceName()); setTimeout(fn, AndroidBridge.larasStatus && AndroidBridge.larasStatus() === 'siap' ? 180000 + t.length * 600 : Math.max(6000, t.length * 150)); return; } catch (e) { delete NTCB2[id3]; }
     }
     if (has('ttsSpeak2')) {
       var id = ++NT2; NTCB2[id] = fn;
-      try { B().ttsSpeak2(id, t, lang, rate, devPitch(pitch, rcVoiceName()), fem); setTimeout(fn, AndroidBridge.larasStatus && AndroidBridge.larasStatus() === 'siap' ? 180000 + t.length * 600 : Math.max(6000, t.length * 150)); return; } catch (e) { delete NTCB2[id]; }
+      try { B().ttsSpeak2(id, t, lang, rate, 1, fem); setTimeout(fn, AndroidBridge.larasStatus && AndroidBridge.larasStatus() === 'siap' ? 180000 + t.length * 600 : Math.max(6000, t.length * 150)); return; } catch (e) { delete NTCB2[id]; }
     }
     if (has('ttsSpeak')) {
       var id2 = ++NT2; NTCB2[id2] = fn;
@@ -12475,7 +12474,7 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     if (!W.speechSynthesis) return fn();
     try {
       var u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(function (x) { return new RegExp('^' + lang.slice(0, 2), 'i').test(x.lang); });
-      u.lang = lang; u.voice = pickBrowserVoice(v, fem, rcVoiceName()); u.pitch = devPitch(pitch, rcVoiceName()); u.rate = rate;
+      u.lang = lang; u.voice = pickBrowserVoice(v, fem, rcVoiceName()); u.pitch = 1; u.rate = rate;
       u.onend = u.onerror = fn; setTimeout(fn, Math.max(4000, t.length * 110)); speechSynthesis.speak(u);
     } catch (e) { fn(); }
   };
@@ -21008,10 +21007,23 @@ document.addEventListener('pointerup',lepas,true);document.addEventListener('poi
     return URL.createObjectURL(b);
   };
 
+  /* cadangan tetap suara AI (Gemini Live) kalau suara AI utama gagal */
+  const suaraUtama = ttsFetch;
+  window.ttsFetch = ttsFetch = async function (text) {
+    const u = await suaraUtama(text);
+    if (u || !String(text || '').trim()) return u;
+    try {
+      const tok = await sbToken();
+      if (!tok) return null;
+      window.RC_LIVE_URL = OR_WORKER.replace('https', 'wss') + '/live?token=' + encodeURIComponent(tok);
+      return await liveBaca(String(text).trim());
+    } catch (e) { return null; }
+  };
+
   /* teks digabung supaya hemat jatah: kalimat pertama langsung, sisanya per potongan besar */
   window.makeSpeaker = makeSpeaker = function (o) {
     o = o || {};
-    let antre = [], jalan = false, stop = false, selesai = false, cur = null, res = null, mulai = false, bangun = null;
+    let antre = [], jalan = false, stop = false, selesai = false, cur = null, res = null, mulai = false, bangun = null, aku = null;
     const colek = () => { if (bangun) { bangun(); bangun = null; } };
     const tutup = () => { if (!jalan && selesai && !antre.length && !stop) { selesai = false; o.done && o.done(); } };
     const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); window.AndroidBridge && AndroidBridge.ttsStop && AndroidBridge.ttsStop(); } catch (e) {} };
@@ -21039,16 +21051,16 @@ document.addEventListener('pointerup',lepas,true);document.addEventListener('poi
           if (call && call.quiet) return r();
           main = true; siap();
           if (!u) return ssSay(t, r);
-          cur = playWav(u, SPD(), ok => { URL.revokeObjectURL(u); if (ok === false) ssSay(t, r); else r(); });
+          cur = playWav(u, SPD(), ok => { const terdengar = window._ua && window._ua.src === u && window._ua.currentTime > 0.3; URL.revokeObjectURL(u); if (ok === false && !terdengar) ssSay(t, r); else r(); });
         });
         main = false;
         if (!stop && o.step) while (n--) o.step();
       }
       jalan = false; tutup();
     }
-    return {
+    return aku = {
       mute() { if (cur) cur.pause(); hush(); res && res(); },
-      add(t) { if (stop || !String(t || '').trim()) return; antre.push(String(t).trim()); siap(); colek(); play(); },
+      add(t) { if (stop || !String(t || '').trim()) return; if (window.__rcSpk && window.__rcSpk !== aku) window.__rcSpk.stop(); window.__rcSpk = aku; antre.push(String(t).trim()); siap(); colek(); play(); },
       end() { selesai = true; siap(); colek(); tutup(); },
       stop() { stop = true; antre.length = 0; colek(); if (cur) cur.pause(); hush(); res && res(); o.done && o.done(1); }
     };

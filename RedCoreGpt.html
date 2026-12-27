@@ -3218,27 +3218,29 @@ function rcStatus(teks) {
   if (!el) { el = document.createElement('div'); el.id = 'rc-st'; el.style.cssText = 'position:fixed;left:8px;right:8px;top:110px;z-index:2147483600;background:#222;color:#ffd166;font-size:12px;padding:8px;border-radius:8px;pointer-events:none'; document.body.appendChild(el); }
   clearInterval(rcStatus.jam); clearTimeout(rcStatus.tutup);
   if (!teks) { el.remove(); return; }
-  const mulai = Date.now(), tulis = () => { el.textContent = 'v-cek1 · ' + teks + ' · ' + Math.round((Date.now() - mulai) / 1000) + ' dtk'; };
+  const mulai = Date.now(), tulis = () => { el.textContent = 'v-cek2 · ' + teks + ' · ' + Math.round((Date.now() - mulai) / 1000) + ' dtk'; };
   tulis(); rcStatus.jam = setInterval(tulis, 1000);
 }
 async function streamCall(model, contents, signal, onDelta) {
-  /* Utama: worker OpenRouter. Cadangan: Gemini (redcore-gemini). */
+  /* Utama: Gemini (redcore-gemini). Cadangan: OpenRouter. */
   const adaFile = (contents || []).some(c => (c.parts || []).some(p => p.fileData || (p.inlineData && !/^image\//.test(p.inlineData.mimeType || ''))));
   let adaTeks = false, salah = '';
   const terima = d => { if (d && !adaTeks) { adaTeks = true; rcStatus(''); } onDelta(d); };
   const selesai = r => { rcStatus(''); return r; };
-  const gagal = e => { rcStatus((salah ? salah + ' | ' : '') + 'GAGAL: ' + String(e.message).slice(0, 160)); clearInterval(rcStatus.jam); rcStatus.tutup = setTimeout(() => rcStatus(''), 60000); throw e; };
-  if (OR_WORKER && !adaFile) {
-    rcStatus('menghubungi OpenRouter');
-    try { return selesai(await orChat(contents, signal, terima)); }
-    catch (e) {
-      if (adaTeks || e.quota || (signal && signal.aborted)) return gagal(e);
-      salah = 'OpenRouter: ' + String(e.message).slice(0, 120);
-      console.warn(salah);
-    }
-  }
-  rcStatus((salah ? salah + ' | ' : '') + 'menghubungi Gemini');
-  try { return selesai(await geminiCall(model, contents, signal, terima)); }
+  const gagal = e => { rcStatus((salah ? salah + ' | ' : '') + 'GAGAL: ' + String(e.message).slice(0, 320)); clearInterval(rcStatus.jam); rcStatus.tutup = setTimeout(() => rcStatus(''), 60000); throw e; };
+  /* Gemini dulu, OpenRouter cadangan */
+  rcStatus('menghubungi Gemini');
+  const ctl = new AbortController(), stop = () => ctl.abort();
+  if (signal) { if (signal.aborted) stop(); else signal.addEventListener('abort', stop); }
+  const jaga = setTimeout(stop, 18000);
+  try { return selesai(await geminiCall(model, contents, ctl.signal, d => { clearTimeout(jaga); terima(d); })); }
+  catch (e) {
+    if (adaTeks || e.quota || adaFile || !OR_WORKER || (signal && signal.aborted)) return gagal(e);
+    salah = 'Gemini: ' + (e.name === 'AbortError' ? 'diam 18 detik' : String(e.message).slice(0, 220));
+    console.warn(salah);
+  } finally { clearTimeout(jaga); }
+  rcStatus(salah + ' | menghubungi OpenRouter');
+  try { return selesai(await orChat(contents, signal, terima)); }
   catch (e) { return gagal(e); }
 }
 async function geminiCall(model, contents, signal, onDelta) {
@@ -3310,7 +3312,7 @@ async function plainCall(model, contents, signal, lite) {
 }
 async function errText(res) {
   let m = 'HTTP ' + res.status;
-  try { const j = await res.json(); if (j.error && j.error.message) m += ' — ' + j.error.message; } catch (e) {}
+  try { const j = await res.json(); if (j.error) m += ' — ' + String(j.error.message || j.error).slice(0, 300); } catch (e) {}
   return m;
 }
 

@@ -2445,7 +2445,7 @@ async function toggleMic() {
       try {
         const ac2 = rcAc16(), buf = await ac2.decodeAudioData(await new Blob(chunks).arrayBuffer()); ac2.close();
         const wav = toWav(buf), url = URL.createObjectURL(wav), r = new FileReader();
-        r.onload = async () => { if (R.dict) { try { const tx = await orTranscribe(wav); if (tx) { const inp = $('inp'); inp.value = (inp.value.trim() ? inp.value.replace(/\s+$/, '') + ' ' : '') + tx; onType(); vmPend(false); inp.focus(); return; } vmPend(false); toast('Suara tidak terbaca, rekaman dilampirkan', 'error'); } catch (e) { vmPend(false); toast('Dikte gagal, rekaman dilampirkan', 'error'); } } attachments.push({ dur: Math.ceil(buf.duration), name: 'Pesan suara (' + Math.ceil(buf.duration) + ' dtk)', mime: 'audio/wav', b64: String(r.result).split(',')[1], url: '', audio: url }); drawAttach(); updateSend(); vmPend(false); if (R.send) sendMessage(); };
+        r.onload = async () => { if (R.dict) { try { const tx = await orTranscribe(wav); if (tx) { const inp = $('inp'); inp.value = (inp.value.trim() ? inp.value.replace(/\s+$/, '') + ' ' : '') + tx; onType(); vmPend(false); inp.focus(); return; } vmPend(false); toast('Suara tidak terbaca, rekaman dilampirkan', 'error'); } catch (e) { vmPend(false); toast('Dikte gagal, rekaman dilampirkan', 'error'); } } attachments.push({ dur: Math.ceil(buf.duration), name: 'Pesan suara (' + Math.ceil(buf.duration) + ' dtk)', mime: 'audio/wav', b64: String(r.result).split(',')[1], url: '', audio: url }); drawAttach(); updateSend(); vmPend(false); if (R.send) { try { $('inp').focus(); } catch (e) {} } };
         r.readAsDataURL(wav);
       } catch (e) { vmPend(false); toast('Rekaman gagal diproses', 'error'); }
     };
@@ -16242,15 +16242,7 @@ window.renderEffort=function(){
  var cap=el.parentNode&&el.parentNode.querySelector('.cap');
  if(cap)cap.textContent='Semua upaya gratis, tanpa upgrade. Upaya lebih tinggi berarti respons lebih teliti dan memakan waktu lebih lama.';
 };
-function addPlus(){
- var menu=document.getElementById('plusmenu');if(!menu||document.getElementById('rc16-upaya'))return;
- var b=document.createElement('button');b.className='pm';b.id='rc16-upaya';
- b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/></svg>Upaya<span style="margin-left:auto;color:#9a9aa3;font-size:13px" id="rc16-val"></span>';
- b.onclick=function(){if(typeof closeAll==='function')closeAll();renderEffort();if(typeof openSheet==='function')openSheet('effort');};
- menu.appendChild(b);
-}
-setInterval(function(){addPlus();var v=document.getElementById('rc16-val');if(v&&typeof S!=='undefined')v.textContent=S.effort||'';},700);
-setTimeout(addPlus,900);
+function addPlus(){ var b=document.getElementById('rc16-upaya'); if(b) b.remove(); }
 })();</script><style id="rc161">#plusmenu,.pm{border-color:#2e2e33!important}</style><!-- v17 kartu TXT + tanpa oranye UI --><style id="rc17">
 .rc15-maks{display:none!important}
 .login-hero,.plan,.plancard,.bigbtn,.rc-chip.on{box-shadow:0 18px 50px rgba(0,0,0,.45)!important}
@@ -20483,7 +20475,7 @@ html body dialog#rc-nilai{position:fixed;inset:auto 0 0 0;margin:0 auto!importan
 #rc-nilai header div{flex:1;min-width:0}
 #rc-nilai h3{outline:0!important;box-shadow:none!important;font-size:17px;font-weight:600;margin:0}
 #rc-nilai header em{display:block;font-style:normal;font-size:13px;color:#9a9aa2;margin-top:2px}
-#rc-nilai header .x{width:36px;height:36px;border:0;border-radius:50%;background:#2a2a2f;color:#e8e8ea;font-size:16px}
+#rc-nilai header .x{width:34px;height:34px;flex-shrink:0;border:0;border-radius:50%;background:#2a2a2f;color:#e8e8ea;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 #rc-nilai .p{background:#141416;border-radius:18px;overflow:hidden}
 #rc-nilai .p button{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;color:#e8e8ea;border:0;border-bottom:1px solid #26262b;padding:15px 16px;font-size:15px;text-align:left}
 #rc-nilai .p button:last-child{border-bottom:0}

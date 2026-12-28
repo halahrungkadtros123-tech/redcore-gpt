@@ -23089,6 +23089,8 @@ html body #settings.rc-hal{left:0!important}
 .rcbh-nama>i{position:relative;display:block;width:34px;height:34px;border-radius:50%;background:#000;overflow:hidden;flex:0 0 34px}
 html body .rcbh-nama>i>canvas.rcbh{position:absolute;left:-9px;top:-9px;width:52px!important;height:52px!important;max-width:none!important}
 html body #chat .msg-a.rc-live>.rcbh-nama{display:flex!important}
+html body #rc-outline .rko-av.ai{position:relative;background:#000!important;overflow:hidden;font-size:0}
+html body #rc-outline .rko-av.ai>canvas.rcbh{position:absolute;left:-25%;top:-25%;width:150%!important;height:150%!important;max-width:none!important}
 /* proses: tiga black hole yang berkumpul lalu berpencar */
 html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c){position:relative!important;display:inline-block!important;width:84px!important;height:34px!important;flex:0 0 84px!important;overflow:visible!important}
 html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:nth-child(n){display:block!important;position:absolute!important;left:28px!important;top:3px!important;width:28px!important;height:28px!important;flex:none!important;background:none!important;overflow:visible!important;will-change:transform}
@@ -23190,6 +23192,11 @@ html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:not(#_d)>canvas.rcbh{display
       var i = document.createElement('i'); n.appendChild(i); n.appendChild(document.createTextNode('RedCoreGpt'));
       el.insertBefore(n, el.firstChild); kanvas(i);
     });
+    document.querySelectorAll('#rc-outline .rko-av.ai').forEach(function (el) {
+      if (el.querySelector('canvas.rcbh')) return;
+      el.textContent = ''; kanvas(el);
+      var n = el.parentNode.querySelector('.rko-t>small'); if (n) n.textContent = 'RedCoreGpt';
+    });
     var bar = document.querySelector('#app .topbar');
     if (bar) { var w = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (t.nodeValue.trim() === 'RedCore') t.nodeValue = 'RedCoreGpt'; }
   }
@@ -23198,13 +23205,57 @@ html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:not(#_d)>canvas.rcbh{display
     var sp = document.querySelector('#splash .sp-logo');
     if (sp) { var c = document.createElement('canvas'); c.className = 'sp-logo'; sp.parentNode.insertBefore(c, sp); sp.style.display = 'none'; daftar(c); }
     var antre = 0;
-    new MutationObserver(function () { if (!antre) antre = setTimeout(function () { antre = 0; pindai(); }, 140); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (!antre) antre = setTimeout(function () { antre = 0; pindai(); }, 140); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     pindai();
   };
   img.src = m[1];
   document.addEventListener('visibilitychange', mulai);
   gl.addEventListener('webglcontextlost', function (e) { e.preventDefault(); siap = false; jalan = false; });
   gl.addEventListener('webglcontextrestored', function () { siap = pasangGL(); mulai(); });
+})();
+</script>
+<script id="rc-sesi-js">
+/* Masuk hanya kalau sesi akun benar-benar ada; tanpa sesi, chat selalu ditolak (LOGIN_ULANG) */
+(function () {
+  if (typeof finishLogin !== 'function' || typeof rcSb !== 'function') return;
+  async function sesi() {
+    var sb = rcSb(); if (!sb) return { gagal: true };
+    try {
+      var r = await sb.auth.getSession(), u = r.data && r.data.session && r.data.session.user;
+      return { email: u ? String(u.email || '').toLowerCase() : '', gagal: !!r.error };
+    } catch (e) { return { gagal: true }; }
+  }
+  function formKode(email) {
+    var L = document.getElementById('login'), em = document.getElementById('lem');
+    L.classList.remove('ret', 'hidden'); L.style.opacity = '';
+    document.getElementById('lg-bk').classList.remove('hidden');
+    if (em) em.value = email || '';
+    toast('Sesi sudah habis. Ketuk "Lanjutkan dengan email", lalu masukkan kodenya.', 'info');
+  }
+  var lanjut = finishLogin;
+  finishLogin = async function (email, nama) {
+    var arg = arguments;
+    if (navigator.onLine === false) return lanjut.apply(this, arg); /* offline: riwayat tetap bisa dibuka */
+    var s = await sesi();
+    if (s.email && s.email === String(email).toLowerCase()) return lanjut.apply(this, arg);
+    if (loginVia === 'google' && window.AndroidBridge && AndroidBridge.googleSignIn && !finishLogin.coba) {
+      finishLogin.coba = true; setTimeout(function () { finishLogin.coba = false; }, 20000);
+      AndroidBridge.googleSignIn(CFG.googleClientId); return;
+    }
+    formKode(email);
+  };
+  /* sudah terlanjur di dalam tanpa sesi: kembali ke halaman masuk, data chat tidak dihapus */
+  var cek = setInterval(async function () {
+    var app = document.getElementById('app');
+    if (!app.classList.contains('on') || !S.role || navigator.onLine === false) return;
+    var s = await sesi();
+    if (s.gagal) return;
+    if (s.email) return;
+    clearInterval(cek);
+    app.classList.remove('on'); S.role = null; S.owner = false; save();
+    document.getElementById('login').classList.remove('hidden'); initGoogle(); showRet();
+    toast('Sesi login habis, silakan masuk lagi', 'info');
+  }, 3000);
 })();
 </script>
 </body>

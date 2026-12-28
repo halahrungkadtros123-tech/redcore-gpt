@@ -865,6 +865,7 @@ html body #rc-ib input[type=checkbox]:checked::after{left:22px}
 <style id="rc-dlg-fix">html body #dlg#dlg.pop.show{animation:rcDlg .18s ease-out!important}@keyframes rcDlg{from{opacity:0;transform:translate(-50%,-50%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}</style>
 <style>html.rc-wait body{visibility:hidden}</style>
 <script>(function(){var h=document.documentElement;h.classList.add('rc-wait');function go(){h.classList.remove('rc-wait')}document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){requestAnimationFrame(go)})});setTimeout(go,4000)})();</script>
+<style id="rc-tanpa-rail">html body #app .rail,html body nav.rail{display:none!important}</style>
 </head>
 <body data-m="dark">
 
@@ -22935,7 +22936,7 @@ document.addEventListener('click',function(e){
   b.animate([{scale:'1'},{scale:'.93'},{scale:'1.04'},{scale:'.99'},{scale:'1'}],{duration:340,easing:'ease-out'});
 },true);
 /* menu dan kotak dialog muncul dengan sedikit pantulan */
-var SEL='#modelmenu,.dlg,#rc-pop',lihat=new WeakMap();
+var SEL='#modelmenu,.dlg',lihat=new WeakMap();
 function cek(el){
   var ada=el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
   if(ada&&!lihat.get(el))el.animate([{translate:'0 14px'},{translate:'0 -4px'},{translate:'0 1px'},{translate:'0 0'}],{duration:360,easing:'ease-out'});
@@ -23015,14 +23016,6 @@ html body #rc-outline#rc-outline{left:14px!important;right:14px!important;top:50
 })();
 </script>
 <style id="rc-rail-css">
-@media (max-width:699px){
-html body #app>nav.rail.rail{display:flex!important;order:9!important;position:relative;width:54px!important;padding-left:0;padding-right:0;gap:10px}
-html body #app>nav.rail .rail-btn{width:42px;height:42px;flex-shrink:0}
-html body #app>nav.rail .fab,html body #app>nav.rail .avatar{width:40px;height:40px;flex-shrink:0}
-html body #app>main.main{padding-left:6px!important;min-width:0}
-html body #settings.rc-hal{left:54px!important;width:auto!important;right:0!important;border-radius:0!important}
-html body:has(#settings.rc-hal.show) #app>nav.rail{visibility:visible!important}
-}
 html body .bh.rc-nyata{background:none!important;box-shadow:none!important;filter:none!important;animation:none!important}
 html body .bh.rc-nyata::before,html body .bh.rc-nyata::after{display:none!important}
 html body .bh.rc-nyata img{position:absolute;left:-30%;top:-30%;width:160%;height:160%;object-fit:contain;animation:none!important;pointer-events:none}
@@ -23478,6 +23471,8 @@ html body #rc-pop{transform-origin:top right;animation:rcMuncul .2s cubic-bezier
 html body #rc-bg,html body #rs .rs-dim{animation:rcPudar .2s ease}
 html body #rs .rs-pan{animation:rcNaik .26s cubic-bezier(.2,.8,.2,1)!important}
 html body .rs-step.open .rs-d,html body .sum-in,html body details[open]>:not(summary){animation:rcPudar .28s ease}
+/* salinan penutup tidak boleh memutar ulang animasi buka */
+html body .rc-keluar:not(#_x):not(#_y),html body .rc-keluar:not(#_x):not(#_y) *{animation:none!important}
 html body .rc-keluar{pointer-events:none!important;opacity:0!important;transition:opacity .16s ease}
 #chat>.msg-a:not(:last-child),#chat>.msg-u:not(:last-child){content-visibility:auto;contain-intrinsic-size:auto 200px}
 html body #rc-rg{animation:rcPudar .2s ease}
@@ -23542,50 +23537,20 @@ html body #rc-rg section div{animation:rcPudar .28s ease}
   window.rcSapu = sapu; setTimeout(sapu, 1500); setInterval(sapu, 36e5);
 })();
 </script>
-<script id="rc-gerak-js">
-/* semua layar, halaman, dan menu yang baru tampil setelah diketuk masuk dengan gerakan */
+<script id="rc-tanpa-penanda-js">
+/* baris "file: nama.ext" hanya dipakai untuk nama file, tidak ikut tampil, tersalin, atau terunduh */
 (function () {
-  if (!Element.prototype.animate || !Element.prototype.checkVisibility) return;
-  var lama = null, batas = 0, antre = false, sudah = new WeakSet();
-  function tampil(e) {
-    if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-    var r = e.getBoundingClientRect();
-    return r.height > 90 && r.width > 120 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  var TANDA = /^[ \t]*(?:<!--|\/\/|#|--|\/\*)?[ \t]*(?:file|filename|nama file)[ \t]*[:=][ \t]*([\w.\-\/]+\.\w+)[ \t]*(?:-->|\*\/)?[ \t]*\r?\n/i;
+  var nama = new Map(), blok = blocksOf, namai = fileNameFor, lihat = openPreview;
+  function bersih(code) {
+    var m = TANDA.exec(code); if (!m) return code;
+    var sisa = code.slice(m[0].length); nama.set(sisa, m[1].replace(/\.(server|client)$/i, '.$1.lua')); return sisa;
   }
-  function daftar() {
-    return [].filter.call(document.body.querySelectorAll(':scope>*,:scope>*>*,:scope>*>*>*,:scope>*>*>*>*,:scope>*>*>*>*>*'), function (e) {
-      return !e.closest('#chat,.rc-keluar,script,style') && tampil(e);
-    });
-  }
-  function besar(e) { var r = e.getBoundingClientRect(); return r.width > innerWidth * .9 && r.height > innerHeight * .75; }
-  function gerak(e, dari) {
-    e.animate([{ opacity: 0, translate: dari }, { opacity: 1, translate: '0px 0px' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  }
-  function periksa() {
-    antre = false; if (!lama || performance.now() > batas) return;
-    var kini = daftar(), baru = kini.filter(function (e) { return !lama.has(e) && !sudah.has(e); });
-    baru.forEach(function (e) {
-      sudah.add(e); setTimeout(function () { sudah.delete(e); }, 700);
-      if (baru.some(function (p) { return p !== e && p.contains(e); })) return; /* cukup induknya */
-      if (e.getAnimations({ subtree: false }).length) return; /* sudah punya transisi sendiri */
-      gerak(e, besar(e) ? '36px 0px' : '0px 22px');
-    });
-    var hilang = false;
-    lama.forEach(function (e) { if (e.rcBesar && !tampil(e)) hilang = true; });
-    var app = document.getElementById('app');
-    if (hilang && !baru.some(besar) && app) gerak(app, '-24px 0px'); /* kembali dari halaman penuh */
-    kini.forEach(function (e) { e.rcBesar = besar(e) && e.id !== 'app' && !e.closest('#app'); });
-    lama = new Set(kini);
-  }
-  function catat() {
-    var d = daftar(); d.forEach(function (e) { e.rcBesar = besar(e) && !e.closest('#app'); });
-    lama = new Set(d); batas = performance.now() + 900;
-  }
-  addEventListener('click', catat, true);
-  addEventListener('popstate', catat, true);
-  new MutationObserver(function () {
-    if (antre || performance.now() > batas) return; antre = true; requestAnimationFrame(periksa);
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+  blocksOf = function () { return blok.apply(this, arguments).map(function (b) { b.code = bersih(b.code); return b; }); };
+  fileNameFor = function (lang, code) { return nama.get(code) || namai.apply(this, arguments); };
+  openPreview = function (lang, code) { return lihat.call(this, lang, bersih(String(code))); };
+  if (typeof codePre === 'function') { var pre = codePre; codePre = function (lang, code) { return pre.call(this, lang, bersih(String(code))); }; }
+  try { render(); } catch (e) {}
 })();
 </script>
 </body>

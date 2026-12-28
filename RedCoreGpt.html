@@ -18220,7 +18220,7 @@ var bar=document.querySelector('.topbar'),right=document.getElementById('top-rig
 var m=document.createElement('div');m.id='rc-mdl';bar.insertBefore(m,document.getElementById('top-title'));
 
 var a=document.createElement('button');a.id='rc-ava';a.type='button';a.setAttribute('aria-label','Akun');right.parentNode.insertBefore(a,right.nextSibling);a.onclick=account;
-function paint(){var h='RedCore';if(m.innerHTML!==h)m.innerHTML=h;var c=(S.email||'R').charAt(0).toUpperCase();if(a.textContent!==c)a.textContent=c;remember();}
+function paint(){var h='RedCoreGpt';if(m.innerHTML!==h)m.innerHTML=h;var c=(S.email||'R').charAt(0).toUpperCase();if(a.textContent!==c)a.textContent=c;remember();}
 paint();setInterval(paint,800);
 var oldSet=window.showSettings;
 function go(o,k){
@@ -23223,8 +23223,8 @@ html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:not(#_d)>canvas.rcbh{display
     document.querySelectorAll('#chat .msg-a').forEach(function (el) {
       if (el.querySelector(':scope>.rcbh-nama')) return;
       var n = document.createElement('div'); n.className = 'rcbh-nama';
-      var i = document.createElement('i'); n.appendChild(i); n.appendChild(document.createTextNode('RedCoreGpt'));
-      el.insertBefore(n, el.firstChild); kanvas(i);
+      n.appendChild(document.createTextNode('RedCoreGpt'));
+      el.insertBefore(n, el.firstChild);
     });
     document.querySelectorAll('#rc-outline .rko-av.ai').forEach(function (el) {
       if (el.querySelector('canvas.rcbh')) return;
@@ -23293,6 +23293,68 @@ html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:not(#_d)>canvas.rcbh{display
     document.getElementById('login').classList.remove('hidden'); initGoogle(); showRet();
     toast('Sesi login habis, silakan masuk lagi', 'info');
   }, 3000);
+})();
+</script>
+<style id="rc-tiga-css">
+rc-3{display:inline-block;position:relative;width:26px;height:22px;flex:0 0 26px;margin:0 8px 0 0;vertical-align:middle;pointer-events:none}
+rc-3>i{position:absolute;left:13px;top:11px;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
+background:radial-gradient(circle,#000 0 24%,#ffc08a 36%,#e8825a 60%,rgba(232,130,90,0) 74%);box-shadow:0 0 3px rgba(232,130,90,.55);will-change:transform}
+#chat .msg-a.rc-live>rc-3{display:block;margin:8px 0 4px}
+html body #chat .msg-a .dots:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),
+html body #rs .dots:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e),
+html body #rs rc-3~.bh,html body #rs rc-3~canvas.rcbh{display:none!important}
+</style>
+<script id="rc-tiga-js">
+(function () {
+  /* posisi [x,y,ukuran] tiga titik, diukur tiap 50 ms dari rekaman contoh */
+  var AWAL = ['0,19,6.5;0,19,6.5;0,19,6.5','0,2,4.8;0,2,4.8;0,2,4.8','0,1,4.5;0,1,4.5;0,1,4.5','0,1,3.2;0,1,3.2;0,1,3.2','0,0,2.8;0,0,2.8;0,0,2.8',
+    '1,0,4.7;1,0,4.7;1,0,4.7','-3,0,3.2;3,0,5;3,0,5','-4,0,2.5;4,0,4.8;4,0,4.8','-7,0,3.7;2,0,3;7,1,4.2','-7,0,3.4;2,0,2.5;7,0,4.4','-8,1,3.2;1,0,2.5;8,1,4.5'];
+  var ULANG = ['-8,0,4.4;0,0,2.8;8,0,4.4','-8,0,4.4;0,0,2.8;8,0,4.4','-8,0,4.4;0,0,2.8;8,0,4.1','-7,0,3.9;-1,0,2.5;9,0,3.7','-7,0,3.7;-1,0,3;9,0,3.7','-7,0,3.7;-1,0,3;9,0,3.7',
+    '-6,1,4.5;-2,0,2.8;9,0,3.7','-5,0,5.6;-5,0,3;9,0,3.4','-4,1,4.5;-4,1,3;8,1,3.2','-3,1,5.6;-3,1,3;7,0,3.7','-6,0,2.8;-1,1,4.8;7,0,3.2','-6,0,2.8;-1,1,4.8;7,0,3.2',
+    '-7,0,3.4;4,2,5.2;4,2,3','-8,0,3;5,2,5.3;5,2,3','-8,1,3.7;3,-1,2.3;6,3,4.5','-8,1,3.7;3,-1,2.3;6,3,4.5','-8,1,3.7;2,-2,2.8;7,3,4.4','-8,3,3.9;0,-3,2.8;9,2,3.7',
+    '-6,5,4.5;-2,-3,2.8;9,1,3.6','-5,6,3.7;-3,-3,3.4;8,1,3.2','-3,6,4.4;-5,-3,2.8;8,-1,3.2','-1,6,4.1;-6,-2,2.8;7,-1,3','2,5,4.7;-7,-1,3;6,-2,3','4,2,5.8;-8,0,3;4,2,3',
+    '3,-2,2.8;-8,1,3.7;6,3,4.7','0,-1,2.3;-8,1,3.9;8,1,4.2','0,-1,2.8;-8,1,4.2;8,1,3.9'];
+  function baca(a) { return a.map(function (f) { return f.split(';').map(function (p) { return p.split(',').map(Number); }); }); }
+  var A = baca(AWAL), U = baca(ULANG), mulai = 0, jalan = 0;
+  var diam = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  function pose(ms) {
+    if (diam && diam.matches) return U[0];
+    var n = Math.max(0, ms - mulai) / 50, i = Math.floor(n), f = n - i, a, b;
+    if (i < A.length) { a = A[i]; b = i + 1 < A.length ? A[i + 1] : U[0]; }
+    else { var k = (i - A.length) % U.length; a = U[k]; b = U[(k + 1) % U.length]; }
+    return a.map(function (p, j) { return [p[0] + (b[j][0] - p[0]) * f, p[1] + (b[j][1] - p[1]) * f, p[2] + (b[j][2] - p[2]) * f]; });
+  }
+  function lukis(el, P) {
+    for (var j = 0; j < 3; j++) el.children[j].style.transform = 'translate(' + (P[j][0] * .9).toFixed(2) + 'px,' + (P[j][1] * .9).toFixed(2) + 'px) scale(' + (P[j][2] * 1.45 / 6).toFixed(3) + ')';
+  }
+  function putar(ms) {
+    var semua = document.getElementsByTagName('rc-3');
+    if (!semua.length) { jalan = 0; mulai = 0; return; }
+    if (!mulai) mulai = ms;
+    var P = pose(ms);
+    for (var i = 0; i < semua.length; i++) lukis(semua[i], P);
+    jalan = requestAnimationFrame(putar);
+  }
+  function baru() { var e = document.createElement('rc-3'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i></i><i></i><i></i>'; lukis(e, pose(mulai ? performance.now() : 0)); return e; }
+  function pasang() {
+    /* saat menjawab: satu set saja. Belum ada teks: di samping "Berpikir". Sudah ada teks: di bawahnya */
+    document.querySelectorAll('#chat .msg-a.rc-live').forEach(function (m) {
+      var ada = m.querySelector('rc-3');
+      var baris = m.querySelector('.body') ? null : m.querySelector('.rc-baris,.stl.live,.lt-h,.think');
+      var induk = baris || m;
+      if (ada && ada.parentNode === induk && (baris ? induk.firstElementChild === ada : induk.lastElementChild === ada)) return;
+      m.querySelectorAll('rc-3').forEach(function (x) { x.remove(); });
+      if (baris) baris.insertBefore(ada || baru(), baris.firstChild); else m.appendChild(ada || baru());
+    });
+    /* tempat tunggu lain (gambar, video, panel Ringkasan) */
+    document.querySelectorAll('#chat .msg-a:not(.rc-live) .dots,#rs .dots,#rs .bh,#rs canvas.rcbh').forEach(function (d) {
+      if (d.parentNode.closest('.bh') || d.parentNode.querySelector(':scope>rc-3')) return;
+      d.parentNode.insertBefore(baru(), d);
+    });
+    if (!jalan && document.getElementsByTagName('rc-3').length) jalan = requestAnimationFrame(putar);
+  }
+  new MutationObserver(pasang).observe(document.body, { childList: true, subtree: true });
+  pasang();
 })();
 </script>
 </body>

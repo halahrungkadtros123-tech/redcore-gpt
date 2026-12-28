@@ -23542,5 +23542,51 @@ html body #rc-rg section div{animation:rcPudar .28s ease}
   window.rcSapu = sapu; setTimeout(sapu, 1500); setInterval(sapu, 36e5);
 })();
 </script>
+<script id="rc-gerak-js">
+/* semua layar, halaman, dan menu yang baru tampil setelah diketuk masuk dengan gerakan */
+(function () {
+  if (!Element.prototype.animate || !Element.prototype.checkVisibility) return;
+  var lama = null, batas = 0, antre = false, sudah = new WeakSet();
+  function tampil(e) {
+    if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    var r = e.getBoundingClientRect();
+    return r.height > 90 && r.width > 120 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  }
+  function daftar() {
+    return [].filter.call(document.body.querySelectorAll(':scope>*,:scope>*>*,:scope>*>*>*,:scope>*>*>*>*,:scope>*>*>*>*>*'), function (e) {
+      return !e.closest('#chat,.rc-keluar,script,style') && tampil(e);
+    });
+  }
+  function besar(e) { var r = e.getBoundingClientRect(); return r.width > innerWidth * .9 && r.height > innerHeight * .75; }
+  function gerak(e, dari) {
+    e.animate([{ opacity: 0, translate: dari }, { opacity: 1, translate: '0px 0px' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  function periksa() {
+    antre = false; if (!lama || performance.now() > batas) return;
+    var kini = daftar(), baru = kini.filter(function (e) { return !lama.has(e) && !sudah.has(e); });
+    baru.forEach(function (e) {
+      sudah.add(e); setTimeout(function () { sudah.delete(e); }, 700);
+      if (baru.some(function (p) { return p !== e && p.contains(e); })) return; /* cukup induknya */
+      if (e.getAnimations({ subtree: false }).length) return; /* sudah punya transisi sendiri */
+      gerak(e, besar(e) ? '36px 0px' : '0px 22px');
+    });
+    var hilang = false;
+    lama.forEach(function (e) { if (e.rcBesar && !tampil(e)) hilang = true; });
+    var app = document.getElementById('app');
+    if (hilang && !baru.some(besar) && app) gerak(app, '-24px 0px'); /* kembali dari halaman penuh */
+    kini.forEach(function (e) { e.rcBesar = besar(e) && e.id !== 'app' && !e.closest('#app'); });
+    lama = new Set(kini);
+  }
+  function catat() {
+    var d = daftar(); d.forEach(function (e) { e.rcBesar = besar(e) && !e.closest('#app'); });
+    lama = new Set(d); batas = performance.now() + 900;
+  }
+  addEventListener('click', catat, true);
+  addEventListener('popstate', catat, true);
+  new MutationObserver(function () {
+    if (antre || performance.now() > batas) return; antre = true; requestAnimationFrame(periksa);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+})();
+</script>
 </body>
 </html>

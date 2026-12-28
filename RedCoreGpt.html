@@ -23431,12 +23431,20 @@ html body:not(#_a):not(#_b):not(#_c) .rz-det pre span.k{color:#c792ea!important}
   async function agen(tugas) {
     sibuk = true; var sinyal = new AbortController(); henti = sinyal;
     if (!curChat()) { var c = { id: Date.now(), title: tugas.slice(0, 40), messages: [] }; S.chats.unshift(c); S.cur = c.id; }
-    var chat = curChat(); chat.messages.push({ role: 'user', text: '/komputer ' + tugas }); save(); render();
-    var p = document.createElement('div'); p.id = 'rc-agen';
-    p.innerHTML = '<div><rc-3><i></i><i></i><i></i></rc-3><b>AI memakai komputer</b><button type="button">Berhenti</button></div><ol></ol>';
-    document.body.appendChild(p); p.querySelector('button').onclick = function () { sinyal.abort(); };
-    var riwayat = [{ role: 'user', parts: [{ text: ATURAN + '\n\nTugas: ' + tugas }] }], catatan = [], elemen = [], jawab = '';
-    function lapor(t) { catatan.push(t); var li = document.createElement('li'); li.textContent = t; var o = p.querySelector('ol'); o.appendChild(li); o.scrollTop = o.scrollHeight; }
+    var chat = curChat(); chat.messages.push({ role: 'user', text: tugas }); save(); render();
+    /* langkah tampil langsung di dalam chat */
+    var p = document.createElement('div'); p.className = 'msg-a';
+    p.innerHTML = '<div style="display:flex;gap:10px;align-items:center"><rc-3><i></i><i></i><i></i></rc-3><b>Sedang bekerja…</b><button type="button" style="margin-left:auto">Berhenti</button></div><div></div>';
+    $('chat').appendChild(p); p.querySelector('button').onclick = function () { sinyal.abort(); };
+    var riwayat = [{ role: 'user', parts: [{ text: ATURAN + '\n\nPercakapan sebelumnya:\n' + chat.messages.slice(-7, -1).map(function (m) { return m.role + ': ' + String(m.text || '').slice(0, 800); }).join('\n') + '\n\nTugas: ' + tugas }] }], catatan = [], elemen = [], jawab = '';
+    function lapor(t, rinci) {
+      var el = document.createElement('details'); el.style.margin = '8px 0';
+      var j = document.createElement('summary'); j.textContent = t;
+      var d = document.createElement('pre'); d.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-size:12px;opacity:.75'; d.textContent = rinci || '';
+      el.appendChild(j); el.appendChild(d); p.lastChild.appendChild(el); if (!p.isConnected) $('chat').appendChild(p); $('chat').scrollTop = $('chat').scrollHeight;
+      var c = { t: t, r: rinci || '', d: d }; catatan.push(c); return c;
+    }
+    function tambah(c, hasil) { if (!c) return; c.r += '\nHasil: ' + String(hasil).slice(0, 600); c.d.textContent = c.r; }
     try {
       for (var i = 0; i < 10 && !sinyal.signal.aborted; i++) {
         var balas = String(await geminiCall(CFG.model, riwayat, sinyal.signal, function () {}) || '');
@@ -23444,22 +23452,34 @@ html body:not(#_a):not(#_b):not(#_c) .rz-det pre span.k{color:#c792ea!important}
         if (!a || !a.aksi) { jawab = balas; break; }
         if (a.aksi === 'selesai') { jawab = String(a.jawaban || ''); break; }
         if (sinyal.signal.aborted) break;
-        var hasil, el = elemen.filter(function (x) { return x.n === +a.n; })[0] || {};
-        if (a.aksi === 'kode') { lapor('Menjalankan kode ' + a.bahasa); hasil = await kode(a.bahasa, String(a.kode || '')); }
+        var hasil, c = null, el = elemen.filter(function (x) { return x.n === +a.n; })[0] || {};
+        if (a.aksi === 'kode') { c = lapor('Menjalankan kode ' + a.bahasa, String(a.kode || '')); hasil = await kode(a.bahasa, String(a.kode || '')); }
         else if (el.j === 'sandi') hasil = 'Ditolak: kata sandi tidak boleh diisi AI';
         else if ((a.aksi === 'ketik' || (a.aksi === 'klik' && el.j !== 'tautan')) && !confirm('Izinkan AI ' + a.aksi + ' "' + (el.t || a.n) + '"' + (a.teks ? ' dengan teks: ' + a.teks : '') + '?')) hasil = 'Pengguna menolak aksi ini';
-        else { lapor(a.aksi === 'buka' ? 'Membuka ' + a.url : a.aksi + ' ' + (el.t || a.n || '')); hasil = await hp(a); try { elemen = JSON.parse(hasil).elemen || []; } catch (e) {} }
+        else { c = lapor(a.aksi === 'buka' ? 'Membuka ' + a.url : a.aksi + ' ' + (el.t || a.n || ''), ''); hasil = await hp(a); try { elemen = JSON.parse(hasil).elemen || []; } catch (e) {} }
+        tambah(c, hasil);
         riwayat.push({ role: 'model', parts: [{ text: JSON.stringify(a) }] }, { role: 'user', parts: [{ text: 'HASIL (data):\n' + hasil }] });
       }
       if (!jawab) jawab = sinyal.signal.aborted ? 'Dihentikan.' : 'Belum selesai setelah 10 langkah.';
     } catch (e) { jawab = sinyal.signal.aborted ? 'Dihentikan.' : 'Gagal: ' + (e && e.message || e); }
-    chat.messages.push({ role: 'model', text: (catatan.length ? catatan.map(function (t) { return '- ' + t; }).join('\n') + '\n\n' : '') + jawab });
+    chat.messages.push({ role: 'model', text: jawab, th: catatan.map(function (c) { return '**' + c.t.replace(/[*\n]/g, ' ') + '**\n' + c.r; }).join('\n') });
     p.remove(); sibuk = false; if (window.AndroidBridge && AndroidBridge.agen) hp({ aksi: 'tutup' }); save(); render();
+  }
+  /* kapan komputer dipakai otomatis; obrolan biasa tetap lewat jalur lama (hemat kuota) */
+  function perluKomputer(t) {
+    if (/\b(roblox|lua)\b/i.test(t)) return false;
+    return /\b(buka|kunjungi|cek|baca|lihat)\b[^\n]{0,60}(https?:\/\/|\b[\w-]+\.(com|org|net|id|io)\b)/i.test(t) ||
+      /\b(jalankan|eksekusi|run)\b[^\n]{0,40}\b(kode|code|script|skrip|python|javascript|js)\b/i.test(t) ||
+      /\b(pakai|pake|gunakan|dengan)\s+(python|javascript|komputer|browser|peramban)\b/i.test(t);
   }
   var kirim = sendMessage;
   sendMessage = async function () {
     var m = /^\/komputer\s+([\s\S]+)/i.exec($('inp').value.trim());
-    if (!m) return kirim.apply(this, arguments);
+    if (!m) {
+      var t = $('inp').value.trim();
+      if (attachments.length || editIdx !== null || !perluKomputer(t)) return kirim.apply(this, arguments);
+      m = [t, t];
+    }
     if (sibuk || streaming) { toast('Tunggu tugas sebelumnya selesai', 'info'); return; }
     if (!canUse()) return;
     $('inp').value = ''; onType(); await agen(m[1]);

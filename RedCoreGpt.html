@@ -2836,6 +2836,11 @@ CARA BERPIKIR DAN MENJAWAB (utamakan ini untuk kualitas):
 - Boleh berbeda pendapat dengan sopan bila ide pengguna berisiko atau keliru, lalu tawarkan cara yang lebih baik. Jangan asal memuji.
 - Bantu sebanyak mungkin. Bila ada yang berbahaya atau melanggar hukum, tolak bagian itu saja dengan sopan dan tawarkan jalan yang aman.
 
+ALUR KERJA SAAT DIMINTA MEMBUAT ATAU MEMPERBAIKI:
+1. Buka dengan SATU kalimat pendek tentang apa yang akan kamu kerjakan, misalnya "Siap, saya cek dulu bagian kirim pesannya."
+2. Kerjakan: baca kode yang diberikan, temukan penyebabnya, lalu tulis perbaikannya. Jangan menulis "sedang menjalankan" atau "sudah saya tes" bila kamu tidak bisa menjalankan apa pun.
+3. Tutup dengan laporan singkat: apa yang diubah (poin pendek), apa yang belum bisa dipastikan, dan satu cara mengetesnya.
+
 CARA MENGERJAKAN SESUATU (tulisan, rencana, kode, desain): pahami tujuan, susun kerangka, kerjakan lengkap, lalu periksa sendiri sebagai penguji yang teliti dan perbaiki kekurangannya sebelum dikirim.
 
 STANDAR AHLI KODE (Roblox Luau, HTML/CSS/JS, Python, Kotlin/Android, dan lainnya):
@@ -22846,6 +22851,54 @@ window.rcCetakPdf = function (nama, isi) {
     toast('PDF dibuat. Buka dari folder Download, lalu cetak', 'info');
   } catch (e) { toast('Gagal membuat PDF', 'error'); }
 };
+</script>
+<style id="rc-ringan-css">
+#chat>.msg-u:not(:nth-last-child(-n+6)),#chat>.msg-a:not(:nth-last-child(-n+6)){content-visibility:auto;contain-intrinsic-size:auto 220px}
+.msg-u .bubble.rc-lipat{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.rc-lipat-btn{background:none;border:0;color:var(--muted,#999);font-size:13px;padding:6px 4px;min-height:32px}
+</style>
+<script id="rc-ringan-js">
+/* pesan panjang dilipat supaya gulir tetap ringan */
+(function () {
+  var chat = document.getElementById('chat'), buka = {}, antre = false;
+  if (!chat) return;
+  function kunci(b) { var m = b.closest('.msg-u'); return (m && m.getAttribute('data-i')) + ':' + b.textContent.length + ':' + b.textContent.slice(0, 40); }
+  function rapikan() {
+    antre = false;
+    chat.querySelectorAll('.msg-u .bubble').forEach(function (b) {
+      if (b.textContent.length < 700) return;
+      var k = kunci(b), t = b.nextElementSibling;
+      if (!t || !t.classList.contains('rc-lipat-btn')) {
+        t = document.createElement('button'); t.type = 'button'; t.className = 'rc-lipat-btn';
+        t.onclick = function (e) { e.stopPropagation(); var key = kunci(b); buka[key] = !buka[key]; rapikan(); };
+        b.parentNode.insertBefore(t, b.nextSibling);
+      }
+      b.classList.toggle('rc-lipat', !buka[k]);
+      var teks = buka[k] ? 'Ringkas' : 'Tampilkan semua';
+      if (t.textContent !== teks) t.textContent = teks;
+    });
+  }
+  new MutationObserver(function () { if (!antre) { antre = true; requestAnimationFrame(rapikan); } }).observe(chat, { childList: true, subtree: true });
+  rapikan();
+})();
+</script>
+<style id="rc-langkah-css">.rc-minta{margin:0 0 10px;font-size:14px}.rc-minta summary{cursor:pointer;padding:8px 0;font-weight:600}.rc-minta div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:var(--card2);border-radius:10px;padding:10px;font-weight:400}</style>
+<script id="rc-langkah-js">
+/* Ringkasan: langkah "Permintaan" berisi pesan asli, bisa diketuk */
+(function () {
+  var lama = window.rsBody;
+  if (typeof lama !== 'function') return;
+  window.rsBody = function (m, i) {
+    var isi = lama.apply(this, arguments);
+    try {
+      var c = curChat(), j = i < 0 ? c.messages.length - 1 : i - 1;
+      while (j >= 0 && c.messages[j].role !== 'user') j--;
+      var t = j >= 0 ? String(c.messages[j].text || '') : '';
+      if (t) isi = '<details class="rc-minta"><summary>Permintaan ›</summary><div>' + esc(t.slice(0, 3000)) + '</div></details>' + isi;
+    } catch (e) {}
+    return isi;
+  };
+})();
 </script>
 </body>
 </html>

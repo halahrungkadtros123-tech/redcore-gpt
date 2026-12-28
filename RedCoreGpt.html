@@ -9621,7 +9621,7 @@ html body input,html body textarea,html body [contenteditable="true"],html body 
   /* ---------- 3. Penampil file / skrip / HTML ---------- */
   var KIND = { html: 'Kode', svg: 'Gambar vektor', md: 'Dokumen', markdown: 'Dokumen', txt: 'Dokumen', json: 'Data', csv: 'Data' };
   var S0 = null, root = null, errShown = false;
-  var PROBE = '<script>(function(){function s(m,l){try{parent.postMessage({rv:1,m:String(m),l:l||0},"*")}catch(e){}}addEventListener("error",function(e){s(e.message,e.lineno)});addEventListener("unhandledrejection",function(e){s("Promise ditolak: "+((e.reason&&e.reason.message)||e.reason))});var n=0;["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){if(n++<200)try{parent.postMessage({rvc:k,m:[].map.call(arguments,String).join(" ").slice(0,500)},"*")}catch(e){}return o.apply(console,arguments)}})})();<\/script>';
+  var PROBE = '<script>(function(){["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){var d={},x={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}};try{Object.defineProperty(window,n,{value:x,configurable:true})}catch(e2){}}});function s(m,l){try{parent.postMessage({rv:1,m:String(m),l:l||0},"*")}catch(e){}}addEventListener("error",function(e){s(e.message,e.lineno)});addEventListener("unhandledrejection",function(e){s("Promise ditolak: "+((e.reason&&e.reason.message)||e.reason))});var n=0;["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){if(n++<200)try{parent.postMessage({rvc:k,m:[].map.call(arguments,String).join(" ").slice(0,500)},"*")}catch(e){}return o.apply(console,arguments)}})})();<\/script>';
   function inject(d) {
     var m = /<head[^>]*>/i.exec(d); if (m) return d.slice(0, m.index + m[0].length) + PROBE + d.slice(m.index + m[0].length);
     m = /<html[^>]*>/i.exec(d); if (m) return d.slice(0, m.index + m[0].length) + PROBE + d.slice(m.index + m[0].length);
@@ -22898,6 +22898,44 @@ window.rcCetakPdf = function (nama, isi) {
     } catch (e) {}
     return isi;
   };
+})();
+</script>
+<style id="rc-pratinjau-bersih">#rv .rv-err{display:none!important}#rv .rv-log{border-top:0!important;box-shadow:none!important}#rv iframe.rv-f{display:block;border:0!important;outline:0}</style>
+<style id="rc-pembuka-css">#chat .rc-pembuka{margin:0 0 10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}#chat .rc-sembunyi{display:none!important}</style>
+<script id="rc-pembuka-js">
+/* susunan jawaban: kalimat pembuka, lalu baris langkah dan file, lalu laporan */
+(function () {
+  var chat = document.getElementById('chat'), antre = false;
+  if (!chat) return;
+  function polos(t) { return String(t || '').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim(); }
+  function pembuka(teks) {
+    var t = String(teks || '').trim(), j = t.search(/\n\s*\n|\n?```/);
+    if (j < 1 || t.indexOf('```') < 0) return '';
+    var a = t.slice(0, j).trim();
+    return a.length <= 300 && !/^(#|```|[-*] |\d+\.)/.test(a) ? polos(a) : '';
+  }
+  function rapikan() {
+    antre = false;
+    chat.querySelectorAll('.msg-a').forEach(function (m) {
+      var teks = '';
+      try {
+        var c = curChat(), i = m.getAttribute('data-i');
+        teks = m.querySelector('.stl.live') || i === null ? LIVE : c.messages[+i] && c.messages[+i].text;
+      } catch (e) {}
+      var a = pembuka(teks); if (!a) return;
+      var kepala = a.slice(0, 30), p = m.querySelector(':scope > .rc-pembuka');
+      if (!p) { p = document.createElement('p'); p.className = 'rc-pembuka'; }
+      if (p.textContent !== a) p.textContent = a;
+      if (m.firstChild !== p) m.insertBefore(p, m.firstChild);
+      m.querySelectorAll('.body > p:first-child, .stl[data-sum] > span').forEach(function (x) {
+        if (polos(x.textContent).indexOf(kepala) !== 0) return;
+        var el = x.tagName === 'SPAN' ? x.parentNode : x;
+        if (!el.classList.contains('rc-sembunyi')) el.classList.add('rc-sembunyi');
+      });
+    });
+  }
+  new MutationObserver(function () { if (!antre) { antre = true; requestAnimationFrame(rapikan); } }).observe(chat, { childList: true, subtree: true, characterData: true });
+  rapikan();
 })();
 </script>
 </body>

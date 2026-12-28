@@ -9247,7 +9247,7 @@ body.rc-kb #rc-jump{display:none}
       var w = v.trim().split(/\s+/).length;
       c.textContent = v.length.toLocaleString('id-ID') + ' karakter · ' + w.toLocaleString('id-ID') + ' kata · ±' + Math.ceil(v.length / 4).toLocaleString('id-ID') + ' token';
     }
-    inp.addEventListener('input', up);
+    inp.addEventListener('input', function () { clearTimeout(c._t); c._t = setTimeout(up, 250); });
     setInterval(up, 1500);
   }
 
@@ -22878,7 +22878,7 @@ window.rcCetakPdf = function (nama, isi) {
       if (t.textContent !== teks) t.textContent = teks;
     });
   }
-  new MutationObserver(function () { if (!antre) { antre = true; requestAnimationFrame(rapikan); } }).observe(chat, { childList: true, subtree: true });
+  new MutationObserver(function () { if (!antre) { antre = true; setTimeout(rapikan, 200); } }).observe(chat, { childList: true, subtree: true });
   rapikan();
 })();
 </script>
@@ -22907,7 +22907,7 @@ window.rcCetakPdf = function (nama, isi) {
 (function () {
   var chat = document.getElementById('chat'), antre = false;
   if (!chat) return;
-  function polos(t) { return String(t || '').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim(); }
+  function polos(t) { return String(t || '').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim().replace(/^[^A-Za-z0-9"(]+/, ''); }
   function pembuka(teks) {
     var t = String(teks || '').trim(), j = t.search(/\n\s*\n|\n?```/);
     if (j < 1 || t.indexOf('```') < 0) return '';
@@ -22922,19 +22922,25 @@ window.rcCetakPdf = function (nama, isi) {
         var c = curChat(), i = m.getAttribute('data-i');
         teks = m.querySelector('.stl.live') || i === null ? LIVE : c.messages[+i] && c.messages[+i].text;
       } catch (e) {}
-      var a = pembuka(teks); if (!a) return;
-      var kepala = a.slice(0, 30), p = m.querySelector(':scope > .rc-pembuka');
+      var kode = String(teks || '').indexOf('```') >= 0, a = pembuka(teks);
+      if (!a && kode) a = 'Siap, saya kerjakan permintaanmu.';
+      if (!a) return;
+      if (kode && !m.querySelector('.stl.live') && /```\s*$/.test(teks) && !m.querySelector(':scope > .rc-tutup')) {
+        var z = document.createElement('p'); z.className = 'rc-pembuka rc-tutup'; z.textContent = 'Selesai. Buka kartu file untuk melihat hasilnya.';
+        var bd = m.querySelector(':scope > .body'); if (bd) bd.after(z);
+      }
+      var kepala = a.slice(0, 30), p = m.querySelector(':scope > .rc-pembuka:not(.rc-tutup)');
       if (!p) { p = document.createElement('p'); p.className = 'rc-pembuka'; }
       if (p.textContent !== a) p.textContent = a;
       if (m.firstChild !== p) m.insertBefore(p, m.firstChild);
-      m.querySelectorAll('.body > p:first-child, .stl[data-sum] > span').forEach(function (x) {
+      m.querySelectorAll('.body > p:first-child, .stl, button:not(.fcard)').forEach(function (x) {
         if (polos(x.textContent).indexOf(kepala) !== 0) return;
-        var el = x.tagName === 'SPAN' ? x.parentNode : x;
+        var el = x;
         if (!el.classList.contains('rc-sembunyi')) el.classList.add('rc-sembunyi');
       });
     });
   }
-  new MutationObserver(function () { if (!antre) { antre = true; requestAnimationFrame(rapikan); } }).observe(chat, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(function () { if (!antre) { antre = true; setTimeout(rapikan, 200); } }).observe(chat, { childList: true, subtree: true, characterData: true });
   rapikan();
 })();
 </script>

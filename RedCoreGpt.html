@@ -12291,9 +12291,20 @@ html body button:active,html body .rs-tool:active,html body .lt-h:active{transfo
     if (html) { f.__off = 1; f.srcdoc = html; } else f.src = url + (url.indexOf('?') < 0 ? '?app=1' : '&app=1');
     var x = document.createElement('button');
     x.type = 'button'; x.textContent = '✕ Tutup';
-    x.style.cssText = 'align-self:flex-end;border:0;background:none;color:#141414;font:600 15px system-ui,sans-serif;padding:12px 16px';
+    x.style.cssText = 'flex:none;margin-left:auto;border:0;background:none;color:#141414;font:600 15px system-ui,sans-serif;padding:12px 16px';
     x.onclick = closeSite;
-    host.appendChild(x); host.appendChild(f); document.body.appendChild(host);
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex';
+    f.addEventListener('load', function () {
+      try {
+        rcSb().auth.getSession().then(function (r) {
+          var u = r && r.data && r.data.session && r.data.session.user;
+          if (u && u.email && f.contentWindow) f.contentWindow.postMessage({ rcEmail: u.email }, SITE);
+        }).catch(function () {});
+      } catch (e) {}
+    });
+    bar.appendChild(x);
+    host.appendChild(bar); host.appendChild(f); document.body.appendChild(host);
     try { history.pushState({ rcSite: 1 }, ''); } catch (e) {}
     if (!html) timer = setTimeout(function () {
       if (loaded) return;

@@ -23470,5 +23470,77 @@ html body:not(#_a):not(#_b):not(#_c) .rz-det pre span.k{color:#c792ea!important}
   };
 })();
 </script>
+<style id="rc-halus-css">
+@keyframes rcMuncul{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes rcNaik{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rcPudar{from{opacity:0}to{opacity:1}}
+html body #rc-pop{transform-origin:top right;animation:rcMuncul .2s cubic-bezier(.2,.8,.2,1)!important}
+html body #rc-bg,html body #rs .rs-dim{animation:rcPudar .2s ease}
+html body #rs .rs-pan{animation:rcNaik .26s cubic-bezier(.2,.8,.2,1)!important}
+html body .rs-step.open .rs-d,html body .sum-in,html body details[open]>:not(summary){animation:rcPudar .28s ease}
+html body .rc-keluar{pointer-events:none!important;opacity:0!important;transition:opacity .16s ease}
+#chat>.msg-a:not(:last-child),#chat>.msg-u:not(:last-child){content-visibility:auto;contain-intrinsic-size:auto 200px}
+html body #rc-rg{animation:rcPudar .2s ease}
+html body #rc-rg>div{animation:rcNaik .26s cubic-bezier(.2,.8,.2,1)}
+html body #rc-rg section div{animation:rcPudar .28s ease}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+</style>
+<script id="rc-halus-js">
+(function () {
+  /* tutup dengan pudar, bukan hilang mendadak */
+  function pudar(ids) {
+    var salin = ids.map(function (i) { var e = document.getElementById(i); return e && e.cloneNode(true); });
+    return function () {
+      salin.forEach(function (c, k) {
+        if (!c || document.getElementById(ids[k])) return;
+        c.removeAttribute('data-live'); document.body.appendChild(c); c.offsetWidth; c.classList.add('rc-keluar');
+        setTimeout(function () { c.remove(); }, 180);
+      });
+    };
+  }
+  ['closeAll', 'closeRingkasan'].forEach(function (n) {
+    var f = window[n]; if (typeof f !== 'function') return;
+    window[n] = function () { var s = pudar(n === 'closeAll' ? ['rc-bg', 'rc-pop'] : ['rs']); var r = f.apply(this, arguments); s(); return r; };
+  });
+  new MutationObserver(function (daftar) {
+    daftar.forEach(function (m) { m.removedNodes.forEach(function (e) {
+      if (e.id !== 'rc-rg' || e.rcPergi) return;
+      var c = e.cloneNode(true); c.rcPergi = 1; document.body.appendChild(c); c.offsetWidth; c.classList.add('rc-keluar');
+      setTimeout(function () { c.rcPergi = 1; c.remove(); }, 180);
+    }); });
+  }).observe(document.body, { childList: true });
+  /* chat lama: 20 hari tanpa pesan baru = hanya baca, 25 hari = dihapus. Chat disematkan aman. */
+  var BACA = 20, HAPUS = 25, HARI = 864e5;
+  function sematan(c) { return (S.pin || []).indexOf(c.id) >= 0; }
+  function umur(c) {
+    var n = (c.messages || []).length;
+    if (!c.akt || c.n !== n) { c.akt = Date.now(); c.n = n; } /* chat yang sudah ada mulai dihitung dari sekarang */
+    return (Date.now() - c.akt) / HARI;
+  }
+  function terkunci(c) { return !!c && !sematan(c) && umur(c) >= BACA; }
+  function sapu() {
+    if (streaming) return;
+    var jumlah = S.chats.length;
+    S.chats = S.chats.filter(function (c) { var u = umur(c); return sematan(c) || u < HAPUS; });
+    if (S.chats.length !== jumlah && !curChat()) S.cur = null;
+    save(); render();
+  }
+  ['sendMessage', 'regen', 'continueGen'].forEach(function (n) {
+    var f = window[n];
+    window[n] = function () {
+      var c = curChat();
+      if (terkunci(c)) { toast('Chat ini sudah ' + BACA + ' hari, hanya bisa dibaca. Sematkan atau mulai chat baru.', 'error'); return Promise.resolve(); }
+      return f.apply(this, arguments);
+    };
+  });
+  var gambar = render, asal = $('inp').placeholder;
+  render = function () {
+    var r = gambar.apply(this, arguments);
+    $('inp').placeholder = terkunci(curChat()) ? 'Chat lama: hanya bisa dibaca' : asal;
+    return r;
+  };
+  window.rcSapu = sapu; setTimeout(sapu, 1500); setInterval(sapu, 36e5);
+})();
+</script>
 </body>
 </html>

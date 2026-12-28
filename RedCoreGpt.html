@@ -3988,11 +3988,13 @@ async function prevPublish() {
   const html = prevCur.lang === 'svg' ? '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;display:grid;place-items:center;min-height:100vh">' + prevCur.code + '</body>' : prevCur.code;
   toast('Menerbitkan...', 'info');
   try {
-    const res = await fetch(PROXY_BASE + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html, token: S.tok || '' }) });
+    const res = RC_PUB_URL
+      ? await fetch(RC_PUB_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + await sbToken() }, body: html })
+      : await fetch(PROXY_BASE + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html, token: S.tok || '' }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.url) { toast(j.error || 'Gagal menerbitkan, coba lagi', 'error'); return; }
     copyText(j.url);
-    showDialog('Link siap', 'Link sudah disalin: ' + j.url + ' (link butuh ±1 menit sampai bisa dibuka).', [['Tutup'], ['Buka', () => { if (window.AndroidBridge && AndroidBridge.openUrl) AndroidBridge.openUrl(j.url); else window.open(j.url, '_blank'); }]]);
+    showDialog('Link siap', 'Link sudah disalin: ' + j.url + (RC_PUB_URL ? '' : ' (link butuh ±1 menit sampai bisa dibuka).'), [['Tutup'], ['Buka', () => { if (window.AndroidBridge && AndroidBridge.openUrl) AndroidBridge.openUrl(j.url); else window.open(j.url, '_blank'); }]]);
   } catch (e) { toast('Gagal terhubung ke server', 'error'); }
 }
 function prevDl() { if (prevCur) download(fileNameFor(prevCur.lang, prevCur.code, 'pratinjau'), prevCur.code); }
@@ -23691,6 +23693,9 @@ if(pb)new MutationObserver(function(){if(!off()&&pb.firstElementChild)pb.animate
   var asli=window.drawLimit; window.drawLimit=function(){asli.apply(this,arguments);paint()};
   setInterval(paint,2000); paint();
 })();
+</script>
+<script id="rc-publikasi">
+var RC_PUB_URL = 'https://redcore-publish.kikoffth.workers.dev';
 </script>
 </body>
 </html>

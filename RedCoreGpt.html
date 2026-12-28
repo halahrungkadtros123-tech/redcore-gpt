@@ -23080,11 +23080,25 @@ html body #settings .kx.rc-ringkas>.sh{display:none!important}
 html body .rcbh-ada>img{visibility:hidden!important}
 html body .bh.rc-nyata>canvas.rcbh{position:absolute!important;left:-30%!important;top:-30%!important;width:160%!important;height:160%!important;display:block!important;pointer-events:none}
 html body #login .rc-hero>i>canvas.rcbh{position:absolute;left:50%;top:50%;width:min(112%,440px)!important;height:auto!important;aspect-ratio:1;transform:translate(-50%,-50%);opacity:1!important;display:block!important;pointer-events:none}
-html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c){position:relative!important;display:inline-block!important;width:48px!important;height:26px!important;flex:0 0 48px!important;overflow:visible!important}
-html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i{display:none!important}
-html body .dots.rcbh-d>canvas.rcbh{position:absolute;left:-6px;top:-17px;width:60px;height:60px;display:block!important;pointer-events:none}
-.rcbh-sig{display:block;width:56px;height:30px;position:relative;margin:4px 0 0 -6px;pointer-events:none}
-.rcbh-sig>canvas{position:absolute;left:-7px;top:-20px;width:70px;height:70px}
+/* bilah kiri dihapus: semua menunya ada di tombol garis dua */
+html body #app>nav.rail.rail.rail{display:none!important}
+html body #app>main.main{padding-left:12px!important}
+html body #settings.rc-hal{left:0!important}
+/* profil + nama di tiap jawaban */
+.rcbh-nama{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px;font-weight:600;color:var(--text)}
+.rcbh-nama>i{position:relative;display:block;width:34px;height:34px;border-radius:50%;background:#000;overflow:hidden;flex:0 0 34px}
+html body .rcbh-nama>i>canvas.rcbh{position:absolute;left:-9px;top:-9px;width:52px!important;height:52px!important;max-width:none!important}
+html body #chat .msg-a.rc-live>.rcbh-nama{display:flex!important}
+/* proses: tiga black hole yang berkumpul lalu berpencar */
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c){position:relative!important;display:inline-block!important;width:84px!important;height:34px!important;flex:0 0 84px!important;overflow:visible!important}
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:nth-child(n){display:block!important;position:absolute!important;left:28px!important;top:3px!important;width:28px!important;height:28px!important;flex:none!important;background:none!important;overflow:visible!important;will-change:transform}
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:nth-child(1){animation:rcbhA 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:nth-child(2){animation:rcbhB 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:nth-child(3){animation:rcbhC 2.4s cubic-bezier(.6,0,.4,1) infinite!important}
+html body .dots.rcbh-d:not(#_a):not(#_b):not(#_c)>i:not(#_d)>canvas.rcbh{display:block!important;position:absolute;left:-6px;top:-6px;width:40px!important;height:40px!important;max-width:none!important}
+@keyframes rcbhA{0%,14%,100%{transform:translate(-27px,0) scale(1)}32%{transform:translate(-18px,7px) scale(.85)}50%{transform:translate(0,-8px) scale(1.15)}68%{transform:translate(18px,7px) scale(.9)}84%{transform:translate(27px,0) scale(1)}}
+@keyframes rcbhB{0%,14%,100%{transform:translate(0,0) scale(.85)}32%{transform:translate(0,-8px) scale(1.15)}50%{transform:translate(18px,7px) scale(.85)}68%{transform:translate(-18px,7px) scale(.85)}84%{transform:translate(-27px,0) scale(1)}}
+@keyframes rcbhC{0%,14%,100%{transform:translate(27px,0) scale(1)}32%{transform:translate(18px,7px) scale(.9)}50%{transform:translate(-18px,7px) scale(.9)}68%{transform:translate(0,-8px) scale(1.15)}84%{transform:translate(0,0) scale(.85)}}
 </style>
 <script id="rc-bh-hidup-js">
 /* Black hole hidup: satu perender WebGL, hasilnya disalin ke semua logo (30 fps, berhenti bila tak terlihat) */
@@ -23153,7 +23167,8 @@ html body .dots.rcbh-d>canvas.rcbh{position:absolute;left:-6px;top:-17px;width:6
     if (ms - akhir < 32) return;
     if (!diam()) jam += Math.min(.05, (ms - akhir) / 1000);
     akhir = ms; render();
-    tampak.forEach(function (c) { if (!c.isConnected) { tampak.delete(c); semua.delete(c); } else salin(c); });
+    semua.forEach(function (c) { if (!c.isConnected) { if (io) io.unobserve(c); tampak.delete(c); semua.delete(c); } });
+    tampak.forEach(salin);
   }
   function mulai() { if (siap && !jalan && tampak.size && !document.hidden) { jalan = true; requestAnimationFrame(bingkai); } }
   function daftar(c) { semua.add(c); if (io) io.observe(c); else tampak.add(c); render(); salin(c); mulai(); }
@@ -23166,17 +23181,17 @@ html body .dots.rcbh-d>canvas.rcbh{position:absolute;left:-6px;top:-17px;width:6
       el.classList.add('rcbh-ada'); kanvas(el);
     });
     document.querySelectorAll('#chat .dots').forEach(function (el) {
-      if (el.querySelector(':scope>canvas.rcbh')) return;
-      el.classList.add('rcbh-d'); kanvas(el);
+      if (el.querySelector('canvas.rcbh')) return;
+      el.classList.add('rcbh-d'); el.querySelectorAll(':scope>i').forEach(kanvas);
     });
-    /* tanda RedCoreGpt di bawah jawaban terakhir */
-    var chat = document.getElementById('chat'); if (!chat) return;
-    var a = chat.querySelectorAll('.msg-a'), last = a[a.length - 1];
-    if (last && (!last.querySelector('.acts') || last.querySelector('.dots'))) last = null;
-    chat.querySelectorAll('.rcbh-sig').forEach(function (s) { if (s.parentNode !== last) s.remove(); });
-    if (last && !last.querySelector(':scope>.rcbh-sig')) {
-      var s = document.createElement('span'); s.className = 'rcbh-sig'; last.appendChild(s); kanvas(s);
-    }
+    document.querySelectorAll('#chat .msg-a').forEach(function (el) {
+      if (el.querySelector(':scope>.rcbh-nama')) return;
+      var n = document.createElement('div'); n.className = 'rcbh-nama';
+      var i = document.createElement('i'); n.appendChild(i); n.appendChild(document.createTextNode('RedCoreGpt'));
+      el.insertBefore(n, el.firstChild); kanvas(i);
+    });
+    var bar = document.querySelector('#app .topbar');
+    if (bar) { var w = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (t.nodeValue.trim() === 'RedCore') t.nodeValue = 'RedCoreGpt'; }
   }
   img.onload = function () {
     siap = pasangGL(); if (!siap) return;

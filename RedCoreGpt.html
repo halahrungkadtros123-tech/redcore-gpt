@@ -145,6 +145,7 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
       /* campur semua warna latar di tepi atas, termasuk menu dan lapisan gelap */
       var rgb = [12, 12, 12], els = document.elementsFromPoint(8, 1).reverse();
       for (var i = 0; i < els.length; i++) {
+        if (/^(IFRAME|VIDEO|CANVAS)$/.test(els[i].tagName)) { rgb = [0, 0, 0]; continue; } /* isi pratinjau tidak terbaca: pakai hitam, jangan putih */
         var st = getComputedStyle(els[i]), m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(st.backgroundColor || '');
         if (!m) continue;
         var al = (m[4] === undefined ? 1 : +m[4]) * +st.opacity;
@@ -8010,9 +8011,29 @@ html body #dlg .dbtns button.pri,html body dialog button.pri{background:var(--ac
     }
     requestAnimationFrame(function () { ota.classList.add('on'); });
   }
+  /* muat ulang sendiri begitu aman: tidak memutus jawaban AI, panggilan, bacaan, atau ketikan */
+  var menunggu = 0, sentuh = Date.now();
+  ['touchstart', 'keydown', 'scroll'].forEach(function (n) { document.addEventListener(n, function () { sentuh = Date.now(); }, { capture: true, passive: true }); });
+  function aman() {
+    try {
+      var att = g('attachments');
+      return !g('streaming') && !g('call') && !(window.rcSedangBaca && window.rcSedangBaca()) &&
+        !(($('inp') || {}).value || '').trim() && !(att && att.length);
+    } catch (e) { return false; }
+  }
+  function coba() {
+    if (!menunggu) return;
+    /* di layar mana pun: muat ulang setelah 10 detik tidak disentuh */
+    if (aman() && (document.hidden || window.rcIdle() || Date.now() - sentuh > 10000)) { persist(); location.reload(); }
+  }
+  function tungguAman() {
+    if (menunggu) return;
+    menunggu = setInterval(coba, 5000);
+    document.addEventListener('visibilitychange', function () { setTimeout(coba, 1500); });
+  }
   window.rcOtaReady = function () {
     persist();
-    if (window.rcIdle()) location.reload(); else showOta();
+    if (window.rcIdle()) location.reload(); else tungguAman();
   };
 
   /* ---------------------------------------------------------------
@@ -21780,7 +21801,7 @@ html body #rk .rz-pan.rz-det{height:auto!important;max-height:62vh}
       if (e === s || e === h || e === document.body) return;
       var r = e.getBoundingClientRect(), laci = e.id === 'rcm';
       if (r.height < H * 0.85 || (!laci && r.width < innerWidth * 0.95)) return;
-      var c = rgba(getComputedStyle(e).backgroundColor), o = 1, n = e;
+      var c = e.tagName === 'IFRAME' ? [0, 0, 0, 1] : rgba(getComputedStyle(e).backgroundColor), o = 1, n = e;
       while (n && n !== h) { o *= +getComputedStyle(n).opacity; n = n.parentElement; }
       if (c && c[3] * o > 0) out = campur(out, c, c[3] * o);
     });
@@ -21791,7 +21812,7 @@ html body #rk .rz-pan.rz-det{height:auto!important;max-height:62vh}
   }
   function samakan() {
     var t = parseFloat(h.style.getPropertyValue('--rc-top')) || 0;
-    if (!h.classList.contains('rc-edge') || !t || document.fullscreenElement || document.body.classList.contains('rcm-on')) { s.style.display = 'none'; return; }
+    if (!h.classList.contains('rc-edge') || !t || document.fullscreenElement || document.body.classList.contains('rcm-on') || document.querySelector('#rv.rv-full,#prev-ov.full')) { s.style.display = 'none'; return; }
     var y = t + 2, kanan = warna(innerWidth - 20, y), bg = kanan, d = document.getElementById('rcm');
     if (d) {
       var r = d.getBoundingClientRect();
@@ -22345,6 +22366,7 @@ html.rc-ganti *,html.rc-ganti *::before,html.rc-ganti *::after{transition:none!i
   speakMsg.__rc65 = 1;
   window.rcBacaTeks = function (t) { baca('blok', t, t); };
   window.rcBacaStop = selesai;
+  window.rcSedangBaca = function () { return !!P; };
 
   var oCtl = window.rcReadCtl;
   window.rcReadCtl = function (cmd) {
@@ -24461,5 +24483,38 @@ html body #rc-ib .rc-menu button:nth-of-type(2)::before{content:"";position:abso
 html[data-m="light"] body #rc-ib .rc-menu,html[data-m="light"] body #rc-pop{background:#fff!important;color:#141414!important;border-color:#0000001a!important}
 html[data-m="light"] body #rc-ib .rc-menu button{color:#141414!important}
 </style>
+<style id="rc-penuh">
+html body #prev-ov.full{top:0!important;padding:0!important;background:#000!important;border-radius:0!important}
+html.rc-edge body #prev-ov.full{top:calc(0px - var(--rc-top))!important}
+</style>
+<script id="rc-penuh-semua">(function(){
+  /* APK layar penuh: setiap lapisan seukuran layar ditarik sampai belakang status bar */
+  function rapikan(){
+    var H=document.documentElement; if(!H.classList.contains('rc-edge')) return;
+    var t=parseFloat(H.style.getPropertyValue('--rc-top'))||0; if(!t) return;
+    var els=document.querySelectorAll('body > *, body > * > *, body > * > * > *');
+    for(var i=0;i<els.length;i++){
+      var el=els[i]; if(el.dataset.penuh||el.id==='rv'||el.id==='prev-ov'||el.id==='rc-strip') continue;
+      var s=getComputedStyle(el); if(s.position!=='fixed'||s.display==='none') continue;
+      var r=el.getBoundingClientRect();
+      if(Math.abs(r.top-t)>2||r.width<innerWidth*.95||r.height<(innerHeight-t)*.9) continue;
+      var atas=parseFloat(s.paddingTop)||0;
+      el.dataset.penuh='1';
+      el.style.setProperty('box-sizing','border-box','important');
+      el.style.setProperty('top',(-t)+'px','important');
+      el.style.setProperty('padding-top',(atas+t)+'px','important');
+    }
+  }
+  var w=0; function nanti(){ if(!w) w=setTimeout(function(){w=0;rapikan();},60); }
+  new MutationObserver(nanti).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  document.addEventListener('transitionend',nanti,true);
+  [0,400,1500,3500].forEach(function(n){setTimeout(rapikan,n);});
+})();</script>
+<style id="rc-pratinjau-penuh">
+html body #rv.rv-full{top:0!important;padding:0!important;background:#000!important}
+html.rc-edge body #rv.rv-full{top:calc(0px - var(--rc-top))!important}
+html body #rv.rv-full .rv-h{top:var(--rc-top,0px)!important;background:transparent!important}
+</style>
+<style id="rc-tanpa-strip">html #rc-strip{display:none!important}</style>
 </body>
 </html>

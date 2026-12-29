@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 49,
+  "version": 50,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -75,7 +75,7 @@
   },
   "app": {
     "version": "4.7.1",
-    "build": 110,
+    "build": 111,
     "releasedAt": "29 Desember 2026",
     "sizeMb": 10.2
   },

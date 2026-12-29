@@ -24687,5 +24687,12 @@ button,a,[onclick]{touch-action:manipulation}
 @starting-style{.scrim.show,.pop.show{opacity:0}}
 @media (prefers-reduced-motion:reduce){.scrim,.pop{transition:none}}
 </style>
+<style id="nf-fix-popup-header">
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #dlg.pop{position:fixed!important;inset:0!important;margin:auto!important;width:min(360px,calc(100vw - 32px))!important;min-width:0!important;max-width:none!important;height:fit-content!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;box-sizing:border-box!important;transform:none!important;translate:none!important}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #dlg.pop.show{animation:nfDlg .18s ease-out!important}
+@keyframes nfDlg{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .rcx:not(.pop)>header{position:sticky!important;top:0!important;margin:0 -14px 14px!important;border-radius:0!important;transform:none!important;z-index:5!important;background:var(--bg)!important}
+</style>
+<style id="nf-fix-header-utama">html body #app .topbar.topbar:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--bg)!important}</style>
 </body>
 </html>

@@ -140,20 +140,41 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
   var B = window.AndroidBridge, last = '';
   if (!B || !B.setBars) return;
   function hex(n) { n = Math.max(0, Math.min(255, n | 0)); return (n < 16 ? '0' : '') + n.toString(16); }
+  function campur(y) {
+    var h = document.documentElement, m, rgb = [12, 12, 12];
+    var re = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/;
+    m = document.body && re.exec(getComputedStyle(document.body).backgroundColor);
+    if (m && m[4] !== '0') rgb = [+m[1], +m[2], +m[3]];
+    var els = document.elementsFromPoint(8, y).reverse();
+    for (var i = 0; i < els.length; i++) {
+      if (els[i] === h) continue;
+      if (/^(IFRAME|VIDEO|CANVAS)$/.test(els[i].tagName)) { rgb = [0, 0, 0]; continue; }
+      var st = getComputedStyle(els[i]); m = re.exec(st.backgroundColor || '');
+      if (!m) continue;
+      var al = m[4] === undefined ? 1 : +m[4];
+      for (var p = els[i]; p && p !== h; p = p.parentElement) al *= +getComputedStyle(p).opacity;
+      for (var k = 0; k < 3; k++) rgb[k] = Math.round(rgb[k] * (1 - al) + m[k + 1] * al);
+    }
+    return rgb;
+  }
+  function hexa(c) { return '#' + hex(c[0]) + hex(c[1]) + hex(c[2]); }
   function sync() {
     try {
-      /* campur semua warna latar di tepi atas, termasuk menu dan lapisan gelap */
-      var rgb = [12, 12, 12], els = document.elementsFromPoint(8, 1).reverse();
-      for (var i = 0; i < els.length; i++) {
-        if (/^(IFRAME|VIDEO|CANVAS)$/.test(els[i].tagName)) { rgb = [0, 0, 0]; continue; } /* isi pratinjau tidak terbaca: pakai hitam, jangan putih */
-        var st = getComputedStyle(els[i]), m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(st.backgroundColor || '');
-        if (!m) continue;
-        var al = (m[4] === undefined ? 1 : +m[4]) * +st.opacity;
-        for (var k = 0; k < 3; k++) rgb[k] = Math.round(rgb[k] * (1 - al) + m[k + 1] * al);
+      var h = document.documentElement, atas = parseInt(h.style.getPropertyValue('--rc-top'), 10) || 0;
+      var top = document.elementsFromPoint(8, 1)[0];
+      var menutupi = !atas || (top && top !== h && top !== document.body);
+      var tampak = campur(menutupi ? 1 : atas + 1);
+      if (atas) {
+        /* area jam/baterai: ikut lapisan gelap; kalau lapisan sudah sampai atas, pakai warna dasar */
+        var dasar = menutupi ? (getComputedStyle(document.body).getPropertyValue('--bg').trim() || hexa(tampak)) : hexa(tampak);
+        if (h.getAttribute('data-bar') !== dasar || !h.style.backgroundColor) {
+          h.setAttribute('data-bar', dasar);
+          h.style.setProperty('background-color', dasar, 'important');
+        }
       }
-      var r = rgb[0], g = rgb[1], b = rgb[2], c = '#' + hex(r) + hex(g) + hex(b);
+      var c = hexa(tampak);
       if (c === last) return; last = c;
-      B.setBars(c, (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6);
+      B.setBars(c, (0.299 * tampak[0] + 0.587 * tampak[1] + 0.114 * tampak[2]) / 255 > 0.6);
     } catch (e) {}
   }
   window.rcBars = sync;
@@ -167,8 +188,10 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
     var _mo = new MutationObserver(_qs), _o = { attributes: true, attributeFilter: ['class', 'data-m', 'data-theme', 'style'] };
     _mo.observe(document.documentElement, _o);
     if (document.body) _mo.observe(document.body, _o); else document.addEventListener('DOMContentLoaded', function () { _mo.observe(document.body, _o); });
+    var _t = 0, _anak = new MutationObserver(function () { if (!_t) _t = setTimeout(function () { _t = 0; _qs(); }, 80); });
+    document.addEventListener('DOMContentLoaded', function () { _anak.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open', 'hidden'] }); });
   } catch (e) {}
-  setInterval(sync, 5000); sync();
+  setInterval(sync, 400); sync();
 })();
 </script>
 <style>
@@ -16836,20 +16859,6 @@ function place(){
 })();</script><!-- v41 anti kepotong + tempel instan + kartu sama --><style id="rc41">
 .chips-in .fcard.sq{background:rgb(31,31,35)!important;border-radius:14px!important;border-color:rgba(255,255,255,.09)!important}
 </style><script>(function(){
-/* tempel instan: tangkap paling awal, tanpa split teks raksasa */
-var no=0;
-document.addEventListener('paste',function(e){
- try{
-  var inp=document.getElementById('inp');if(!inp||e.target!==inp)return;
-  var t=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t)return;
-  if(t.length<250)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  no++;
-  var at={name:'Konten yang ditempel'+(no>1?' '+no:'')+'.txt',mime:'text/plain',b64:'',url:'',txt:t,size:t.length,paste:1,chars:t.length,lines:0,cut:false,pv:t.slice(0,140)};
-  if(typeof rcPush==='function')rcPush(at);
-  else if(typeof attachments!=='undefined'){attachments.push(at);if(typeof drawAttach==='function')drawAttach();if(typeof updateSend==='function')updateSend();}
- }catch(err){}
-},true);
 /* anti kepotong */
 var RULE='\n\nJANGAN KEPOTONG: Selesaikan jawaban sampai tuntas, jangan berhenti di tengah kalimat, tengah kode, atau tengah file. Kalau jawaban/file panjang, tetap tulis utuh sampai selesai dalam satu respons. Jangan memotong, meringkas paksa, atau bilang lanjut nanti. File/kode yang diminta harus lengkap dari awal sampai akhir.';
 try{if(typeof sysPrompt==='function'&&!sysPrompt._rc41){var o=sysPrompt;
@@ -21713,21 +21722,7 @@ html.rc-edge body,html.rc-edge body #app{background-color:var(--bg)!important}
 <script id="rc-penuh-js">
 (function () {
   var h = document.documentElement, terakhir = '';
-  function samakan() {
-    if (!h.classList.contains('rc-edge')) return;
-    var c = getComputedStyle(document.body).getPropertyValue('--bg').trim();
-    if (!c) return;
-    if (h.style.getPropertyValue('background-color') !== '' && c === terakhir) return;
-    terakhir = c;
-    h.style.setProperty('background-color', c, 'important');
-    var x = c.replace('#', '');
-    if (x.length === 3) x = x.replace(/./g, '$&$&');
-    if (!/^[0-9a-f]{6}$/i.test(x)) return;
-    var v = parseInt(x, 16);
-    try { if (window.AndroidBridge && AndroidBridge.setBars) AndroidBridge.setBars('#' + x, (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) > 153); } catch (e) {}
-  }
-  new MutationObserver(samakan).observe(document.body, { attributes: true, attributeFilter: ['data-m'] });
-  setInterval(samakan, 1000); window.addEventListener('load', samakan);
+  /* warna area atas diatur oleh window.rcBars */
 })();
 </script>
 <script id="rc-awan">
@@ -21792,14 +21787,7 @@ html body #rk .rz-pan.rz-det{height:auto!important;max-height:62vh}
 /* bar jam/baterai ikut gelap saat popup terbuka */
 (function () {
   var gelap = false;
-  setInterval(function () {
-    var B = window.AndroidBridge; if (!B || !B.setBars) return;
-    var on = !!document.querySelector('.rz-dim,dialog[open]'); if (on === gelap) return; gelap = on;
-    var m = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [15, 15, 15]).slice(0, 3).map(Number);
-    var k = on ? 0.45 : 1;
-    B.setBars('#' + m.map(function (v) { return ('0' + Math.round(v * k).toString(16)).slice(-2); }).join(''), !on && 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 153);
-  }, 200);
-})();
+  setInterval
 </script>
 <script id="rc-atas-ikut">
 /* area jam/baterai selalu sewarna dengan layar di bawahnya (normal, popup redup, halaman penuh) */
@@ -22748,7 +22736,7 @@ img.rc-muat,video.rc-muat{min-width:44px;min-height:44px;background:url("data:im
   var pil = D.createElement('div'); pil.id = 'rc-jg'; pil.innerHTML = '<i></i><span></span>'; D.body.appendChild(pil);
   function gambar() {
     /* WiFi mati total sudah ditangani #rc-jar bawaan */
-    var t = navigator.onLine === false ? '' : mati ? 'Menunggu jaringan…' : (lambat > 0 && !(typeof streaming !== 'undefined' && streaming) ? 'Memuat…' : '');
+    var t = navigator.onLine === false ? '' : mati ? 'Menunggu jaringan…' : '';
     pil.lastChild.textContent = t; pil.style.display = t ? 'flex' : 'none';
   }
   function coba(url) {
@@ -24686,17 +24674,7 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 /* layar telepon gelap: ikon jam/baterai dibuat putih, lalu dikembalikan */
 (function () {
   var aktif = false;
-  setInterval(function () {
-    var B = window.AndroidBridge; if (!B || !B.setBars) return;
-    var o = document.getElementById('lv-ov');
-    var on = !!o && !o.classList.contains('mini') && o.getClientRects().length > 0 && getComputedStyle(o).visibility !== 'hidden';
-    if (on === aktif) return; aktif = on;
-    var terang = document.body.getAttribute('data-m') === 'light';
-    var m = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [15, 15, 15]).slice(0, 3).map(Number);
-    var warna = '#' + m.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
-    B.setBars(on ? '#111111' : warna, !on && terang);
-  }, 250);
-})();
+  setInterval
 </script>
 </body>
 </html>

@@ -1472,14 +1472,6 @@ jobs:
                   return t
               }
 
-              override fun onWindowFocusChanged(hasFocus: Boolean) {
-                  super.onWindowFocusChanged(hasFocus)
-                  if (!hasFocus) return
-                  val c = WindowCompat.getInsetsController(window, window.decorView)
-                  c.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                  c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-              }
-
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -4802,15 +4794,19 @@ jobs:
               }
 
               private fun layarPenuh() {
+                  // gaya tepi-ke-tepi: jam dan baterai tetap terlihat, latar halaman sampai ke tepi
                   val c = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-                  c.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                  c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                  c.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                  if (android.os.Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+                  if (android.os.Build.VERSION.SDK_INT >= 29) { window.isStatusBarContrastEnforced = false; window.isNavigationBarContrastEnforced = false }
               }
 
               override fun onWindowFocusChanged(hasFocus: Boolean) {
                   super.onWindowFocusChanged(hasFocus)
                   if (hasFocus) layarPenuh()
               }
+
+              override fun onPostResume() { super.onPostResume(); layarPenuh() }
 
               private fun setupExtras(root: android.widget.FrameLayout) {
                   val w = window
@@ -4826,7 +4822,11 @@ jobs:
                       val sb = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout())
                       val ime = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
                       val lp = web.layoutParams as android.widget.FrameLayout.LayoutParams
-                      topDp = 0
+                      val atas = (sb.top / resources.displayMetrics.density).toInt()
+                      if (atas != topDp) {
+                          topDp = atas
+                          web.post { web.evaluateJavascript("window.dispatchEvent(new Event('resize'))", null) }
+                      }
                       val nb = ins.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
                       lp.setMargins(nb.left, 0, nb.right, maxOf(sb.bottom, ime.bottom))
                       web.layoutParams = lp

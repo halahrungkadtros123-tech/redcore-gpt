@@ -15292,7 +15292,7 @@ setInterval(function(){
 },15000);
 function draw(){
  var o=document.getElementById('rc-ib'); if(!o){o=document.createElement('div');o.id='rc-ib';document.body.appendChild(o)}
- var h='<div><button data-a="x">← Kembali</button><h2>Pengingat ibadah</h2><label>Agama<select data-a="ag"><option value="">Pilih</option>'+Object.keys(AGAMA).map(function(k){return '<option value="'+k+'"'+(C.agama===k?' selected':'')+'>'+AGAMA[k][0]+'</option>'}).join('')+'</select></label><label>Aktifkan<input type="checkbox" data-a="on"'+(C.on?' checked':'')+'></label>';
+ var h='<div><button data-a="x" aria-label="Kembali">←</button><h2>Pengingat ibadah</h2><label>Agama<select data-a="ag"><option value="">Pilih</option>'+Object.keys(AGAMA).map(function(k){return '<option value="'+k+'"'+(C.agama===k?' selected':'')+'>'+AGAMA[k][0]+'</option>'}).join('')+'</select></label><label>Aktifkan<input type="checkbox" data-a="on"'+(C.on?' checked':'')+'></label>';
  if(C.agama==='islam') h+='<label>Lokasi<button data-a="loc">'+(C.lat==null?'Deteksi lokasi':'Perbarui')+'</button></label><label>Tes suara<button data-a="tes">Putar</button></label><label>Hentikan<button data-a="stop">Stop</button></label>';
  jadwal().forEach(function(x){h+='<label>'+x[0]+(C.agama==='islam'?'<b>'+x[1]+'</b>':'<input type="time" data-j="'+x[0]+'" value="'+x[1]+'">')+'</label>'});
  o.innerHTML=h+'<p style="font-size:13px;color:var(--text2)">Azan dibacakan otomatis oleh suara HP. Bunyi saat aplikasi ditutup perlu APK terbaru.</p></div>';
@@ -15301,7 +15301,13 @@ window.rcIbadah=function(){draw()};
 var draw0=draw;
 draw=function(){draw0();var o=document.getElementById('rc-ib'),box=o.firstChild,k=C.kerja||{};
  var w=document.createElement('div');w.innerHTML=jamSVG()+'<label>Pengingat aktif<input type="checkbox" data-k="aktif"'+(C.on?' checked':'')+'></label><label>Jam kerja<input type="checkbox" data-k="on"'+(k.on?' checked':'')+'></label>'+(k.on?[['a','Masuk','08:00'],['b','Istirahat','12:00'],['c','Pulang','17:00']].map(function(x){return '<label>'+x[1]+'<input type="time" data-k="'+x[0]+'" value="'+(k[x[0]]||x[2])+'"></label>'}).join('')+'<label>Sabtu masuk<input type="checkbox" data-k="sabtu"'+(k.sabtu?' checked':'')+'></label>':'');
- box.insertBefore(w,box.children[2]||null);detik()};
+ box.insertBefore(w,box.children[2]||null);detik();
+ /* pilihan agama: tombol bulat, tanpa daftar yang menutupi layar */
+ var sel=box.querySelector('select[data-a="ag"]');if(!sel)return;
+ var baris=document.createElement('div');baris.className='rc-agama';
+ [].slice.call(sel.options,1).forEach(function(op){var t=document.createElement('button');t.type='button';t.textContent=op.textContent;if(op.selected)t.className='on';
+  t.onclick=function(){sel.value=op.value;sel.dispatchEvent(new Event('change',{bubbles:true}))};baris.appendChild(t)});
+ sel.style.display='none';sel.parentNode.style.flexWrap='wrap';sel.parentNode.appendChild(baris)};
 function jamSVG(){var s='<svg id="rc-jam" viewBox="-110 -110 220 220" style="display:block;width:230px;max-width:80%;margin:12px auto" role="img" aria-label="Jam analog"><defs><radialGradient id="rcf"><stop offset="0.7" stop-color="#fdfcf8"/><stop offset="1" stop-color="#d9d6cc"/></radialGradient><linearGradient id="rcb" x2="1" y2="1"><stop stop-color="#f4f4f4"/><stop offset=".5" stop-color="#6d7075"/><stop offset="1" stop-color="#d8dadd"/></linearGradient></defs><circle r="108" fill="url(#rcb)"/><circle r="98" fill="url(#rcf)" stroke="#55585d"/>';
  for(var i=0;i<60;i++)s+='<line y1="-94" y2="'+(i%5?-90:-84)+'" stroke="#222" stroke-width="'+(i%5?1:3)+'" transform="rotate('+i*6+')"/>';
  for(i=1;i<=12;i++){var a=i*Math.PI/6;s+='<text x="'+72*Math.sin(a)+'" y="'+(-72*Math.cos(a)+6)+'" text-anchor="middle" font-size="17" font-family="serif" fill="#1b1b1b">'+i+'</text>'}
@@ -24402,12 +24408,17 @@ Aktif|Aktif|Urip|Hurung|On|مفعّل|开启|オン|켜짐|चालू|เป�
 })();
 </script>
 <style id="rc-lengkung">html body #settings,html body .rcx{border-radius:28px!important;overflow-x:hidden}
-html body .drawer{border-radius:28px!important}</style>
+html body .drawer{border-radius:28px!important}
+html body #rc-ib{border-radius:28px!important}
+html body #rc-ib button[data-a="x"]{width:46px!important;height:46px!important;min-width:46px;padding:0!important;border-radius:50%!important;font-size:22px;display:flex;align-items:center;justify-content:center}
+#rc-ib .rc-agama{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:10px}
+html body #rc-ib .rc-agama button{border-radius:999px!important;padding:9px 16px!important;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit}
+html body #rc-ib .rc-agama button.on{background:var(--text);color:var(--bg)}</style>
 <script id="rc-geser-tutup">(function(){
   var p = null, x = 0, y = 0, dx = 0;
   document.addEventListener('touchstart', function (e) {
     p = null; dx = 0;
-    var t = e.target, el = t.closest && t.closest('#settings.show,.rcx');
+    var t = e.target, el = t.closest && t.closest('#settings.show,.rcx,#rc-ib');
     if (!el || e.touches.length > 1 || t.closest('input,textarea,pre,table')) return;
     p = el; x = e.touches[0].clientX; y = e.touches[0].clientY;
   }, { passive: true });
@@ -24421,7 +24432,7 @@ html body .drawer{border-radius:28px!important}</style>
   function selesai(e) {
     if (!p) return;
     var el = p; p = null; el.style.transition = ''; el.style.translate = '';
-    if (e.type === 'touchend' && Math.abs(dx) > 100) { if (el.id === 'settings') closeSettings(); else if (window.rcBack) window.rcBack(); }
+    if (e.type === 'touchend' && Math.abs(dx) > 100) { if (el.id === 'settings') closeSettings(); else if (el.id === 'rc-ib') { var k = el.querySelector('[data-a="x"]'); if (k) k.click(); } else if (window.rcBack) window.rcBack(); }
   }
   document.addEventListener('touchend', selesai); document.addEventListener('touchcancel', selesai);
 })();</script>

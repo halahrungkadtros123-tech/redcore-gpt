@@ -995,7 +995,8 @@ html body #rc-ib input[type=checkbox]:checked::after{left:22px}
   <button class="dr-new dr-m" onclick="closeAll();railGo('proj')">Proyek</button>
   <button class="dr-new dr-m" onclick="closeAll();railGo('code')">Kode</button>
   <button class="dr-new dr-m" onclick="closeAll();railGo('art')">Artefak</button>
-  <button class="dr-new" onclick="detailApp()">Detail aplikasi</button>
+  <button class="dr-new" onclick="closeAll();nfx('plug')">Plugin</button>
+  <button class="dr-new" onclick="closeAll();nfx('kom')">Komunitas</button>
   <div class="dr-lbl">Terbaru</div>
   <div class="dr-list" id="dr-list"></div>
   <div class="dr-foot"><div class="avatar" id="dr-av">H</div><span id="dr-name">Hm</span><small id="dr-plan">Free</small></div>
@@ -9166,7 +9167,7 @@ html body .composer:focus-within{border:0!important;box-shadow:none!important}
     const r = osh.apply(this, arguments);
     if (!setPage) {
       const gs = Array.from(document.querySelectorAll('#settings .sgrp')), tg = gs.find(function (g) { return /Tampilan/.test(g.textContent); });
-      if (tg && !sel1('#rc23-rows')) tg.insertAdjacentHTML('beforebegin', '<div class="sgrp" id="rc23-rows">' + row(I.svc, 'Pusat Chat', '', "showSettings('chats')") + row(I.bag, 'Proyek', String((S.projects || []).length || ''), "showSettings('proyek')") + row(I.card, 'Data &amp; Tampilan', '', "showSettings('data')") + '</div>');
+      if (tg && !sel1('#rc23-rows')) tg.insertAdjacentHTML('beforebegin', '<div class="sgrp" id="rc23-rows">' + row(I.bag, 'Proyek', String((S.projects || []).length || ''), "showSettings('proyek')") + row(I.card, 'Data &amp; Tampilan', '', "showSettings('data')") + '</div>');
     }
     return r;
   };
@@ -9177,7 +9178,7 @@ html body .composer:focus-within{border:0!important;box-shadow:none!important}
   let wasWide = window.innerWidth >= 1100;
   window.addEventListener('resize', function () { const w = window.innerWidth >= 1100; if (w !== wasWide) { wasWide = w; applyPrefs(); } });
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); showSettings('chats'); setTimeout(function () { const i = $('cx-q'); if (i) i.focus(); }, 60); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); closeAll(); setTimeout(function () { const i = $('cx-q'); if (i) i.focus(); }, 60); }
     else if (e.key === 'Escape' && $('cx') && CX.pick) { CX.pick = false; CX.sel.clear(); cxDraw(); }
   });
   applyPrefs();
@@ -9500,7 +9501,7 @@ body.rc-kb #rc-jump{display:none}
         if (!n || !x) { say('Isi nama dan prompt dulu', 'error'); return; }
         PL.unshift({ n: n.slice(0, 40), t: x.slice(0, 2000) + '\n\n' }); saveL(); build(); say('Prompt tersimpan', 'info');
       }
-      else if (a === 'find') { if (typeof closeAll === 'function') closeAll(); if (typeof showSettings === 'function') { showSettings('chats'); setTimeout(function () { var i2 = q('cx-q'); if (i2) i2.focus(); }, 80); } }
+      else if (a === 'find') { if (typeof closeAll === 'function') closeAll(); if (typeof showSettings === 'function') { closeAll(); setTimeout(function () { var i2 = q('cx-q'); if (i2) i2.focus(); }, 80); } }
       else if (a === 'copy') { copyLast(); }
       else if (a === 'new') { if (typeof closeAll === 'function') closeAll(); if (typeof newChat === 'function') newChat(); }
     }
@@ -17901,7 +17902,7 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
       head.innerHTML = hb('semua', 'x', 'bulat', 'Tutup') + '<span class="jd">' + f[1] + '</span>' + hb('filter', f[2], 'biru', 'Saring');
     } else head.innerHTML = '<span>NeuralFlabe</span>' + hb('notif', 'bell', 'nt', 'Notifikasi') + hb('cari', 'search', '', 'Cari');
     if (!view) {
-      h += row('chat', 'chat', 'Chat') + row('proj', 'proj', 'Proyek') + '<button type="button" class="r" data-a="code">' + I.code + '<span>Code</span></button>' + row('lib', 'lib', 'Artefak') +
+      h += row('chat', 'chat', 'Chat') + row('lib', 'lib', 'Pustaka Saya') + '<button type="button" class="r" onclick="event.stopPropagation();nfx(\'plug\')">' + I.plug + '<span>Plugin</span></button><button type="button" class="r" onclick="event.stopPropagation();nfx(\'kom\')">' + ic('chat') + '<span>Komunitas</span></button>' + row('proj', 'proj', 'Proyek') + '<button type="button" class="r" data-a="code">' + I.code + '<span>Code</span></button>' +
         '<button type="button" class="r" data-a="conn">' + I.plug + '<span>Konektor</span></button><button type="button" class="r" data-a="jam">' + I.clock + '<span>Jam dan pengingat</span></button>' +
         '<hr><div class="tb"><span>Terbaru</span>' + (sel ? '' : hb('filter', 'filt', '', 'Saring obrolan')) + '</div>';
     }
@@ -18090,7 +18091,7 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
     if (a === 'hapus') { hapus(); return; }
     close();
     if (a === 'new') newChat();
-    else if (a === 'chat') showSettings('chats');
+    else if (a === 'chat') closeAll();
     else if (a === 'lib') openArtifacts();
     else if (a === 'code') railGo('code');
     else if (a === 'jam' && window.rcIbadah) rcIbadah();
@@ -24784,5 +24785,35 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
   jadwal();
 })();
 </script>
+<style id="nf-fix-frame">
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #settings textarea{padding-left:6px!important;padding-right:6px!important;text-indent:0!important;letter-spacing:normal!important}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #dlg#dlg.pop{inset:auto!important;top:50%!important;left:50%!important;margin:0!important;height:auto!important;max-height:calc(100% - 32px)!important;transform:translate(-50%,-50%)!important}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #settings .sh{box-shadow:0 -120px 0 0 var(--bg),0 0 0 0 var(--bg)!important}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #settings textarea,html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #settings input{scroll-margin-top:calc(var(--rc-top,0px) + 100px)}
+</style>
+<style>#nfx{position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--text,#eee);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 32px}
+#nfx header{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 0;flex-wrap:wrap}
+#nfx button{font:inherit;color:inherit;background:var(--card,#222);border:0;border-radius:14px;padding:10px 14px}
+#nfx .on{background:#8884}#nfx .it{display:flex;gap:12px;width:100%;text-align:left;margin:8px 0;align-items:center}
+#nfx .it i{font-style:normal;font-weight:700;width:36px;text-align:center}#nfx small{display:block;opacity:.6}
+#nfx .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nfx .g button{aspect-ratio:3/4;display:flex;align-items:flex-end;text-align:left;font-size:13px}</style>
+<script>(function(){
+var P=[['GitHub','Triage PR, issue, dan CI','Alat Pengembang'],['Supabase','Kelola dan kueri database','Alat Pengembang'],['Notion','Dokumen, tugas, database','Produktivitas']];
+var K=[['Word Documents','Buat dan edit dokumen Word','Bantu saya membuat dokumen Word tentang '],['Excel Spreadsheets','Spreadsheet dan rumus','Buatkan tabel Excel untuk '],['PDF Editor','Buat dan isi PDF','Bantu saya menyusun PDF tentang '],['Data Visualization','Data jadi grafik','Buatkan grafik dari data ini: ']];
+var C=[['Gambar','Foto studio tema Natal'],['Gambar','Karakter chibi 3D'],['Gambar','Boneka rajut lucu'],['Video','Video pendek hujan di kota'],['Pengembangan web','Landing page toko kopi'],['Pengembangan web','Game ular sederhana']];
+var tab,det,cat='Unggulan',box;
+function el(t,h,f,c){var e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=function(v){v.stopPropagation();f()};if(c)e.className=c;return e}
+function shut(){box.remove();box=null}
+function use(t){shut();var m=document.getElementById('rcm');document.body.classList.remove('rcm-on');if(window.closeAll)closeAll();var i=document.getElementById('inp');i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}
+function item(n,d,f){return el('button','<i>'+n[0]+'</i><span>'+n+'<small>'+d+'</small></span>',f,'it')}
+function draw(){box.innerHTML='';var h=el('header','');box.appendChild(h);box.scrollTop=0;
+h.appendChild(el('button','‹',function(){if(det){det=null;draw()}else shut()}));
+if(tab==='kom'){h.appendChild(el('b','Komunitas'));var r=el('header','');['Unggulan','Gambar','Video','Pengembangan web'].forEach(function(c){r.appendChild(el('button',c,function(){cat=c;draw()},c===cat?'on':''))});r.style.position='static';box.appendChild(r);var g=el('div','',null,'g');C.filter(function(c){return cat==='Unggulan'||c[0]===cat}).forEach(function(c){g.appendChild(el('button',c[1],function(){use('Buatkan: '+c[1])}))});box.appendChild(g);return}
+if(det){h.appendChild(el('b',det[0]));box.appendChild(el('p',det[1]));box.appendChild(el('p','<small>Belum bisa disambungkan. '+det[0]+' butuh aplikasi OAuth dan server milik NeuralFlabe untuk menyimpan token dengan aman.</small>'));return}
+[['plug','Plugin'],['skill','Keterampilan']].forEach(function(t){h.appendChild(el('button',t[1],function(){tab=t[0];draw()},tab===t[0]?'on':''))});
+if(tab==='skill')K.forEach(function(k){box.appendChild(item(k[0],k[1],function(){use(k[2])}))});
+else{var last='';P.forEach(function(p){if(p[2]!==last){last=p[2];box.appendChild(el('p','<small>'+last+'</small>'))}box.appendChild(item(p[0],p[1],function(){det=p;draw()}))})}}
+window.nfx=function(t){if(box)shut();tab=t;det=null;box=el('div','');box.id='nfx';box.onclick=function(e){e.stopPropagation()};document.body.appendChild(box);draw()};
+})();</script>
 </body>
 </html>

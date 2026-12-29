@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 48,
+  "version": 49,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -67,14 +67,17 @@
   },
   "legal": {
     "autoDate": true,
-    "updated": "28 Desember 2026"
+    "updated": "29 Desember 2026"
   },
   "help": {
     "notes": "",
     "articles": {}
   },
   "app": {
-    "version": "4.7.0"
+    "version": "4.7.1",
+    "build": 113,
+    "releasedAt": "29 Desember 2026",
+    "sizeMb": 10.2
   },
   "voiceName": "Algenib",
   "voicePitch": 1.0,

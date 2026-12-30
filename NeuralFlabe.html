@@ -24800,7 +24800,11 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 <script>(function(){
 var P=[['GitHub','Triage PR, issue, dan CI','Alat Pengembang'],['Supabase','Kelola dan kueri database','Alat Pengembang'],['Notion','Dokumen, tugas, database','Produktivitas']];
 var K=[['Word Documents','Buat dan edit dokumen Word','Bantu saya membuat dokumen Word tentang '],['Excel Spreadsheets','Spreadsheet dan rumus','Buatkan tabel Excel untuk '],['PDF Editor','Buat dan isi PDF','Bantu saya menyusun PDF tentang '],['Data Visualization','Data jadi grafik','Buatkan grafik dari data ini: ']];
-var C=[['Gambar','Foto studio tema Natal'],['Gambar','Karakter chibi 3D'],['Gambar','Boneka rajut lucu'],['Video','Video pendek hujan di kota'],['Pengembangan web','Landing page toko kopi'],['Pengembangan web','Game ular sederhana']];
+var C=[],N={'Gambar':['Senja di gunung','Kota malam','Planet ungu','Laut tenang','Hutan berkabut','Gurun emas','Aurora utara','Bukit salju','Danau biru','Taman sakura','Pulau kecil','Langit fajar'],'Video':['Hujan di kota','Ombak pantai','Bintang berputar','Awan bergerak','Kunang-kunang','Matahari terbit'],'Pengembangan web':['Landing page toko kopi','Game ular','Portofolio pribadi','Aplikasi catatan','Kalkulator','Halaman menu restoran']};
+Object.keys(N).forEach(function(k){N[k].forEach(function(n){C.push([k,n])})});
+function art(i){var h=(i*47)%360,c=function(d,l){return 'hsl('+((h+d)%360)+',60%,'+l+'%)'},p='',x;for(x=0;x<18;x++)p+='<circle cx="'+(x*71+i*37)%300+'" cy="'+(x*53+i*19)%170+'" r="'+(1+x%2)+'" fill="#fff" opacity=".6"/>';
+var v='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="'+c(0,18)+'"/><stop offset="1" stop-color="'+c(50,65)+'"/></linearGradient></defs><rect width="300" height="400" fill="url(#a)"/>'+p+'<circle cx="'+(70+(i*61)%160)+'" cy="'+(110+i*13%70)+'" r="'+(30+i*7%35)+'" fill="'+c(40,82)+'"/><path d="M0 '+(260+i%4*14)+'L'+(60+i*23%80)+' 190L170 280L'+(220+i%5*10)+' 215L300 290V400H0Z" fill="'+c(200,30)+'"/><path d="M0 330Q80 '+(270+i%3*30)+' 160 325T300 '+(300+i%4*12)+'V400H0Z" fill="'+c(220,16)+'"/></svg>';
+return 'url("data:image/svg+xml,'+encodeURIComponent(v)+'")'}
 var tab,det,cat='Unggulan',box;
 function el(t,h,f,c){var e=document.createElement(t);e.innerHTML=h;if(f)e.onclick=function(v){v.stopPropagation();f()};if(c)e.className=c;return e}
 function shut(){box.remove();box=null}
@@ -24808,12 +24812,33 @@ function use(t){shut();var m=document.getElementById('rcm');document.body.classL
 function item(n,d,f){return el('button','<i>'+n[0]+'</i><span>'+n+'<small>'+d+'</small></span>',f,'it')}
 function draw(){box.innerHTML='';var h=el('header','');box.appendChild(h);box.scrollTop=0;
 h.appendChild(el('button','‹',function(){if(det){det=null;draw()}else shut()}));
-if(tab==='kom'){h.appendChild(el('b','Komunitas'));var r=el('header','');['Unggulan','Gambar','Video','Pengembangan web'].forEach(function(c){r.appendChild(el('button',c,function(){cat=c;draw()},c===cat?'on':''))});r.style.position='static';box.appendChild(r);var g=el('div','',null,'g');C.filter(function(c){return cat==='Unggulan'||c[0]===cat}).forEach(function(c){g.appendChild(el('button',c[1],function(){use('Buatkan: '+c[1])}))});box.appendChild(g);return}
+if(tab==='kom'){h.appendChild(el('b','Komunitas'));var r=el('header','');['Unggulan','Gambar','Video','Pengembangan web'].forEach(function(c){r.appendChild(el('button',c,function(){cat=c;draw()},c===cat?'on':''))});r.style.position='static';box.appendChild(r);var g=el('div','',null,'g');C.filter(function(c){return cat==='Unggulan'||c[0]===cat}).forEach(function(c){var q=el('button','<span>'+c[1]+(c[0]==='Video'?' ▶':'')+'</span>',function(){use('Buatkan '+c[0].toLowerCase()+': '+c[1])});q.style.background=art(C.indexOf(c))+' center/cover';q.style.color='#fff';q.style.textShadow='0 1px 4px #000';g.appendChild(q)});box.appendChild(g);return}
 if(det){h.appendChild(el('b',det[0]));box.appendChild(el('p',det[1]));box.appendChild(el('p','<small>Belum bisa disambungkan. '+det[0]+' butuh aplikasi OAuth dan server milik NeuralFlabe untuk menyimpan token dengan aman.</small>'));return}
 [['plug','Plugin'],['skill','Keterampilan']].forEach(function(t){h.appendChild(el('button',t[1],function(){tab=t[0];draw()},tab===t[0]?'on':''))});
 if(tab==='skill')K.forEach(function(k){box.appendChild(item(k[0],k[1],function(){use(k[2])}))});
 else{var last='';P.forEach(function(p){if(p[2]!==last){last=p[2];box.appendChild(el('p','<small>'+last+'</small>'))}box.appendChild(item(p[0],p[1],function(){det=p;draw()}))})}}
 window.nfx=function(t){if(box)shut();tab=t;det=null;box=el('div','');box.id='nfx';box.onclick=function(e){e.stopPropagation()};document.body.appendChild(box);draw()};
+})();</script>
+<style id="nf-fix-dialog">html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) dialog:not(.rcm-dlg)[open]{position:fixed!important;top:14%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:72%!important;width:88%!important;max-width:360px!important;overflow:auto!important;transform:none!important}</style>
+<style id="nf-chat">html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #pk#pk .rs-pan.pk{position:fixed!important;top:auto!important;bottom:16px!important;left:16px!important;right:16px!important;width:auto!important;max-width:420px!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:70%!important;transform:none!important}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) dialog.rcm-dlg[open]{position:fixed!important;top:56px!important;top:calc(var(--rc-top,0px) + 48px)!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:78%!important;overflow:auto!important}
+#nfc{position:fixed;inset:0;z-index:2147482000;background:var(--bg);color:var(--text,#eee);display:flex;gap:10px;padding:calc(var(--rc-top,0px) + 14px) 8px 8px}
+#nfc button,#nfc input{font:inherit;color:inherit;border:0;background:var(--card,#222)}
+#nfc nav{display:flex;flex-direction:column;gap:12px;align-items:center;width:40px}#nfc nav button,#nfc .t button{width:40px;height:40px;border-radius:20px;flex:none}
+#nfc nav .u{margin-top:auto}#nfc main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}#nfc .t{display:flex;gap:6px}#nfc input{flex:1;min-width:0;border-radius:20px;padding:0 16px}
+#nfc h2{margin:0;padding-left:10px}#nfc .l{flex:1;overflow:auto;background:var(--card,#1a1a1a);border-radius:24px;padding:8px}
+#nfc .l button{display:flex;gap:8px;width:100%;padding:13px;background:none;text-align:left}#nfc .l span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#nfc .l small{opacity:.55}</style>
+<script>(function(){
+function age(t){var m=(Date.now()-t)/60000;if(!(t>1e12))return'';if(m<60)return Math.max(1,m|0)+'m';if(m<1440)return (m/60|0)+'h';return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
+function open(){var o=document.createElement('div');o.id='nfc';o.onclick=function(e){e.stopPropagation()};
+o.innerHTML='<nav><button data-k="new">＋</button><button class="on">💬</button><button data-k="proj">▤</button><button data-k="code">‹›</button><button data-k="lib">❐</button><button class="u" data-k="set">⚙</button></nav><main><div class="t"><button data-k="back">←</button><input placeholder="Cari"><button data-k="sort">≡</button></div><h2>Chat</h2><div class="l"></div></main>';
+var q=o.querySelector('input'),l=o.querySelector('.l'),az=false;
+function draw(){var a=(S.chats||[]).filter(function(c){return String(c.title).toLowerCase().indexOf(q.value.toLowerCase())>-1});if(az)a.sort(function(x,y){return String(x.title).localeCompare(y.title)});l.innerHTML=a.length?'':'<p style="text-align:center;opacity:.6">Belum ada obrolan</p>';
+a.forEach(function(c){var b=document.createElement('button');b.innerHTML='<span></span><small>'+age(+c.id)+'</small>';b.firstChild.textContent=c.title;b.onclick=function(){o.remove();selectChat(c.id)};l.appendChild(b)})}
+q.oninput=draw;
+o.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k==='sort'){az=!az;draw();return}o.remove();if(k==='new')newChat();else if(k==='set')showSettings();else if(k!=='back')railGo(k)}});
+document.body.appendChild(o);draw()}
+window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#rcm [data-a="chat"]')){e.stopPropagation();e.preventDefault();document.body.classList.remove('rcm-on');if(window.closeAll)closeAll();open()}},true);
 })();</script>
 </body>
 </html>

@@ -17610,12 +17610,12 @@ function foto(src){
  document.querySelectorAll('#rc52v,.mv-browse').forEach(function(e){e.remove();});
  var o=document.createElement('div');
  o.id='rc59foto';
- o.style.cssText='position:fixed;inset:0;z-index:100002;background:#000;color:#fff;overflow:hidden;opacity:1;transition:opacity .2s ease';
- o.innerHTML='<div class="h">'
+ o.style.cssText='position:fixed;inset:0;z-index:100002;background:#000;display:flex;flex-direction:column;color:#fff';
+ o.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:#161617">'
  +'<button data-a="titik" aria-label="Lainnya" style="background:none;border:0;color:#fff;width:52px;height:52px;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><circle cx="12" cy="4.5" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="19.5" r="2.4"/></svg></button><b style="flex:1;text-align:center;font-size:16px">Foto</b>'
  +'<button data-a="edit" style="background:#fff;color:#111;border:0;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600">✎ Edit</button>'
  +'<button data-a="x" style="background:none;border:0;color:#fff;font-size:20px;padding:8px">✕</button></div>'
- +'<div class="s"><img alt=""></div>';
+ +'<div style="flex:1;min-height:0;display:grid;place-items:center"><img style="max-width:100%;max-height:100%;object-fit:contain"></div>';
  o.querySelector('img').src=src;
  document.body.appendChild(o);
  var mn=document.createElement('div');mn.hidden=true;
@@ -17634,18 +17634,8 @@ function foto(src){
  item('Bagikan',function(){ambil(false);});
  o.appendChild(mn);
  o.querySelector('[data-a=titik]').onclick=function(e){e.stopPropagation();mn.hidden=!mn.hidden;};
- var tk=0;
- o.addEventListener('click',function(e){
-  if(mn.contains(e.target))return;
-  if(!mn.hidden){mn.hidden=true;return;}
-  if(!e.target.closest('.s'))return;
-  if(tk){clearTimeout(tk);tk=0;return;} /* ketuk dua kali = zoom */
-  tk=setTimeout(function(){tk=0;o.classList.toggle('polos');},260);
- });
- o.querySelector('[data-a=x]').onclick=function(){
-  o.style.opacity='0';o.style.pointerEvents='none';
-  setTimeout(function(){o.remove();},210);
- };
+ o.addEventListener('click',function(e){if(!mn.contains(e.target))mn.hidden=true;});
+ o.querySelector('[data-a=x]').onclick=function(){o.remove();};
  o.querySelector('[data-a=edit]').onclick=function(){
   o.remove();
   if(window.rcEditMedia)window.rcEditMedia(src,false,'pen');
@@ -18190,14 +18180,14 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
     var k = W ? x / W : 0, E = ' .3s cubic-bezier(.2,0,0,1)';
     if (!D.body.classList.contains('rcm-on')) {
       var c = getComputedStyle(main).backgroundColor; if (c === 'rgba(0, 0, 0, 0)') c = getComputedStyle(D.body).backgroundColor;
-      app.style.backgroundColor = c; D.body.classList.add('rcm-on'); dim.style.display = 'block';
+      D.body.classList.add('rcm-on'); dim.style.display = 'block';
       el.style.transition = 'none'; el.style.transform = 'translate3d(-100%,0,0)'; dim.style.opacity = 0; el.style.visibility = 'visible'; void el.offsetWidth;
     }
     el.style.visibility = 'visible';
     el.style.transition = main.style.transition = anim ? 'transform' + E : 'none';
     dim.style.transition = anim ? 'opacity' + E : 'none';
     el.style.transform = 'translate3d(' + (x - W) + 'px,0,0)';
-        main.style.transform = 'scale(' + (1 - 0.06 * k) + ')';
+    main.style.transform = 'scale(' + (1 - 0.06 * k) + ')';
     dim.style.opacity = k;
   }
   function set(v) {
@@ -18263,7 +18253,6 @@ html body #rv .rv-h .rv-b{width:36px!important;min-width:36px}html body #rv .rv-
   function scrollsX(t) { for (; t && t !== D.body; t = t.parentElement) if (t.scrollWidth > t.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return true; return false; }
   D.addEventListener('touchstart', function (e) {
     end();
-    if (e.touches.length !== 1) return;
     var t = e.target, p = e.touches[0];
     if (!t.closest) return;
     if (!open && (!t.closest('#app') || t.closest('input,textarea,canvas') || D.querySelector('.sheet.show,.pop.show,#settings.show') || scrollsX(t) || String(getSelection()))) return;
@@ -18731,8 +18720,8 @@ addEventListener('resize',place);
 #rcm{transform:none;width:min(80vw,340px)}
 @media (orientation:landscape){#rcm{width:min(46vw,340px)}}
 body.rcm-on #app{z-index:331;box-shadow:-10px 0 30px rgba(0,0,0,.35)}
-html body #rcm-dim{z-index:332;background:rgba(0,0,0,.5)}
-html.rc-light body #rcm-dim{background:rgba(0,0,0,.25)}
+html body #rcm-dim{z-index:332;background:transparent}
+html.rc-light body #rcm-dim{background:transparent}
 </style>
 <style id="rc-plus-halus">
 html body #plusmenu{transition:none!important;transform-origin:bottom left}
@@ -18743,7 +18732,7 @@ html body #plusmenu.show{animation:rcPlus .16s ease-out!important}
 /* cahaya latar dibuat diam: tidak menggambar ulang terus */
 html body,html body::before,html body::after{animation:none!important}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.rcm-on #app{box-shadow:none;will-change:transform}
+body.rcm-on #app{box-shadow:none}
 body.rcm-on #rcm{will-change:transform}
 html body #rcm-dim{left:0;will-change:transform,opacity}
 </style>
@@ -21523,12 +21512,6 @@ window.addEventListener('click', function (ev) {
   document.addEventListener('input', function (e) { if (e.target.id === 'lv-teks') rcNada('ketik'); }, true);
 })();
 </script>
-<style id="rc-foto-lapis">
-html body #rc59foto>div.h{position:absolute!important;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 34px;background:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.45) 60%,rgba(0,0,0,0));transition:opacity .2s ease,visibility 0s}
-html body #rc59foto.polos>div.h{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
-html body #rc59foto>div.s{position:absolute;inset:0;overflow:hidden}
-html body #rc59foto>div.s img{display:block;width:100%;height:100%;object-fit:contain}
-</style>
 <style id="rc-zoom">#rc59foto>div:last-child,.mv-s{overflow:hidden}#rc59foto>div:first-child,.mv-h{position:relative;z-index:2}html body #lv-ov:has(#lv-scr:not([hidden])) #lv-kepala{display:none!important}.mv-s .mv-m,#rc52v video,.vw>img,#rc59foto img{touch-action:none!important;will-change:transform}</style>
 <script id="rc-zoom-js">/* cubit untuk zoom, geser saat diperbesar, ketuk dua kali */
 (function(){
@@ -22814,9 +22797,9 @@ html body #chat .msg-a .acts button[data-fb="down"].on:has(>svg)::before{content
 html body #rk .rz-full img,html body #rc-foto img,html body .mv-browse img.mv-m{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 html body #rk .rz-full{grid-template:100%/100%}
 /* menu samping: lengkung dan jarak atas sama dengan bawah */
-html body #rcm#rcm{border-radius:0 28px 28px 0!important;bottom:6px!important;height:auto!important}
-html.rc-edge body #rcm#rcm{top:calc(6px - var(--rc-top))!important;padding-top:calc(var(--rc-top) - 6px)!important}
-html:not(.rc-edge) body #rcm#rcm{top:6px!important}
+html body #rcm#rcm{border-radius:0 28px 28px 0!important;bottom:0!important;height:auto!important}
+html.rc-edge body #rcm#rcm{top:calc(0px - var(--rc-top))!important;padding-top:var(--rc-top)!important}
+html:not(.rc-edge) body #rcm#rcm{top:0!important}
 </style>
 <style id="rc-muter-css">
 .rc-muter,#rc-tunggu i{box-sizing:border-box;border-radius:50%;border:3px solid rgba(160,160,170,.35);border-top-color:#fff;animation:rcMuterTerus .8s linear infinite}

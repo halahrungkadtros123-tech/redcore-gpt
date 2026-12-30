@@ -163,6 +163,7 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
       /* warna tetap per tema, tidak ikut berubah saat menu atau lembar dibuka */
       var terang = !!document.body && document.body.dataset.m === 'light';
       var c = terang ? '#f0f0f2' : '#0b0b0b';
+      if (document.querySelector('#rc59foto,#rc52v')) { c = '#000000'; terang = false; }
       if (c === last) return; last = c;
       B.setBars(c, terang);
     } catch (e) {}
@@ -17344,7 +17345,7 @@ function player(src){
   o.querySelector('.stage button').onclick=function(){o.remove();player(src);};
  });
  function toggle(){if(v.paused)v.play().catch(function(){});else v.pause();}
- pb.onclick=toggle;big.onclick=toggle;v.onclick=toggle;
+ pb.onclick=toggle;big.onclick=toggle;
  rg.oninput=function(){if(v.duration)v.currentTime=rg.value/1000*v.duration;};
  o.querySelector('[data-a=x]').onclick=function(){v.pause();o.remove();};
  o.querySelector('[data-a=mute]').onclick=function(){v.muted=!v.muted;this.textContent=v.muted?'Bisukan':'Suara';};
@@ -17670,7 +17671,12 @@ window.viewMedia=function(src,video){
 };
 window.rc59Foto=foto;
 })();</script><style id="rc-kepala-air">
-.rc-kp{display:flex!important;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px!important;background:#000!important}
+.rc-kp{display:flex!important;align-items:center;gap:12px;position:absolute!important;top:0;left:0;right:0;z-index:6!important;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px!important;background:transparent!important;transition:opacity .18s,visibility .18s}
+html.rc-edge body #rc59foto,html.rc-edge body #rc52v{top:calc(0px - var(--rc-top))!important}
+html.rc-edge body .rc-kp{padding-top:calc(var(--rc-top) + 10px)!important}
+html body .rc-polos .rc-kp,html body #rc52v.rc-polos .bar{opacity:0;visibility:hidden!important;pointer-events:none}
+html body .rc-polos .rc-kp.rc-kp.rc-kp>button{visibility:hidden!important}
+html body #rc52v .bar{position:absolute;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.6));transition:opacity .18s,visibility .18s}
 html body .rc-kp.rc-kp>button{width:48px!important;height:48px!important;flex:none;padding:0!important;border:0!important;border-radius:50%!important;background:#1c1c1e!important;color:#fff!important;display:grid!important;place-items:center;visibility:visible!important}
 .rc-kp>button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rc-kp>.sela{flex:1}
@@ -17689,6 +17695,12 @@ window.rcKepala=function(h,bagi){
   if(v){e.type='button';e.dataset.a=v[0];e.setAttribute('aria-label',v[1]);e.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ik[v[0]]+'"/></svg>';if(v[0]==='titik')e.style.strokeWidth='3';}
   else e.className='sela';
   h.appendChild(e);});
+ var o=h.parentNode;
+ o.addEventListener('click',function(e){
+  if(e.target.closest('button,input,.bar,.rc-kp'))return;
+  var m=[].some.call(o.children,function(c){return c.tagName==='DIV'&&!c.className&&c.style.position==='absolute'&&!c.hidden;});
+  if(!m)o.classList.toggle('rc-polos');
+ },true);
  h.querySelector('[data-a=bagi]').onclick=function(e){e.stopPropagation();bagi();};
 };
 </script>
@@ -22011,7 +22023,7 @@ html body #rk .rz-pan.rz-det{height:auto!important;max-height:62vh}
   }
   function samakan() {
     var t = parseFloat(h.style.getPropertyValue('--rc-top')) || 0;
-    if (!h.classList.contains('rc-edge') || !t || document.fullscreenElement || document.body.classList.contains('rcm-on') || document.querySelector('#rv.rv-full,#prev-ov.full')) { s.style.display = 'none'; return; }
+    if (!h.classList.contains('rc-edge') || !t || document.fullscreenElement || document.body.classList.contains('rcm-on') || document.querySelector('#rv.rv-full,#prev-ov.full,#rc59foto,#rc52v')) { s.style.display = 'none'; return; }
     var y = t + 2, kanan = warna(innerWidth - 20, y), bg = kanan, d = document.getElementById('rcm');
     if (d) {
       var r = d.getBoundingClientRect();

@@ -1,3 +1,22 @@
+name: Update HTML otomatis
+
+on:
+  push:
+    branches: [main]
+    paths: ['NeuralFlabe.html']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-html
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
       - name: Update htmlRev
         run: |
           git config user.name "github-actions[bot]"
@@ -10,10 +29,4 @@
           c = json.load(open('config.json', encoding='utf-8'))
           c['htmlRev'] = str(int(time.time()))
           with open('config.json', 'w', encoding='utf-8') as f:
-              json.dump(c, f, indent=2, ensure_ascii=False)
-          PYEOF
-            git commit -am "htmlRev otomatis"
-            git push origin HEAD:main && exit 0
-            sleep 3
-          done
-          exit 1
+              json.dump(c, f, indent=2, ensure_ascii=False

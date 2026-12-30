@@ -24343,7 +24343,7 @@ var RC_PUB_URL = 'https://redcore-publish.kikoffth.workers.dev';
       isi = l.length ? (cari === null ? '' : '<input class="q" type="search" placeholder="Cari proyek" aria-label="Cari proyek">') +
         '<div class="sek">Disematkan</div>' + (semat.length ? semat.map(baris).join('') : '<div class="hint">Sematkan proyek yang sering Anda gunakan. Proyek yang disematkan akan muncul di sini.</div>') +
         '<div class="sek">Semua</div>' + l.filter(function (x) { return !x.pin; }).map(baris).join('')
-        : kosong('🗂', 'Belum ada proyek', 'Buat proyek untuk mengelompokkan chat seputar suatu topik atau sekumpulan dokumen terkait.');
+        : kosong('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>', 'Belum ada proyek', 'Buat proyek untuk mengelompokkan chat seputar suatu topik atau sekumpulan dokumen terkait.');
       kaki = '<button class="pjfab" data-pj="baru">＋ Proyek baru</button>';
     } else if (view === 'detail') {
       judul = p.name;
@@ -24364,8 +24364,8 @@ var RC_PUB_URL = 'https://redcore-publish.kikoffth.workers.dev';
       isi = p.mem ? '<div style="white-space:pre-wrap">' + esc(p.mem) + '</div>' : kosong('🧠', 'Belum ada memori', 'Tulis hal yang harus selalu diingat di proyek ini.');
       kaki = '<button class="pjfab" data-pj="tulis">✎ Edit memori</button>';
     }
-    w.innerHTML = '<header><button class="ib" data-pj="kembali" aria-label="' + (view === 'daftar' ? 'Menu">☰' : 'Kembali">←') + '</button><div class="t"><b>' + (view === 'daftar' ? '' : esc(judul)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
-      (view === 'detail' ? '<button class="ib" data-pj="lain" aria-label="Menu proyek">⋮</button>' : '') + (view === 'daftar' ? '<button class="ib" data-pj="cari" aria-label="Cari">⌕</button><button class="ib" data-pj="urut" aria-label="Urutkan">≡</button>' : '') + '</header>' + (view === 'daftar' ? '<h1>Proyek</h1>' : '') + '<main>' + isi + '</main><footer' + (view === 'daftar' ? ' class="kanan"' : '') + '>' + kaki + '</footer>';
+    w.innerHTML = '<header><button class="ib" data-pj="kembali" aria-label="' + (view === 'daftar' ? 'Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 7h16M4 12h16M4 17h10"/></svg>' : 'Kembali">←') + '</button><div class="t"><b>' + (view === 'daftar' ? '' : esc(judul)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
+      (view === 'detail' ? '<button class="ib" data-pj="lain" aria-label="Menu proyek">⋮</button>' : '') + (view === 'daftar' ? '<button class="ib" data-pj="cari" aria-label="Cari"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button><button class="ib" data-pj="urut" aria-label="Urutkan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button>' : '') + '</header>' + (view === 'daftar' ? '<h1>Proyek</h1>' : '') + '<main>' + isi + '</main><footer' + (view === 'daftar' ? ' class="kanan"' : '') + '>' + kaki + '</footer>';
     var q = w.querySelector('.q');
     if (q) { q.value = cari; q.oninput = function () { cari = q.value; saring(); }; q.focus(); saring(); }
     function saring() { [].forEach.call(w.querySelectorAll('.br'), function (r) { r.style.display = r.dataset.n.indexOf((cari || '').toLowerCase()) < 0 ? 'none' : ''; }); }
@@ -25337,5 +25337,6 @@ html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat :is(th,td){c
 html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre{background:#1b1b1b!important}
 html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre :not([class]),html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre{color:#e4e4e7!important}
 </style>
+<style id="rc-perbaikan-terang">html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) .nf-kolom>.nf-isi{background:#f7f7f8!important;border-color:#e4e4e7!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash .name{color:#18181b!important;-webkit-text-fill-color:#18181b!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash{background:#fafafa!important}</style>
 </body>
 </html>

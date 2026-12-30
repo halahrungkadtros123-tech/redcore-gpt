@@ -1,22 +1,3 @@
-name: Update HTML otomatis
-
-on:
-  push:
-    branches: [main]
-    paths: ['NeuralFlabe.html']
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: update-html
-
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
       - name: Update htmlRev
         run: |
           git config user.name "github-actions[bot]"
@@ -24,9 +5,9 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            python3 - <<'PYEOF'
-          import json, time
-          c = json.load(open('config.json', encoding='utf-8'))
-          c['htmlRev'] = str(int(time.time()))
-          with open('config.json', 'w', encoding='utf-8') as f:
-              json.dump(c, f, indent=2, ensure_ascii=False
+            python3 -c "import json,time; p='config.json'; c=json.load(open(p,encoding='utf-8')); c['htmlRev']=str(int(time.time())); json.dump(c,open(p,'w',encoding='utf-8'),indent=2,ensure_ascii=False)"
+            git commit -am "htmlRev otomatis"
+            git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1

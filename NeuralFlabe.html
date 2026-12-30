@@ -3396,7 +3396,7 @@ function notifyDone(failed) {
 }
 let noWeb = false;
 function reqBody(contents, lite) {
-  const body = { systemInstruction: { parts: [{ text: sysPrompt() }] }, contents };
+  const body = { systemInstruction: { parts: [{ text: sysPrompt() + (!lite && window.rcAturan ? '\n\n' + window.rcAturan : '') }] }, contents };
   if (!lite) {
     const t = [];
     if (CFG.googleSearch === true && S.web && !noWeb && (!CFG.tavilyKey || tvFail || !tvTried)) t.push({ google_search: {} });
@@ -3449,7 +3449,7 @@ function providerModel(p) {
   const m = PMODELS[p] || {}; return m[aiPlan()] || m.free || '';
 }
 function toOpenAI(contents) {
-  const msgs = [{ role: 'system', content: sysPrompt() }];
+  const msgs = [{ role: 'system', content: sysPrompt() + (window.rcAturan ? '\n\n' + window.rcAturan : '') }];
   (contents || []).forEach(c => {
     const role = c.role === 'model' ? 'assistant' : 'user', txt = [], imgs = [];
     (c.parts || []).forEach(p => {
@@ -23732,8 +23732,9 @@ html body:not(#_a):not(#_b):not(#_c) .rz-det pre span.k{color:#c792ea!important}
   geminiCall = async function (model, contents, signal, onDelta) {
     var akhir = contents[contents.length - 1];
     if (!streaming || !akhir || akhir.role !== 'user') return asli.apply(this, arguments);
-    var riwayat = contents.slice(0, -1).concat([{ role: 'user', parts: akhir.parts.concat([{ text: ATURAN }]) }]);
+    var riwayat = contents.slice(0, -1).concat([{ role: 'user', parts: akhir.parts }]);
     var log = '', elemen = [], pakaiPeramban = false;
+    window.rcAturan = ATURAN;
     try {
       for (var i = 0; i <= 10; i++) {
         var tahan = '', lolos = false;
@@ -23765,7 +23766,7 @@ html body:not(#_a):not(#_b):not(#_c) .rz-det pre span.k{color:#c792ea!important}
       }
       var tutup = signal && signal.aborted ? 'Dihentikan.' : 'Belum selesai setelah 10 langkah.';
       onDelta(tutup); return tutup;
-    } finally { if (pakaiPeramban && window.AndroidBridge && AndroidBridge.agen) hp({ aksi: 'tutup' }); }
+    } finally { window.rcAturan = ''; if (pakaiPeramban && window.AndroidBridge && AndroidBridge.agen) hp({ aksi: 'tutup' }); }
   };
 })();
 </script>
@@ -25338,5 +25339,6 @@ html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre
 html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre :not([class]),html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre{color:#e4e4e7!important}
 </style>
 <style id="rc-perbaikan-terang">html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) .nf-kolom>.nf-isi{background:#f7f7f8!important;border-color:#e4e4e7!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash .name{color:#18181b!important;-webkit-text-fill-color:#18181b!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash{background:#fafafa!important}</style>
+<style id="rc-perbaikan-terang2">html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) button.row .ci svg.si,html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) button.row .ci svg.si *{color:#3f3f46!important;stroke:#3f3f46!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #nf-rail2{box-shadow:0 -100px 0 0 #f0f0f2!important}</style>
 </body>
 </html>

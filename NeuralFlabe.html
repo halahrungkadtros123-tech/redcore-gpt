@@ -24801,6 +24801,10 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 #nfx{padding-top:0!important}
 #nfx>header{position:sticky!important;top:0!important;z-index:2;margin:0 -16px 8px;padding:calc(var(--rc-top,0px) + 12px) 16px 8px!important}
 #nfx .tb{display:flex;gap:8px;width:100%;overflow-x:auto}#nfx .tb button{flex:none}
+#nfx{display:flex!important;flex-direction:column;overflow:hidden!important;padding:0!important}
+#nfx>header{position:static!important;flex:none;margin:0!important}
+#nfx>.isi{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:4px 12px 0;padding:0 0 32px;border-radius:28px 28px 0 0;background:var(--card,#222)}
+#nfx .g button,#nfx .g canvas{border-radius:24px!important}
 #nfv{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:999!important;background:#000;display:flex;align-items:center;justify-content:center}
 #nfv img,#nfv video{max-width:100%;max-height:80%}#nfx #nfv button{position:absolute;top:calc(var(--rc-top,0px) + 12px);left:16px;z-index:1}</style>
 <script>(function(){
@@ -24834,7 +24838,8 @@ function el(t,h,f,c){var e=document.createElement(t);e.innerHTML=h;if(f)e.onclic
 function shut(){box.remove();box=null}
 function use(t){shut();var m=document.getElementById('rcm');document.body.classList.remove('rcm-on');if(window.closeAll)closeAll();var i=document.getElementById('inp');i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}
 function item(n,d,f){return el('button','<i>'+n[0]+'</i><span>'+n+'<small>'+d+'</small></span>',f,'it')}
-function draw(){box.innerHTML='';var h=el('header','');box.appendChild(h);box.scrollTop=0;
+function draw(){draw0();var h=box.firstChild,w=el('div','',null,'isi');while(h.nextSibling)w.appendChild(h.nextSibling);box.appendChild(w)}
+function draw0(){box.innerHTML='';var h=el('header','');box.appendChild(h);box.scrollTop=0;
 h.appendChild(el('button','‹',function(){if(det){det=null;draw()}else shut()}));
 if(tab==='kom'){h.appendChild(el('b','Komunitas'));var r=el('div','',null,'tb');['Unggulan','Gambar','Video','Pengembangan web'].forEach(function(c){r.appendChild(el('button',c,function(){cat=c;draw()},c===cat?'on':''))});h.appendChild(r);var g=el('div','',null,'g');C.filter(function(c){return cat==='Unggulan'||c[0]===cat}).forEach(function(c){var q=el('button','<span>'+c[1]+(c[0]==='Video'?' ▶':'')+'</span>',function(){if(c[2]||c[0]==='Video')buka(c);else use('Buatkan '+c[0].toLowerCase()+': '+c[1])});q.style.background=c[2]?(/\.(mp4|webm)(\?|$)/i.test(c[2])?'#000':'url("'+c[2]+'") center/cover'):art(C.indexOf(c))+' center/cover';var o=CW&&['Gaun hanfu merah','Hanfu biru muda','Sanggul dan bunga','Jaket kota','Kebaya hijau','Rambut panjang'].indexOf(c[1]);if(o>-1)q.style.background=orang(o)+' center/cover';if(c[0]==='Video'&&!c[2]){var a=anim(N.Video.indexOf(c[1]));a.style.cssText='position:absolute;inset:0;top:0;left:0;width:100%;height:100%;z-index:0';q.style.position='relative';q.style.overflow='hidden';q.firstChild.style.cssText='position:relative;z-index:1';q.insertBefore(a,q.firstChild);q.lastChild.style.cssText='position:relative;z-index:1'}q.style.color='#fff';q.style.textShadow='0 1px 4px #000';g.appendChild(q)});box.appendChild(g);return}
 if(det){h.appendChild(el('b',det[0]));box.appendChild(el('p',det[1]));box.appendChild(el('p','<small>Belum bisa disambungkan. '+det[0]+' butuh aplikasi OAuth dan server milik NeuralFlabe untuk menyimpan token dengan aman.</small>'));return}
@@ -24844,7 +24849,8 @@ else{var last='';P.forEach(function(p){if(p[2]!==last){last=p[2];box.appendChild
 window.nfx=function(t){if(box)shut();tab=t;det=null;box=el('div','');box.id='nfx';box.onclick=function(e){e.stopPropagation()};document.body.appendChild(box);draw()};
 })();</script>
 <style id="nf-fix-dialog">html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) dialog:not(.rcm-dlg)[open]{position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:72%!important;width:88%!important;max-width:360px!important;overflow:auto!important;transform:translateY(-50%)!important}</style>
-<style id="nf-chat">html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #pk#pk .rs-pan.pk{position:fixed!important;top:50%!important;bottom:auto!important;left:16px!important;right:16px!important;width:auto!important;max-width:420px!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:70%!important;transform:translateY(-50%)!important}
+<style id="nf-chat">#nfc .fm{position:absolute;right:12px;top:calc(var(--rc-top,0px) + 62px);width:200px;background:#2c2c2e;border:1px solid #555;border-radius:24px;padding:6px;z-index:3}#nfc .fm button{display:block;width:100%;text-align:left;padding:13px;border-radius:18px;background:none}#nfc .fm button.on{background:#1e2a3a;color:#6ab0ff}#nfc .fm hr{border:0;border-top:1px solid #555;margin:4px 14px}
+html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #pk#pk .rs-pan.pk{position:fixed!important;top:50%!important;bottom:auto!important;left:16px!important;right:16px!important;width:auto!important;max-width:420px!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:70%!important;transform:translateY(-50%)!important}
 html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) dialog.rcm-dlg[open]{position:fixed!important;top:50%!important;bottom:auto!important;left:0!important;right:0!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:78%!important;overflow:auto!important;transform:translateY(-50%)!important}
 #nfc{position:fixed;inset:0;z-index:2147482000;background:var(--bg);color:var(--text,#eee);display:flex;gap:10px;padding:calc(var(--rc-top,0px) + 14px) 8px 8px}
 #nfc button,#nfc input{font:inherit;color:inherit;border:0;background:var(--card,#222)}
@@ -24855,12 +24861,13 @@ html body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h
 <script>(function(){
 function age(t){var m=(Date.now()-t)/60000;if(!(t>1e12))return'';if(m<60)return Math.max(1,m|0)+'m';if(m<1440)return (m/60|0)+'h';return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
 function open(){var o=document.createElement('div');o.id='nfc';o.onclick=function(e){e.stopPropagation()};
-o.innerHTML='<nav><button data-k="new">＋</button><button class="on">💬</button><button data-k="proj">▤</button><button data-k="code">‹›</button><button data-k="lib">❐</button><button class="u" data-k="set">⚙</button></nav><main><div class="t"><button data-k="back">←</button><input placeholder="Cari"><button data-k="sort">≡</button></div><h2>Chat</h2><div class="l"></div></main>';
-var q=o.querySelector('input'),l=o.querySelector('.l'),az=false;
-function draw(){var a=(S.chats||[]).filter(function(c){return String(c.title).toLowerCase().indexOf(q.value.toLowerCase())>-1});if(az)a.sort(function(x,y){return String(x.title).localeCompare(y.title)});l.innerHTML=a.length?'':'<p style="text-align:center;opacity:.6">Belum ada obrolan</p>';
+o.innerHTML='<main><div class="t"><button data-k="back">←</button><input placeholder="Cari"><button data-k="sort">≡</button></div><h2>Chat</h2><div class="l"></div></main>';
+var q=o.querySelector('input'),l=o.querySelector('.l'),f='all';function has(k,id){return (S[k]||[]).indexOf(id)>-1}
+function menu(){var p=o.querySelector('.fm');if(p){p.remove();return}p=document.createElement('div');p.className='fm';[['all','💬 Semua'],['pin','📌 Disematkan'],['arch','🗄 Diarsipkan']].forEach(function(x){if(x[0]==='arch')p.appendChild(document.createElement('hr'));var b=document.createElement('button');b.textContent=x[1]+(f===x[0]?'  ✓':'');if(f===x[0])b.className='on';b.onclick=function(){f=x[0];p.remove();draw()};p.appendChild(b)});o.appendChild(p)}
+function draw(){var a=(S.chats||[]).filter(function(c){return (f==='arch'?has('arch',c.id):!has('arch',c.id)&&(f!=='pin'||has('pin',c.id)))&&String(c.title).toLowerCase().indexOf(q.value.toLowerCase())>-1});l.innerHTML=a.length?'':'<p style="text-align:center;opacity:.6">Belum ada obrolan</p>';
 a.forEach(function(c){var b=document.createElement('button');b.innerHTML='<span></span><small>'+age(+c.id)+'</small>';b.firstChild.textContent=c.title;b.onclick=function(){o.remove();selectChat(c.id)};l.appendChild(b)})}
 q.oninput=draw;
-o.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k==='sort'){az=!az;draw();return}o.remove();if(k==='new')newChat();else if(k==='set')showSettings();else if(k!=='back')railGo(k)}});
+o.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;if(k==='sort'){menu();return}o.remove()}});
 document.body.appendChild(o);draw()}
 window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#rcm [data-a="chat"]')){e.stopPropagation();e.preventDefault();document.body.classList.remove('rcm-on');if(window.closeAll)closeAll();open()}},true);
 })();</script>

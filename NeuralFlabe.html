@@ -13983,7 +13983,22 @@ window.drawAttach=function(){
     '#rcy-spt{display:none;padding:10px 14px 4px;font-weight:600;font-size:15px;line-height:1.35;flex:none}#rcy-spt.on{display:block}',
     '#rcy-spb{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}#rcy-spb::-webkit-scrollbar{display:none}#rcy-spb .btn{flex:none;white-space:nowrap}',
     '#rcy-sp.full{position:absolute;left:0;right:0;top:0;bottom:0;aspect-ratio:auto;z-index:6}',
-    '#rcy-fx{display:none;position:absolute;right:10px;top:10px;z-index:7;background:#000b!important}#rcy-sp.full + #rcy-fx{display:block}'
+    '#rcy-fx{display:none;position:absolute;right:10px;top:10px;z-index:7;background:#000b!important}#rcy-sp.full + #rcy-fx{display:block}',
+    '#rcy-ov.home .h,#rcy-ov.home .tb{display:none}',
+    '#rcy-ov.home .ch{position:absolute;left:0;right:0;top:0;z-index:5;padding-top:10px}',
+    '#rcy-ov.home .fd{height:100%!important}',
+    '#rcy-ov.home .it .pv{top:0;bottom:0}',
+    '#rcy-ov.home .it.on .pv iframe{position:absolute;left:0;top:0;width:100%;height:100%}',
+    '#rcy-ov.home.lebar .it.on .pv{overflow:hidden}',
+    '#rcy-ov.home.lebar .it.on .pv iframe{width:auto;aspect-ratio:16/9;left:50%;transform:translateX(-50%)}',
+    '#rcy-ov.home .tap{position:absolute;inset:0;z-index:2;display:none}#rcy-ov.home .it.on .tap{display:block}#rcy-ov.home.ctl .tap{display:none}',
+    '#rcy-ov.home .it .inf,#rcy-ov.home .it:not(.on) .inf{height:auto;background:linear-gradient(transparent,#000c);padding:48px 76px 20px 16px;pointer-events:none}',
+    '#rcy-ov.home .it .inf *{pointer-events:none}',
+    '#rcy-ov .rail{position:absolute;right:8px;bottom:24px;z-index:4;display:flex;flex-direction:column;gap:14px}',
+    '#rcy-ov .rail button{width:58px;border:0;background:none;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}#rcy-ov .rail i{display:block;font-style:normal;font-size:28px;line-height:1.3}',
+    '#rcy-ov .sh{position:absolute;left:0;right:0;bottom:0;max-height:65%;overflow-y:auto;z-index:20;background:#1c1c1e;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}',
+    '#rcy-ov .sh button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#fff;padding:14px 2px;font-size:15px}',
+    '#rcy-ov .km{padding:10px 0;border-bottom:1px solid #2c2c2e;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}#rcy-ov .km b{display:block;font-size:12.5px;color:#aaa}'
   ].join('');
   D.head.appendChild(css);
 
@@ -14072,6 +14087,7 @@ window.drawAttach=function(){
   W.ytPlay = function (id, title) { W.rcYtPlay(id, title, 'big'); };
 
   /* ---------- layar YouTube penuh: Beranda (scroll vertikal ala TikTok) + Cari ---------- */
+  var INV = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yt.chocolatemoo53.com', 'https://yewtu.be'];
   var OV = null, INL = null, INLIT = null, SP = null;
   var CATS = [['Untuk Anda', 'video viral indonesia'], ['Musik', 'lagu populer indonesia'], ['Lucu', 'shorts lucu'], ['Berita', 'berita hari ini'], ['Santai', 'musik santai'], ['Game', 'gameplay indonesia'], ['Masak', 'resep masakan mudah']];
   function stopInline() { try { if (INL) INL.destroy(); } catch (e) {} INL = null; if (INLIT) { INLIT.classList.remove('on'); INLIT = null; } }
@@ -14081,21 +14097,36 @@ window.drawAttach=function(){
   W.openYtPanel = function (q) { W.rcYT(q); };
   W.rcYT = function (q) {
     closeOv();
-    var tab = 'home', cat = 0, items = [], cache = {}, token = 0, auto = false, io = null, tmr = null;
+    var tab = 'home', cat = 0, items = [], cache = {}, token = 0, auto = true, io = null, tmr = null;
     OV = D.createElement('div'); OV.id = 'rcy-ov';
     OV.innerHTML = '<div class="h"><span>\u25B6 YouTube</span><button class="x" data-a="x" aria-label="Tutup">\u2715</button></div><div class="m"></div><div class="tb"><button data-t="home" class="on">Beranda</button><button data-t="cari">Cari</button></div>';
     var m = OV.querySelector('.m'); D.body.appendChild(OV);
     function pick(i) { return items[i]; }
+    function closeSheet() { var x = OV && OV.querySelector('.sh'); if (x) x.remove(); }
+    function sheet(i, html) { closeSheet(); var d = D.createElement('div'); d.className = 'sh'; d.setAttribute('data-i', i); d.innerHTML = '<button data-a="shx">\u2715 Tutup panel</button>' + html; OV.appendChild(d); return d; }
+    function komen(i) {
+      var v = pick(i), d = sheet(i, '<div class="isi"><div class="em">Memuat komentar\u2026</div></div>'), box = d.querySelector('.isi');
+      function coba(n) {
+        if (!d.isConnected) return;
+        if (n >= INV.length) { box.innerHTML = '<div class="em">Komentar tidak bisa dimuat di sini.</div><button data-a="web">Lihat komentar di YouTube</button>'; return; }
+        var c = new AbortController(), to = setTimeout(function () { c.abort(); }, 7000);
+        fetch(INV[n] + '/api/v1/comments/' + v.id, { signal: c.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+          clearTimeout(to); if (!j.comments || !j.comments.length) throw 0;
+          box.innerHTML = j.comments.map(function (k) { return '<div class="km"><b>' + esc(k.author || '') + '</b>' + esc(k.content || '') + '</div>'; }).join('') + '<button data-a="web">Tulis komentar di YouTube</button>';
+        }).catch(function () { clearTimeout(to); coba(n + 1); });
+      }
+      coba(0);
+    }
     function playInline(sec) {
       var v = pick(+sec.getAttribute('data-i')); if (!v) return;
       if (INLIT === sec && INL) return;
       stopInline(); INLIT = sec; sec.classList.add('on'); INL = mount(sec.querySelector('.pv'), v.id, 0); auto = true;
     }
     function feed(list) {
-      items = list || []; if (io) { try { io.disconnect(); } catch (e) {} io = null; }
+      items = list || []; OV.classList.toggle('home', !!items.length); closeSheet(); if (io) { try { io.disconnect(); } catch (e) {} io = null; }
       if (!items.length) { m.innerHTML = '<div class="em">Belum ada video. Periksa koneksi lalu coba lagi.<br><br><button class="btn" data-a="reload" style="background:#e5532a">Muat ulang</button></div>'; return; }
       m.innerHTML = '<div class="ch">' + CATS.map(function (c, i) { return '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + esc(c[0]) + '</button>'; }).join('') + '</div><div class="fd" style="height:calc(100% - 46px)">' + items.map(function (v, i) {
-        return '<section class="it" data-i="' + i + '"><div class="bg" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></div><div class="pv"></div><button class="play" data-a="play" aria-label="Putar">\u25B6</button><div class="inf"><b>' + esc(v.title || '') + '</b><small>' + esc([v.author, views(v.viewCount), dur(v.lengthSeconds)].filter(Boolean).join(' \u00b7 ')) + '</small><div class="ac"><button class="btn" data-a="mini">\u25AD Mini</button><button class="btn" data-a="web">Buka di YouTube</button><button class="btn" data-a="copy">Salin</button></div></div></section>';
+        return '<section class="it" data-i="' + i + '"><div class="bg" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></div><div class="pv"></div><button class="play" data-a="play" aria-label="Putar">\u25B6</button><div class="inf"><b>' + esc(v.title || '') + '</b><small>' + esc([v.author, views(v.viewCount), dur(v.lengthSeconds)].filter(Boolean).join(' \u00b7 ')) + '</small></div><div class="tap" data-a="tap"></div><div class="rail"><button data-a="komen"><i>\uD83D\uDCAC</i>Komen</button><button data-a="copy"><i>\u2197</i>Bagikan</button><button data-a="lebar"><i>\u2922</i>Lebar</button><button data-a="cari"><i>\u2315</i>Cari</button><button data-a="menu"><i>\u2699</i>Lainnya</button></div></section>';
       }).join('') + '</div>';
       var fd = m.querySelector('.fd');
       if (W.IntersectionObserver) {
@@ -14111,9 +14142,9 @@ window.drawAttach=function(){
     function load() {
       stopInline(); var my = ++token, k = cat;
       if (cache[k]) return feed(cache[k]);
-      m.innerHTML = '<div class="em">Memuat\u2026</div>';
+      OV.classList.remove('home'); m.innerHTML = '<div class="em">Memuat\u2026</div>';
       if (!W.rcYtSearch) return feed([]);
-      Promise.resolve(W.rcYtSearch(CATS[k][1], false)).then(function (l) { if (my !== token || tab !== 'home') return; cache[k] = l || []; feed(cache[k]); }).catch(function () { if (my === token && tab === 'home') feed([]); });
+      Promise.resolve(W.rcYtSearch(CATS[k][1].replace(/ ?shorts/, '') + ' shorts', false)).then(function (l) { if (my !== token || tab !== 'home') return; cache[k] = l || []; feed(cache[k]); }).catch(function () { if (my === token && tab === 'home') feed([]); });
     }
     function recents() { try { return JSON.parse(localStorage.getItem('rcy_recent') || '[]').slice(0, 8); } catch (e) { return []; } }
     function addRecent(q) { try { var l = recents().filter(function (x) { return x !== q; }); l.unshift(q); localStorage.setItem('rcy_recent', JSON.stringify(l.slice(0, 8))); } catch (e) {} }
@@ -14124,7 +14155,7 @@ window.drawAttach=function(){
       r.innerHTML = '<div class="sg">' + all.map(function (a) { return '<button class="sgi" data-s="' + esc(a[0]) + '"><i>' + a[1] + '</i><span>' + esc(a[0]) + '</span></button>'; }).join('') + '</div>';
     }
     function cari(qv) {
-      stopInline(); token++;
+      stopInline(); token++; OV.classList.remove('home'); closeSheet();
       m.innerHTML = '<div class="rcyw"><div class="sr"><input id="rcy-q" type="search" placeholder="Cari di YouTube" enterkeyhint="search" autocomplete="off"><button class="btn" data-a="go">Cari</button></div><div id="rcy-sp"></div><button class="btn" id="rcy-fx" data-a="sbig">\u2715 Kecilkan</button><div id="rcy-spt"></div><div id="rcy-spb"><button class="btn" data-a="sbig">Perbesar</button><button class="btn" data-a="smini">\u25AD Mini</button><button class="btn" data-a="sweb">Buka di YouTube</button><button class="btn" data-a="scopy">Salin</button><button class="btn" data-a="sx">Tutup video</button></div><div class="rs" id="rcy-r"></div></div>';
       var q0 = D.getElementById('rcy-q'); q0.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
       if (qv) { q0.value = qv; go(); } else sugg();
@@ -14146,7 +14177,7 @@ window.drawAttach=function(){
           tab = t.getAttribute('data-t'); OV.querySelectorAll('.tb button').forEach(function (b) { b.classList.toggle('on', b === t); });
           stopSearch(); if (tab === 'home') load(); else cari();
         } else if (t.hasAttribute('data-cat')) {
-          cat = +t.getAttribute('data-cat'); auto = false; load();
+          cat = +t.getAttribute('data-cat'); load();
         } else if (t.hasAttribute('data-s')) {
           var qi = D.getElementById('rcy-q'); if (qi) { qi.value = t.getAttribute('data-s'); go(); }
         } else if (t.hasAttribute('data-p')) {
@@ -14154,8 +14185,15 @@ window.drawAttach=function(){
           var box = D.getElementById('rcy-sp'); box.classList.add('on'); var tt = D.getElementById('rcy-spt'); if (tt) { tt.textContent = v.title || ''; tt.classList.add('on'); } D.getElementById('rcy-spb').classList.add('on'); SP = mount(box, v.id, 0);
           OV.querySelectorAll('.r').forEach(function (b) { b.classList.toggle('on', b === t); });
         } else {
-          var a = t.getAttribute('data-a'), sec = t.closest('.it'), vi = sec ? pick(+sec.getAttribute('data-i')) : null;
+          var a = t.getAttribute('data-a'), sec = t.closest('.it'), sh = t.closest('.sh'), vi = (sec || sh) ? pick(+(sec || sh).getAttribute('data-i')) : null;
           if (a === 'x') closeOv();
+          else if (a === 'tap') { if (OV.querySelector('.sh')) closeSheet(); else if (INL) INL.toggle(); }
+          else if (a === 'shx') closeSheet();
+          else if (a === 'komen' && sec) komen(+sec.getAttribute('data-i'));
+          else if (a === 'lebar') OV.classList.toggle('lebar');
+          else if (a === 'cari') OV.querySelector('.tb [data-t=cari]').click();
+          else if (a === 'menu' && sec) sheet(sec.getAttribute('data-i'), '<button data-a="mini">\u25AD Putar mini</button><button data-a="web">Buka di YouTube</button><button data-a="ctl">Kontrol video YouTube (aktif/mati)</button><button data-a="x">Tutup YouTube</button>');
+          else if (a === 'ctl') { OV.classList.toggle('ctl'); closeSheet(); }
           else if (a === 'go') go();
           else if (a === 'reload') { cache = {}; load(); }
           else if (a === 'play' || (!a && sec)) { if (sec) playInline(sec); }
@@ -14173,7 +14211,7 @@ window.drawAttach=function(){
     if (q) { tab = 'cari'; OV.querySelectorAll('.tb button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === 'cari'); }); cari(q); } else load();
   };
   /* tombol Kembali (Android) menutup layar YouTube dulu */
-  function wrapBack() { if (W.rcBack && !W.rcBack.__yt) { var ob = W.rcBack, nb = function () { if (OV) { closeOv(); return true; } return ob.apply(this, arguments); }; nb.__yt = 1; W.rcBack = nb; } }
+  function wrapBack() { if (W.rcBack && !W.rcBack.__yt) { var ob = W.rcBack, nb = function () { if (OV) { var x = OV.querySelector('.sh'); if (x) x.remove(); else closeOv(); return true; } return ob.apply(this, arguments); }; nb.__yt = 1; W.rcBack = nb; } }
   wrapBack(); setTimeout(wrapBack, 1500); setTimeout(wrapBack, 5000);
   D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OV) closeOv(); });
   W.addEventListener('pagehide', function () { try { stopInline(); } catch (e) {} });

@@ -160,10 +160,11 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
   function hexa(c) { return '#' + hex(c[0]) + hex(c[1]) + hex(c[2]); }
   function sync() {
     try {
-      var tampak = campur(1);
-      var c = hexa(tampak);
+      /* warna tetap per tema, tidak ikut berubah saat menu atau lembar dibuka */
+      var terang = !!document.body && document.body.dataset.m === 'light';
+      var c = terang ? '#f0f0f2' : '#0b0b0b';
       if (c === last) return; last = c;
-      B.setBars(c, (0.299 * tampak[0] + 0.587 * tampak[1] + 0.114 * tampak[2]) / 255 > 0.6);
+      B.setBars(c, terang);
     } catch (e) {}
   }
   window.rcBars = sync;
@@ -180,7 +181,7 @@ var a=[].slice.call(arguments,2);return asliIv(function(){if(Date.now()>sibuk)f.
     var _t = 0, _anak = new MutationObserver(function () { if (!_t) _t = setTimeout(function () { _t = 0; _qs(); }, 80); });
     document.addEventListener('DOMContentLoaded', function () { _anak.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open', 'hidden'] }); });
   } catch (e) {}
-  setInterval(function () { if (!document.hidden) sync(); }, 2500); sync();
+  setInterval(function () { if (!document.hidden) { last = ''; sync(); } }, 2500); sync();
 })();
 </script>
 <style>
@@ -25253,34 +25254,34 @@ function paint(){
  var hub=D.getElementById('rc-hub');if(!hub)return;
  var s=src();if(s&&r.dataset.h!==s.innerHTML){r.dataset.h=s.innerHTML;r.innerHTML=s.innerHTML.replace(/ (id|onclick)="[^"]*"/g,'');}
  var wide=matchMedia('(orientation:landscape) and (min-width:600px)').matches,rail=r.children.length?60:0,w=Math.min(innerWidth*.38,340);
- put(hub,{left:rail+'px',right:wide?'auto':'0px',width:wide?w+'px':'auto','max-width':'none',background:'#0b0b0b'});var hh=hub.querySelector('header');if(hh)put(hh,{background:'#0b0b0b'});
+ put(hub,{left:rail+'px',right:wide?'auto':'0px',width:wide?w+'px':'auto','max-width':'none',background:'var(--nf-luar)'});var hh=hub.querySelector('header');if(hh)put(hh,{background:'var(--nf-luar)'});
  D.querySelectorAll('.rcx:not(.pop):not(#rc-hub),#settings.show').forEach(function(p){
   put(p,wide?{left:(rail+w)+'px',top:'0px',right:'8px',bottom:'8px',width:'auto'}:{left:rail+'px',top:'0px',right:'6px',bottom:'6px',width:'auto'});
-  put(p,{padding:'0px',background:'#0b0b0b',border:'0px none','border-radius':'0px','box-shadow':'0 0 0 10px #0b0b0b',overflow:'hidden'});
+  put(p,{padding:'0px',background:'var(--nf-luar)',border:'0px none','border-radius':'0px','box-shadow':'0 0 0 10px var(--nf-luar)',overflow:'hidden'});
   if(!p.classList.contains('nf-kolom'))p.classList.add('nf-kolom');
   var h=p.querySelector(':scope>.sh,:scope>header');
   if(!h&&p.id==='settings'){h=p.querySelector('.sh');if(h)p.insertBefore(h,p.firstChild);}
   var isi=p.querySelector(':scope>.nf-isi');if(!isi){isi=D.createElement('div');isi.className='nf-isi';p.appendChild(isi);}
   [].slice.call(p.childNodes).forEach(function(n){if(n!==h&&n!==isi)isi.appendChild(n);});
-  if(h)put(h,{position:'static',flex:'0 0 auto',height:'auto','min-height':'0px','max-height':'none',margin:'0px',background:'#0b0b0b',padding:(wide?'12px':'calc(var(--rc-top, env(safe-area-inset-top, 0px)) + 26px)')+' 4px 12px 10px'});
+  if(h)put(h,{position:'static',flex:'0 0 auto',height:'auto','min-height':'0px','max-height':'none',margin:'0px',background:'var(--nf-luar)',padding:(wide?'12px':'calc(var(--rc-top, env(safe-area-inset-top, 0px)) + 26px)')+' 4px 12px 10px'});
  });
 }
 new MutationObserver(paint).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',paint);
 })();</script>
-<style id="nf-bulat-css">.nf-bulat header::after,.nf-bulat .sh::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;border:1px solid #2a2a2a;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -22px 0 22px #0b0b0b;pointer-events:none;clip-path:inset(0)}</style>
+<style id="nf-bulat-css">.nf-bulat header::after,.nf-bulat .sh::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;border:1px solid var(--nf-garis);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -22px 0 22px var(--nf-luar);pointer-events:none;clip-path:inset(0)}</style>
 <script id="nf-chat-panel">(function(){
 var D=document;
 function put(e,o){if(e)for(var k in o)e.style.setProperty(k,o[k],'important');}
 function atur(){
  var a=D.getElementById('app');if(!a)return;var m=a.querySelector('main.main'),r=a.querySelector(':scope>nav.rcy-rail'),st=m&&m.querySelector('.stage');if(!m||!r||!st)return;
  var kecil=innerWidth<700,atas='max(6px, env(safe-area-inset-top, 0px))';
- put(a,{'flex-direction':'row',background:'#0b0b0b'});
+ put(a,{'flex-direction':'row',background:'var(--nf-luar)'});
  put(r,{order:'-2'});put(a.querySelector(':scope>#nf-list'),{order:'-1'});
- put(m,{background:'#0b0b0b',border:'0','border-radius':'0',flex:'1 1 0','min-width':'0'});
- put(st,{background:'#1a1a1a',border:'1px solid #2a2a2a','border-radius':'22px',margin:kecil?'0 6px 6px 0':'0',overflow:'hidden','min-height':'0'});
+ put(m,{background:'var(--nf-luar)',border:'0','border-radius':'0',flex:'1 1 0','min-width':'0'});
+ put(st,{background:'var(--nf-dalam)',border:'1px solid var(--nf-garis)','border-radius':'22px',margin:kecil?'0 6px 6px 0':'0',overflow:'hidden','min-height':'0'});
  put(a.querySelector('#rc-ava'),{display:'none'});
- put(m.querySelector('.topbar'),{background:'#0b0b0b'});
+ put(m.querySelector('.topbar'),{background:'var(--nf-luar)'});
  ['#composer','#rc-bawah'].forEach(function(q){put(st.querySelector(q),{background:'transparent','box-shadow':'none','border-top':'0'});});
  if(kecil){put(r,{display:'flex','flex-direction':'column','align-items':'center',flex:'0 0 56px',width:'56px',gap:'10px',padding:'calc('+atas+' + 10px) 0 12px','box-sizing':'border-box'});put(m,{padding:'0'});
   var sp=r.querySelector('.sp');put(sp,{flex:'1 1 0'});
@@ -25308,6 +25309,30 @@ html:not(#_):not(#__):not(#___) body .nf-kolom>.nf-isi::before{content:'';displa
  html:not(#_):not(#__):not(#___) body #login#login .login-inner>:not(.login-hero):not(.login-brand){width:auto!important;box-sizing:border-box!important}
  html:not(#_):not(#__):not(#___) body #login#login .login-inner>.login-tag{margin-top:0!important;font-size:20px!important}
 }
+</style>
+<style id="nf-terang-fix">
+html:has(body:not([data-m="light"])){background:#0b0b0b!important}
+html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d){background:#0b0b0b!important}
+html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #app,html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #app>nav.rcy-rail,html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #app main.main,html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #app .topbar,html body:not([data-m="light"]):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #nf-rail2{background:#0b0b0b!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) .row>.ci{color:#fff!important}
+html body[data-m="light"] #pj{background:#f0f0f2!important;color:#18181b!important}
+html body[data-m="light"] #pj main{background:#fff!important;border-color:#e4e4e7!important}
+html body[data-m="light"] :is(#pj .ib,#pj .row,#pj .tiga button,#pj .lab,#pj .kosong i){background:#e9e9ec!important;color:#18181b!important}
+html body[data-m="light"] #pj .pjfab{background:#18181b!important;color:#fff!important}
+html body[data-m="light"] .rcu-t pre{color:#14532d!important;background:#e8f5ec!important;border-radius:0!important;box-shadow:none!important}
+html body[data-m="light"] #settings :is(.row,.sec) .ci{color:#fff!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #nf-rail2 .avatar{color:#fff!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #nf-rail2{background:#f0f0f2!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #nf-rail2 *{color:#3f3f46!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #nf-rail2 .fab{background:#18181b!important;color:#fff!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #nf-rail2 .fab *{color:#fff!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .msg-a :not(pre)>code{color:#18181b!important;background:#ececef!important}
+body{--nf-luar:#0b0b0b;--nf-dalam:#1a1a1a;--nf-garis:#2a2a2a}
+body[data-m="light"]{--nf-luar:#f0f0f2;--nf-dalam:#ffffff;--nf-garis:#e4e4e7}
+html:has(body[data-m="light"]){background:#f0f0f2!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat :is(th,td){color:#18181b!important;border-color:#d4d4d8!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre{background:#1b1b1b!important}
+html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre :not([class]),html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre{color:#e4e4e7!important}
 </style>
 </body>
 </html>

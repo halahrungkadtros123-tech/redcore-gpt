@@ -5161,14 +5161,20 @@ function boot() {
   window.addEventListener('resize', adjustPad);
   $('lem').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
   $('lpw').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
-  setTimeout(() => {
-    $('splash').classList.add('out');
+  const masuk = () => {
+    /* sudah login: splash langsung hilang, tanpa jeda dan tanpa menunggu jaringan */
+    if (S.role) $('splash').style.display = 'none';
+    else $('splash').classList.add('out');
     const sess = (() => { try { return sessionStorage.getItem('neuralflabe_sess') === '1'; } catch (e) { return false; } })();
     if (S.role && isOwnerEmail(S.email) && (!S.owner || !ownerPinMem)) askPin(() => { S.owner = true; save(); enterApp(); }, () => { doLogout(); });
     else if (S.role) enterApp();
     else { $('login').classList.remove('hidden'); initGoogle(); showRet(); }
     adjustPad(); updateSend();
-  }, 1600);
+  };
+  /* sudah login: masuk begitu semua skrip siap. Belum login: splash tetap tampil sebentar */
+  if (!S.role) setTimeout(masuk, 1600);
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', masuk, { once: true });
+  else setTimeout(masuk, 0);
   updateSend();
 }
 function showFatal(err) {
@@ -8096,8 +8102,8 @@ html body #dlg .dbtns button.pri,html body dialog button.pri{background:var(--ac
     document.addEventListener('visibilitychange', function () { setTimeout(coba, 1500); });
   }
   window.rcOtaReady = function () {
-    persist();
-    if (window.rcIdle()) location.reload(); else tungguAman();
+    /* jangan muat ulang sendiri: versi baru dipakai saat aplikasi dibuka lagi, atau ketuk pemberitahuan */
+    persist(); showOta();
   };
 
   /* ---------------------------------------------------------------

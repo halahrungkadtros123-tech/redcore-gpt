@@ -18403,15 +18403,28 @@ function hub(){
  var el=document.getElementById('settings');if(el)el.classList.remove('show');
  var me=S.email||'Belum masuk';
  var old=document.getElementById('rc-hub');if(old)old.remove();
- var o=page('Pengaturan','<input class="find" type="search" placeholder="Cari pengaturan" aria-label="Cari pengaturan">'
- +group('',[[me.charAt(0).toUpperCase(),'Lihat profil',me,'›','akunku'],['sliders','Pengaturan akun','Email, perangkat login, keluar','›','setakun'],['swap','Ganti akun','','','ganti'],['star','Langganan','Lihat paket dan batas pemakaian','<em>Upgrade</em>','tagih']])
- +group('Sesuaikan NeuralFlabe',[['smile','NeuralFlabe Anda','','','anda'],['star','Model',rcML(S.model),'','model'],['sliders','Kemampuan','','','kemampuan'],['grid','Aplikasi dan konektor','','','apps'],['wave','Suara',rcVN(rcVoiceName()),'','voice']])
- +group('Aplikasi',[['sun','Tampilan','','','tampilan'],['globe','Bahasa','','','bahasa'],['phone','Getar saat ditekan','',S.haptik?'Aktif':'Mati','haptik'],['bell','Notifikasi','','','notif'],['link','Integrasi aplikasi','','','aplikasi']])
- +group('Data dan privasi',[['shield','Privasi','','','privasi'],['down','Ekspor data','','','ekspor'],['heart','Kesejahteraan','','','sejahtera'],['flask','Riset','','','riset']]),function(k,o){go(o,k);});o.id='rc-hub';
- (function(){var h=o.querySelector('header');if(!h)return;var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Info');b.textContent='ⓘ';b.style.cssText='margin-left:auto;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:20px';b.onclick=function(e){e.stopPropagation();rcInfo(b)};h.style.display='flex';h.style.alignItems='center';h.appendChild(b);})();
- (function(){var a=[].slice.call(o.querySelectorAll(':scope>.gt,:scope>.box')),w=document.createElement('div'),L=document.createElement('div'),R=document.createElement('div'),n=0;w.className='rc-dua';w.appendChild(L);w.appendChild(R);o.appendChild(w);a.forEach(function(x){(n<2?L:R).appendChild(x);if(x.classList.contains('box'))n++;});})();
- o.querySelector('.find').oninput=function(){var q=this.value.toLowerCase();o.querySelectorAll('.box .row').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)<0?'none':'';});o.querySelectorAll('.gt,.box').forEach(function(x){x.hidden=false;});o.querySelectorAll('.box').forEach(function(b){var none=![].some.call(b.children,function(r){return r.style.display!=='none';});b.hidden=none;var t=b.previousElementSibling;if(t&&t.className==='gt')t.hidden=none;});};
+ var o=page('Pengaturan','<h1 class="nf-big">Pengaturan</h1>'
+ +'<div class="box nf-me">'+row(me.charAt(0).toUpperCase(),S.email?me.split('@')[0]:'Profil',me,' ','akunku')+'</div>'
+ +'<div class="box nf-up"><b>Ingin melakukan lebih banyak dengan NeuralFlabe?</b><p>Tingkatkan untuk batas penggunaan yang lebih tinggi dan lebih banyak kemampuan.</p><button type="button" data-k="tagih">Tingkatkan</button></div>'
+ +nfg([['user','Akun','setakun'],['star','Penagihan','tagih']])
+ +nfg([['sun','Tampilan','tampilan'],['smile','NeuralFlabe Anda','anda'],['star','Model','model'],['sliders','Kemampuan','kemampuan'],['bell','Notifikasi','notif'],['shield','Privasi','privasi'],['heart','Kesejahteraan','sejahtera']])
+ +nfg([['grid','Konektor','apps'],['link','Integrasi aplikasi','aplikasi']])
+ +nfg([['wave','Suara dan dikte','voice'],['globe','Bahasa','bahasa'],['phone','Getar saat ditekan','haptik',S.haptik?'Aktif':'Mati']])
+ +nfg([['swap','Ganti akun','ganti'],['down','Ekspor data','ekspor'],['flask','Riset','riset']])
+ +nfg([['out','Keluar','keluar']]),function(k,o,btn){
+   if(k==='keluar'){logout();return;}
+   if(nfWide()&&k!=='haptik'){document.querySelectorAll('.rcx:not(#rc-hub)').forEach(function(x){x.remove();});var st=document.getElementById('settings');if(st)st.classList.remove('show');
+     o.querySelectorAll('.row').forEach(function(r){r.classList.toggle('nf-on',r===btn);});}
+   go(o,k);});o.id='rc-hub';
+ var h=o.querySelector('header'),t=document.createElement('span'),i=document.createElement('button');
+ t.className='nf-t';t.textContent='Pengaturan';h.childNodes[1].replaceWith(t);
+ i.type='button';i.className='nf-i';i.setAttribute('aria-label','Info');i.textContent='ⓘ';i.onclick=function(e){e.stopPropagation();rcInfo(i)};h.appendChild(i);
+ o.addEventListener('scroll',function(){o.classList.toggle('nf-scr',o.scrollTop>44);},{passive:true});
+ h.querySelector('[data-k="back"]').addEventListener('click',function(){document.querySelectorAll('.rcx:not(#rc-hub)').forEach(function(x){x.remove();});});
+ if(nfWide()){accountPage();var r=o.querySelector('[data-k="setakun"]');if(r)r.classList.add('nf-on');}
 }
+function nfWide(){return matchMedia('(orientation:landscape) and (min-width:600px)').matches;}
+function nfg(rows){return '<div class="box">'+rows.map(function(r){return row(r[0],r[1],'',r[3]||' ',r[2]);}).join('')+'</div>';}
 function accountPage(){
  var me=S.email||'Belum masuk',mask=me.replace(/^(.{2}).*?(.{0,2})@/,'$1****$2@');
  var via='';try{via=JSON.parse(localStorage.getItem('neuralflabe_last')||'{}').via;}catch(e){}
@@ -25039,5 +25052,164 @@ var v=document.getElementById('nfv');if(v){v.remove();return true}
 var x=document.querySelector('#nfx>header>button');if(x){x.click();return true}
 var c=document.getElementById('nfc');if(c){var m=c.querySelector('.fm');(m||c).remove();return true}}
 return lama?lama.apply(this,arguments):false};})();</script>
+<style id="nf-fix-tutup-komen">
+html body .x,html body #rcy-ov .x{border:1px solid rgba(128,128,128,.35)!important;box-shadow:none!important}
+html body #rcy-ov .tb .on{border-top-color:#fff!important}
+html body #rcy-ov.home .tb .on{border-top:0!important}
+html body #rcy-ov .btn{background:#2b2d34!important;color:#fff!important}
+/* panel komentar: batalkan gaya .sh global (tinggi 44px) yang membuatnya gepeng di bawah */
+html body #rcy-ov .sh{display:block!important;height:auto!important;max-height:75%!important;margin:0!important;overflow-y:auto!important;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+html body #rcy-ov .sh>button[data-a="shx"]{position:sticky;top:-12px;z-index:2;background:#1c1c1e}
+</style>
+<style id="nf-panel-css">
+/* ===== Tata letak panel untuk layar lebar (landscape, tablet, PC) ===== */
+#nf-list{display:none}
+@media (max-width:699px){html body #app>nav.rcy-rail{display:none!important}}
+@media (min-width:700px){
+html body #app{flex-direction:row!important;background:color-mix(in srgb,var(--bg) 55%,#000)!important;padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)!important;box-sizing:border-box;gap:0}
+html body.nf-anim #app{transition:right .28s cubic-bezier(.2,.8,.2,1)}
+html body #app>nav.rcy-rail{display:flex!important;flex-direction:column;align-items:center;flex:0 0 60px;width:60px;min-height:0;overflow-y:auto;scrollbar-width:none;gap:clamp(2px,1.4vh,10px);padding:4px 0;margin:0}
+#app>nav.rcy-rail>*{flex:0 0 auto}
+#app>nav.rcy-rail>.sp{flex:1 1 0}
+#app>nav.rcy-rail .fab{width:42px;height:42px;border-radius:50%;background:var(--btn-inv);color:var(--btn-inv-text);display:grid;place-items:center}
+#app>nav.rcy-rail .rail-btn{width:46px;height:clamp(34px,9vh,40px);border-radius:99px!important;display:grid;place-items:center;color:var(--text2)}
+#app>nav.rcy-rail .rail-btn.on{background:var(--row)!important;color:var(--text)}
+#app>nav.rcy-rail .avatar{width:40px;height:40px;border-radius:50%}
+html body #app>main.main{flex:1 1 0;min-width:0;max-width:none!important;margin:0!important;padding:0 8px!important;border:1px solid var(--border);border-radius:22px;overflow:hidden;background:var(--bg)}
+html body #app>main.main .stage:not(#_a):not(#_b){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+html body #app #chat{padding-left:max(10px,calc(50% - 390px))!important;padding-right:max(10px,calc(50% - 390px))!important}
+html body #app .composer{max-width:780px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box;border:0!important}
+}
+@media (min-width:760px){
+html body #app>#nf-list{display:flex;flex-direction:column;gap:8px;flex:0 0 clamp(210px,24vw,330px);width:clamp(210px,24vw,330px);min-height:0;margin-right:8px;overflow:hidden;opacity:1}
+html body.nf-anim #app>#nf-list{transition:flex-basis .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),margin .28s,opacity .2s}
+html body.nf-nolist #app>#nf-list{flex-basis:0;width:0;margin-right:0;opacity:0;visibility:hidden}
+}
+#nf-list .nf-top{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+#nf-list .nf-top button{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--row);display:grid;place-items:center;color:var(--text)}
+#nf-list input{flex:1;min-width:0;height:40px;border-radius:99px;border:1px solid var(--border);background:var(--row);color:var(--text);padding:0 16px;font:14px inherit;outline:0;-webkit-user-select:text;user-select:text}
+#nf-list .nf-box{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:22px;background:var(--bg);padding:8px 6px}
+#nf-list .nf-it{display:flex;gap:8px;align-items:center;width:100%;padding:11px 12px;border-radius:14px;text-align:left;font-size:14px;color:var(--text)}
+#nf-list .nf-it span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nf-list .nf-it small{color:var(--text2);font-size:12px}
+#nf-list .nf-it.on{background:var(--row)}
+#nf-list .nf-kosong{padding:20px 12px;color:var(--text2);font-size:13px;text-align:center}
+/* pratinjau file/kode menjadi panel di kanan, chat tetap terlihat */
+@media (min-width:760px){
+html body:has(>#rv:not(.rv-full)) #app:not(#_a):not(#_b):not(#_c),html body:has(>#cvx) #app:not(#_a):not(#_b):not(#_c),html body:has(>#cv) #app:not(#_a):not(#_b):not(#_c){right:40vw!important}
+html body>#rv:not(.rv-full):not(#_a):not(#_b):not(#_c),html body>#cvx:not(#_a):not(#_b):not(#_c),html body>#cv:not(#_a):not(#_b):not(#_c){left:auto!important;right:6px!important;top:max(6px,env(safe-area-inset-top,0px))!important;bottom:6px!important;width:calc(40vw - 12px)!important;height:auto!important;max-width:none!important;padding:0!important;background:var(--bg)!important;border:1px solid var(--border)!important;border-radius:22px!important;box-shadow:none!important;overflow:hidden;align-items:stretch!important}
+html body>#cvx:not(#_a):not(#_b):not(#_c)>.cx-box,html body>#cv:not(#_a):not(#_b):not(#_c)>.cv-box{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important}
+}
+@media (min-width:760px) and (max-width:879px){
+html body:has(>#rv) #app>#nf-list,html body:has(>#cvx) #app>#nf-list,html body:has(>#cv) #app>#nf-list{flex-basis:0;width:0;margin:0;opacity:0;visibility:hidden}
+}
+/* layar pendek (HP landscape): login dua kolom agar tidak terpotong */
+@media (orientation:landscape) and (min-width:640px) and (max-height:600px){
+html body #login{overflow-y:auto!important}
+html body #login#login#login .login-inner{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-content:safe center;align-items:start;max-width:900px!important;width:100%!important;min-height:100%;margin:0 auto!important;padding:10px 24px!important;box-sizing:border-box}
+html body #login#login#login .login-inner>*{grid-column:2;min-width:0;margin-top:6px!important}
+html body #login#login#login .login-inner>.login-brand{grid-column:1;grid-row:1}
+html body #login#login#login .login-inner>.login-hero{grid-column:1;grid-row:2/span 8;width:100%!important;max-width:100%!important;height:calc(100vh - 90px)!important;min-height:0!important;max-height:360px;margin-left:0!important;margin-right:0!important;box-sizing:border-box;overflow:hidden}
+html body #login#login#login .login-inner>*:not(.login-hero){max-width:100%!important;width:100%!important;box-sizing:border-box}
+html body #login#login#login .login-inner>.login-tag{font-size:22px!important;line-height:1.3!important;height:auto!important;min-height:max-content!important;max-height:none!important;flex:none!important;margin-bottom:14px!important;align-self:end}
+html body #app .composer .disc{display:none}
+}
+</style>
+<script id="nf-panel-js">
+(function(){
+  var D=document, app=D.getElementById('app'), main=app&&app.querySelector('main.main');
+  if(!main) return;
+  var el=D.createElement('aside'); el.id='nf-list';
+  el.innerHTML='<div class="nf-top"><button type="button" data-a="menu" aria-label="Menu lengkap"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button><input type="search" placeholder="Cari chat" autocomplete="off"></div><div class="nf-box"></div>';
+  app.insertBefore(el,main);
+  var box=el.querySelector('.nf-box'), q=el.querySelector('input'), last='';
+  function waktu(c){var t=+(c.ts||c.updated||c.id);if(!(t>1e12))return '';var m=Math.floor((Date.now()-t)/60000);if(m<0)return '';if(m<60)return Math.max(1,m)+'m';if(m<1440)return Math.floor(m/60)+'j';return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
+  function gambar(){
+    try{
+      var k=q.value.trim().toLowerCase();
+      var l=(S.chats||[]).filter(function(c){return !c.temp&&(!k||String(c.title||'').toLowerCase().indexOf(k)>=0)});
+      var h=l.map(function(c){return '<button type="button" class="nf-it'+(c.id===S.cur?' on':'')+'" data-id="'+esc(String(c.id))+'"><span>'+esc(c.title||'Chat baru')+'</span><small>'+waktu(c)+'</small></button>'}).join('')||'<div class="nf-kosong">Belum ada chat</div>';
+      if(h!==last){last=h;box.innerHTML=h}   /* hanya digambar bila berubah, jadi tidak kedip */
+    }catch(e){}
+  }
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    if(b.getAttribute('data-a')==='menu'){openDrawer();return}
+    var c=(S.chats||[]).find(function(x){return String(x.id)===b.getAttribute('data-id')});
+    if(c){selectChat(c.id);gambar()}
+  });
+  q.addEventListener('input',gambar);
+  /* tombol garis dua di layar lebar: buka/tutup daftar chat */
+  D.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#app .topbar [onclick="openDrawer()"]');
+    if(!b||!matchMedia('(min-width:760px)').matches)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    var off=D.body.classList.toggle('nf-nolist');
+    try{localStorage.setItem('nf_nolist',off?'1':'')}catch(x){}
+  },true);
+  try{if(localStorage.getItem('nf_nolist')==='1')D.body.classList.add('nf-nolist')}catch(x){}
+  var r=window.render; if(typeof r==='function')window.render=function(){var x=r.apply(this,arguments);gambar();return x};
+  var s=window.save; if(typeof s==='function'){var t=0;window.save=function(){var x=s.apply(this,arguments);if(!t)t=setTimeout(function(){t=0;gambar()},200);return x}}
+  setInterval(function(){if(!D.hidden&&el.offsetWidth)gambar()},2000);
+  gambar();
+  /* panel samping lama (PC lebar) digantikan daftar chat di atas, supaya tidak dobel */
+  function lepas(){if(D.body.classList.contains('rc-dock'))D.body.classList.remove('rc-dock')}
+  new MutationObserver(lepas).observe(D.body,{attributes:true,attributeFilter:['class']});lepas();
+  setTimeout(function(){D.body.classList.add('nf-anim')},800);   /* tanpa animasi saat pertama dibuka */
+})();
+</script>
+<style id="nf-set">
+html:not(#_):not(#__) body .rcx:not(.pop){background:#0b0b0b!important}
+html:not(#_):not(#__) body .rcx:not(.pop) header{background:linear-gradient(#0b0b0b 76%,rgba(11,11,11,0));padding-top:calc(var(--rc-top,env(safe-area-inset-top,0px)) + 26px)!important;padding-bottom:18px;margin-bottom:0}
+html:not(#_):not(#__) body .rcx:not(.pop) .box{background:#1f1f1f;border:0;border-radius:18px;overflow:hidden;margin-bottom:16px}
+html:not(#_):not(#__) body #rc-hub header{display:flex;align-items:center;gap:14px}
+#rc-hub .nf-t{flex:1;opacity:0;transition:opacity .2s}
+#rc-hub.nf-scr .nf-t{opacity:1}
+#rc-hub .nf-i{margin-left:auto;width:40px;height:40px;flex:none;border:0!important;border-radius:50%;background:#262626;color:inherit;font-size:20px}
+#rc-hub .nf-big{margin:0 4px 20px;font-size:28px;font-weight:700}
+#rc-hub .box .row{border-bottom:1px solid #0b0b0b}
+#rc-hub .box .row:last-child{border-bottom:0}
+html:not(#_):not(#__) body #rc-hub .nf-me .ci{background:#2e2e2e!important;color:#fff;border-radius:50%;width:40px;height:40px}
+html:not(#_):not(#__) body #rc-hub .box:not(.nf-me) .row:first-child .ci{background:none}
+#rc-hub .nf-up{padding:20px 16px}
+html:not(#_):not(#__) body #rc-hub .nf-up p{text-align:left;padding:0;margin:6px 0 14px;opacity:.85}
+#rc-hub .nf-up button{border:0;border-radius:999px;background:#eee;color:#111;font:600 14px inherit;padding:11px 18px}
+#rc-hub .row[data-k="keluar"]{color:#ff8a80}
+#rc-hub .row[data-k="keluar"] .ci{color:#ff8a80}
+@media (orientation:landscape) and (min-width:600px){
+ html:not(#_):not(#__) body #rc-hub{left:0!important;right:auto!important;width:40%!important;max-width:380px!important;border:0!important;box-shadow:none!important}
+ html:not(#_):not(#__) body:has(#rc-hub) .rcx:not(#rc-hub):not(.pop),html:not(#_):not(#__) body:has(#rc-hub) #settings{left:min(40%,380px)!important;right:8px!important;bottom:8px!important;border-radius:22px!important;border:1px solid #262626!important;top:8px!important}
+ #rc-hub .nf-big{display:none}
+ #rc-hub .nf-t{opacity:1}
+ #rc-hub .row.nf-on{background:#2e2e2e}
+}
+</style>
+<style id="nf-rail2-css">
+#nf-rail2{display:none}
+html:not(#_):not(#__) body:has(#rc-hub) #nf-rail2{display:flex;position:fixed;z-index:201;left:env(safe-area-inset-left,0px);top:0;bottom:0;width:60px;flex-direction:column;align-items:center;gap:clamp(2px,1.4vh,10px);padding:calc(var(--rc-top,env(safe-area-inset-top,0px)) + 26px) 0 12px;box-sizing:border-box;background:#0b0b0b;overflow-y:auto;scrollbar-width:none}
+#nf-rail2>*{flex:0 0 auto}#nf-rail2>.sp{flex:1 1 0}
+#nf-rail2 .fab{width:42px;height:42px;border-radius:50%;background:var(--btn-inv);color:var(--btn-inv-text);display:grid;place-items:center}
+#nf-rail2 .rail-btn{width:46px;height:clamp(34px,9vh,40px);border-radius:99px;display:grid;place-items:center;color:var(--text2)}
+#nf-rail2 .avatar{width:40px;height:40px;border-radius:50%}
+</style>
+<script id="nf-rail2-js">(function(){
+var D=document,B=D.body,r=D.createElement('nav');r.id='nf-rail2';B.appendChild(r);
+function src(){return D.querySelector('#app>nav.rcy-rail');}
+function tutup(){D.querySelectorAll('.rcx').forEach(function(x){x.remove();});if(window.closeSettings)closeSettings();}
+r.addEventListener('click',function(e){var b=e.target.closest('#nf-rail2>*'),s=src();if(!b||!s||b.className==='sp')return;var i=[].indexOf.call(r.children,b);tutup();if(s.children[i])s.children[i].click();});
+function put(el,o){for(var k in o){if(el.style.getPropertyValue(k)!==o[k])el.style.setProperty(k,o[k],'important');}}
+function paint(){
+ var hub=D.getElementById('rc-hub');if(!hub)return;
+ var s=src();if(s&&r.dataset.h!==s.innerHTML){r.dataset.h=s.innerHTML;r.innerHTML=s.innerHTML.replace(/ (id|onclick)="[^"]*"/g,'');}
+ var wide=matchMedia('(orientation:landscape) and (min-width:600px)').matches,rail=r.children.length?60:0,w=Math.min(innerWidth*.38,340);
+ put(hub,{left:rail+'px',right:wide?'auto':'0px',width:wide?w+'px':'auto','max-width':'none',background:'#0b0b0b'});var hh=hub.querySelector('header');if(hh)put(hh,{background:'#0b0b0b'});
+ D.querySelectorAll('.rcx:not(.pop):not(#rc-hub),#settings.show').forEach(function(p){
+  put(p,wide?{left:(rail+w)+'px',right:'8px',top:'8px',bottom:'8px',width:'auto','border-radius':'22px',border:'1px solid #262626',background:'#141414'}
+   :{left:rail+'px',right:'0px',top:'0px',bottom:'0px',width:'auto','border-radius':'0px',border:'0px none',background:'#0b0b0b'});
+  var h=p.querySelector('header');if(h)put(h,{background:wide?'#141414':'#0b0b0b'});});
+}
+new MutationObserver(paint).observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('resize',paint);
+})();</script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+name: Update HTML otomatis
+on:
+  push:
+    paths: ['NeuralFlabe.html']
+permissions:
+  contents: write
+jobs:
+  rev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PYEOF'
+          import json, time
+          c = json.load(open('config.json', encoding='utf-8'))
+          c['htmlRev'] = str(int(time.time()))
+          c['htmlAuto'] = True
+          c['version'] = int(c.get('version') or 0) + 1
+          open('config.json', 'w', encoding='utf-8').write(json.dumps(c, indent=2, ensure_ascii=False) + '\n')
+          PYEOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "htmlRev otomatis"
+          git pull --rebase
+          git push

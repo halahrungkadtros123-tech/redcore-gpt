@@ -935,7 +935,7 @@ html body #rc-ib input[type=checkbox]:checked::after{left:22px}
 
 <!-- ================= APP ================= -->
 <div id="app">
-  <nav class="rail">
+  <nav class="rcy-rail">
     <button class="fab" onclick="newChat()" aria-label="Chat baru"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="rail-btn on" id="rb-chat" onclick="railGo('chat')"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-3.9A8 8 0 1 1 20 12z"/><circle cx="15.5" cy="16" r="3.4" fill="currentColor" stroke="none" opacity=".0"/></svg></button>
     <button class="rail-btn" onclick="railGo('proj')"><svg class="ic" viewBox="0 0 24 24"><path d="M5 9h14v3H5zM7 5h10M6 12v7h12v-7"/></svg></button>
@@ -13994,11 +13994,21 @@ window.drawAttach=function(){
     '#rcy-ov.home .tap{position:absolute;inset:0;z-index:2;display:none}#rcy-ov.home .it.on .tap{display:block}#rcy-ov.home.ctl .tap{display:none}',
     '#rcy-ov.home .it .inf,#rcy-ov.home .it:not(.on) .inf{height:auto;background:linear-gradient(transparent,#000c);padding:48px 76px 20px 16px;pointer-events:none}',
     '#rcy-ov.home .it .inf *{pointer-events:none}',
-    '#rcy-ov .rail{position:absolute;right:8px;bottom:24px;z-index:4;display:flex;flex-direction:column;gap:14px}',
-    '#rcy-ov .rail button{width:58px;border:0;background:none;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}#rcy-ov .rail i{display:block;font-style:normal;font-size:28px;line-height:1.3}',
+    '#rcy-ov .rcy-rail{position:absolute;right:8px;bottom:24px;z-index:4;display:flex;flex-direction:column;gap:14px}',
+    '#rcy-ov .rcy-rail button{width:58px;border:0;background:none;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}#rcy-ov .rcy-rail i{display:block;font-style:normal;font-size:28px;line-height:1.3}',
     '#rcy-ov .sh{position:absolute;left:0;right:0;bottom:0;max-height:65%;overflow-y:auto;z-index:20;background:#1c1c1e;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}',
     '#rcy-ov .sh button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #333;color:#fff;padding:14px 2px;font-size:15px}',
-    '#rcy-ov .km{padding:10px 0;border-bottom:1px solid #2c2c2e;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}#rcy-ov .km b{display:block;font-size:12.5px;color:#aaa}'
+    '#rcy-ov .rcy-km{display:flex;gap:10px}#rcy-ov .rcy-km img{width:32px;height:32px;border-radius:50%;flex:none;background:#444}',
+    '#rcy-ov .km{padding:10px 0;border-bottom:1px solid #2c2c2e;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}#rcy-ov .km b{display:block;font-size:12.5px;color:#aaa}',
+    '#rcy-ov.home .tb{display:flex}',
+    '#rcy-ov.home .tb .on{border-top:0}',
+    '#rcy-ov.home .rcy-top{display:flex}#rcy-ov .rcy-top{display:none;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0);z-index:8;align-items:center;gap:4px;padding:8px 8px 8px 16px}',
+    '#rcy-ov .rcy-top button{background:none;border:0;color:#fff;min-width:44px;height:44px;text-shadow:0 1px 3px #000}#rcy-ov .rcy-top .jd{font-size:20px;font-weight:700;margin-right:auto;text-align:left}',
+    '#rcy-ov .rcy-top svg,#rcy-ov .rcy-rail svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}',
+    '#rcy-ov .rcy-rail button.ya svg{fill:#fff}',
+    '#rcy-ov.home .ch{display:none;top:calc(60px + env(safe-area-inset-top,0px))}#rcy-ov.home.kat .ch{display:flex}',
+    '#rcy-ov .rcy-av{display:inline-block;width:34px;height:34px;border-radius:50%;background:#555;text-align:center;line-height:34px;margin-right:8px;font-weight:700}',
+    '#rcy-ov.home .it .inf .rcy-sub{pointer-events:auto;margin-left:10px;border:0;border-radius:99px;background:#fff;color:#000;font-weight:600;padding:7px 14px}'
   ].join('');
   D.head.appendChild(css);
 
@@ -14099,34 +14109,39 @@ window.drawAttach=function(){
     closeOv();
     var tab = 'home', cat = 0, items = [], cache = {}, token = 0, auto = true, io = null, tmr = null;
     OV = D.createElement('div'); OV.id = 'rcy-ov';
-    OV.innerHTML = '<div class="h"><span>\u25B6 YouTube</span><button class="x" data-a="x" aria-label="Tutup">\u2715</button></div><div class="m"></div><div class="tb"><button data-t="home" class="on">Beranda</button><button data-t="cari">Cari</button></div>';
+    OV.innerHTML = '<div class="h"><span>\u25B6 YouTube</span><button class="x" data-a="x" aria-label="Tutup">\u2715</button></div><div class="rcy-top"><button class="jd" data-a="kat">Shorts \u2304</button><button data-a="bisu"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></button><button data-a="cari"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4"/></svg></button><button data-a="menu" aria-label="Lainnya">\u22EF</button></div><div class="m"></div><div class="tb"><button data-t="home" class="on">Beranda</button><button data-t="cari">Cari</button></div>';
     var m = OV.querySelector('.m'); D.body.appendChild(OV);
     function pick(i) { return items[i]; }
     function closeSheet() { var x = OV && OV.querySelector('.sh'); if (x) x.remove(); }
     function sheet(i, html) { closeSheet(); var d = D.createElement('div'); d.className = 'sh'; d.setAttribute('data-i', i); d.innerHTML = '<button data-a="shx">\u2715 Tutup panel</button>' + html; OV.appendChild(d); return d; }
+    var YTW = 'https://neuralflabe-yt.kikoffth.workers.dev';
+    function angka(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',') + ' rb' : String(n); }
+    function lalu(t) { var d = (Date.now() - new Date(t)) / 1000; var u = [[31536000, 'tahun'], [2592000, 'bulan'], [86400, 'hari'], [3600, 'jam'], [60, 'menit']]; for (var k = 0; k < u.length; k++) if (d >= u[k][0]) return Math.floor(d / u[k][0]) + ' ' + u[k][1] + ' lalu'; return 'baru saja'; }
+    function ambil(q) { return fetch(YTW + q).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    function statistik(sec, id) {
+      ambil('?stat=1&id=' + id).then(function (j) {
+        [['suka', j.likes], ['komen', j.total]].forEach(function (p) { var el = sec.querySelector('.rcy-rail [data-a=' + p[0] + ']'); if (el && p[1] != null) el.lastChild.textContent = angka(p[1]); });
+      }).catch(function () {});
+    }
     function komen(i) {
       var v = pick(i), d = sheet(i, '<div class="isi"><div class="em">Memuat komentar\u2026</div></div>'), box = d.querySelector('.isi');
-      function coba(n) {
-        if (!d.isConnected) return;
-        if (n >= INV.length) { box.innerHTML = '<div class="em">Komentar tidak bisa dimuat di sini.</div><button data-a="web">Lihat komentar di YouTube</button>'; return; }
-        var c = new AbortController(), to = setTimeout(function () { c.abort(); }, 7000);
-        fetch(INV[n] + '/api/v1/comments/' + v.id, { signal: c.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-          clearTimeout(to); if (!j.comments || !j.comments.length) throw 0;
-          box.innerHTML = j.comments.map(function (k) { return '<div class="km"><b>' + esc(k.author || '') + '</b>' + esc(k.content || '') + '</div>'; }).join('') + '<button data-a="web">Tulis komentar di YouTube</button>';
-        }).catch(function () { clearTimeout(to); coba(n + 1); });
-      }
-      coba(0);
+      ambil('?id=' + v.id).then(function (j) {
+        if (!j.comments.length) { box.innerHTML = '<div class="em">Belum ada komentar.</div>'; return; }
+        box.innerHTML = '<div class="km"><strong>Komentar ' + angka(j.total) + '</strong></div>' + j.comments.map(function (k) {
+          return '<div class="km rcy-km"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(k.avatar) + '"><div><b>' + esc(k.author) + ' \u2022 ' + lalu(k.time) + '</b>' + esc(k.content) + '<b>\uD83D\uDC4D ' + angka(k.likes) + (k.replies ? '  \u00b7  ' + k.replies + ' balasan' : '') + '</b></div></div>';
+        }).join('') + '<button data-a="web">Tulis komentar di YouTube</button>';
+      }).catch(function () { box.innerHTML = '<div class="em">Komentar tidak bisa dimuat.</div><button data-a="web">Lihat di YouTube</button>'; });
     }
     function playInline(sec) {
       var v = pick(+sec.getAttribute('data-i')); if (!v) return;
       if (INLIT === sec && INL) return;
-      stopInline(); INLIT = sec; sec.classList.add('on'); INL = mount(sec.querySelector('.pv'), v.id, 0); auto = true;
+      stopInline(); INLIT = sec; sec.classList.add('on'); INL = mount(sec.querySelector('.pv'), v.id, 0); auto = true; statistik(sec, v.id);
     }
     function feed(list) {
       items = list || []; OV.classList.toggle('home', !!items.length); closeSheet(); if (io) { try { io.disconnect(); } catch (e) {} io = null; }
       if (!items.length) { m.innerHTML = '<div class="em">Belum ada video. Periksa koneksi lalu coba lagi.<br><br><button class="btn" data-a="reload" style="background:#e5532a">Muat ulang</button></div>'; return; }
       m.innerHTML = '<div class="ch">' + CATS.map(function (c, i) { return '<button data-cat="' + i + '"' + (i === cat ? ' class="on"' : '') + '>' + esc(c[0]) + '</button>'; }).join('') + '</div><div class="fd" style="height:calc(100% - 46px)">' + items.map(function (v, i) {
-        return '<section class="it" data-i="' + i + '"><div class="bg" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></div><div class="pv"></div><button class="play" data-a="play" aria-label="Putar">\u25B6</button><div class="inf"><b>' + esc(v.title || '') + '</b><small>' + esc([v.author, views(v.viewCount), dur(v.lengthSeconds)].filter(Boolean).join(' \u00b7 ')) + '</small></div><div class="tap" data-a="tap"></div><div class="rail"><button data-a="komen"><i>\uD83D\uDCAC</i>Komen</button><button data-a="copy"><i>\u2197</i>Bagikan</button><button data-a="lebar"><i>\u2922</i>Lebar</button><button data-a="cari"><i>\u2315</i>Cari</button><button data-a="menu"><i>\u2699</i>Lainnya</button></div></section>';
+        return '<section class="it" data-i="' + i + '"><div class="bg" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></div><div class="pv"></div><button class="play" data-a="play" aria-label="Putar">\u25B6</button><div class="inf"><span class="rcy-av">' + esc((v.author || 'Y').charAt(0)) + '</span>' + esc(v.author || '') + '<button class="rcy-sub" data-a="web">Subscribe</button><b style="margin-top:8px">' + esc(v.title || '') + '</b></div><div class="tap" data-a="tap"></div><div class="rcy-rail"><button data-a="suka"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z"/></svg>Suka</button><button data-a="komen"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4zM8 9h8M8 12h5"/></svg>Komen</button><button data-a="simpan"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Simpan</button><button data-a="copy"><svg viewBox="0 0 24 24"><path d="M14 5l7 6-7 6v-4c-6 0-9 2-11 6 0-7 4-11 11-11z"/></svg>Bagikan</button></div></section>';
       }).join('') + '</div>';
       var fd = m.querySelector('.fd');
       if (W.IntersectionObserver) {
@@ -14144,7 +14159,7 @@ window.drawAttach=function(){
       if (cache[k]) return feed(cache[k]);
       OV.classList.remove('home'); m.innerHTML = '<div class="em">Memuat\u2026</div>';
       if (!W.rcYtSearch) return feed([]);
-      Promise.resolve(W.rcYtSearch(CATS[k][1].replace(/ ?shorts/, '') + ' shorts', false)).then(function (l) { if (my !== token || tab !== 'home') return; cache[k] = l || []; feed(cache[k]); }).catch(function () { if (my === token && tab === 'home') feed([]); });
+      Promise.resolve(W.rcYtSearch(CATS[k][1].replace(/ ?shorts/, '') + ' shorts', false)).then(function (l) { if (my !== token || tab !== 'home') return; l = l || []; var p = l.filter(function (v) { return v.lengthSeconds > 0 && v.lengthSeconds <= 180; }); cache[k] = p.length ? p : l; feed(cache[k]); }).catch(function () { if (my === token && tab === 'home') feed([]); });
     }
     function recents() { try { return JSON.parse(localStorage.getItem('rcy_recent') || '[]').slice(0, 8); } catch (e) { return []; } }
     function addRecent(q) { try { var l = recents().filter(function (x) { return x !== q; }); l.unshift(q); localStorage.setItem('rcy_recent', JSON.stringify(l.slice(0, 8))); } catch (e) {} }
@@ -14189,10 +14204,13 @@ window.drawAttach=function(){
           if (a === 'x') closeOv();
           else if (a === 'tap') { if (OV.querySelector('.sh')) closeSheet(); else if (INL) INL.toggle(); }
           else if (a === 'shx') closeSheet();
+          else if (a === 'kat') OV.classList.toggle('kat');
+          else if (a === 'bisu') { if (INL) { INL.bisu = !INL.bisu; INL.cmd(INL.bisu ? 'mute' : 'unMute'); say2(INL.bisu ? 'Suara mati' : 'Suara nyala'); } }
+          else if ((a === 'suka' || a === 'simpan') && vi) { var on = t.classList.toggle('ya'), key = 'rcy_' + a, l = JSON.parse(localStorage.getItem(key) || '[]').filter(function (x) { return x.id !== vi.id; }); if (on) l.unshift({ id: vi.id, title: vi.title }); localStorage.setItem(key, JSON.stringify(l.slice(0, 100))); }
           else if (a === 'komen' && sec) komen(+sec.getAttribute('data-i'));
           else if (a === 'lebar') OV.classList.toggle('lebar');
           else if (a === 'cari') OV.querySelector('.tb [data-t=cari]').click();
-          else if (a === 'menu' && sec) sheet(sec.getAttribute('data-i'), '<button data-a="mini">\u25AD Putar mini</button><button data-a="web">Buka di YouTube</button><button data-a="ctl">Kontrol video YouTube (aktif/mati)</button><button data-a="x">Tutup YouTube</button>');
+          else if (a === 'menu') sheet((INLIT || m.querySelector('.it')).getAttribute('data-i'), '<button data-a="lebar">Video lebar (aktif/mati)</button><button data-a="mini">\u25AD Putar mini</button><button data-a="web">Buka di YouTube</button><button data-a="ctl">Kontrol video YouTube (aktif/mati)</button><button data-a="x">Tutup YouTube</button>');
           else if (a === 'ctl') { OV.classList.toggle('ctl'); closeSheet(); }
           else if (a === 'go') go();
           else if (a === 'reload') { cache = {}; load(); }

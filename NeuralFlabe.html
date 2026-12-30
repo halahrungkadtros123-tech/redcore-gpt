@@ -13314,7 +13314,7 @@ window.drawAttach=function(){
 /* tempel teks besar jadi kartu (seperti di aplikasi chat modern): tidak masuk kotak ketik, jadi tidak membuat macet */
 (function () {
   'use strict';
-  var MIN_CH = 1500, MIN_LN = 20, MIN_LN_CH = 200;           /* mulai jadi kartu */
+  var MIN_CH = 200, MIN_LN = 5;           /* mulai jadi kartu */
   var CAP_ONE = 1000000, CAP_MSG_M = 300000, CAP_MSG_O = 1500000; /* batas karakter: satu kartu, per pesan (anggota / owner) */
   var BUDGET = 2000000;                                      /* batas total lampiran teks yang dikirim ulang ke AI */
   var NAME_RX = /^Teks ditempel (\d+)\.txt$/;
@@ -13326,20 +13326,31 @@ window.drawAttach=function(){
   function nlines(s) { var n = 1, i = -1; while ((i = s.indexOf('\n', i + 1)) !== -1) n++; return n; }
   function kb(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0).replace('.', ',') + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
   function ownerQ() { try { return typeof isOwner === 'function' && !!isOwner(); } catch (e) { return false; } }
-  function isBig(t) {
-    if (t.length >= MIN_CH) return true;
-    if (t.length < MIN_LN_CH) return false;
-    var n = 1, i = -1;
-    while (n < MIN_LN && (i = t.indexOf('\n', i + 1)) !== -1) n++;
-    return n >= MIN_LN;
+  function jenisKode(t) {
+    var x = t.trim();
+    if (/^(<!doctype html|<html[\s>])/i.test(x) || /<\/(div|script|style|body|html)>/i.test(x)) return 'html';
+    if (/^[\[{]/.test(x)) { try { JSON.parse(x); return 'json'; } catch (e) {} }
+    if (/game:GetService|^\s*local\s+[\w, ]+\s*=|^\s*(local\s+)?function\s+[\w.:]+\(.*\)\s*$/m.test(x)) return 'lua';
+    if (/^\s*(def\s+\w+\(.*\)\s*:|from\s+[\w.]+\s+import\s|import\s+\w+\s*$)/m.test(x)) return 'py';
+    if (/^\s*(const|let|var)\s+[\w$\[\]{}, ]+=|^\s*(async\s+)?function\s*[\w$]*\s*\(|=>\s*\{|document\.\w+/m.test(x)) return 'js';
+    if (/^[^{}\n]{1,80}\{\s*\n\s*[\w-]+\s*:[^\n]+;/m.test(x)) return 'css';
+    if (/^\s*(#include\s|public\s+(class|static)\s|package\s+[\w.]+;?\s*$|<\?php)/m.test(x)) return 'txt';
+    if (/^\s*(name|on|jobs|steps):\s*$/m.test(x) && /^\s+-?\s*[\w-]+:/m.test(x)) return 'yml';
+    return '';
+  }
+  function isBig(t) { return t.length >= MIN_CH || t.split('\n').length >= MIN_LN || (t.length >= 20 && !!jenisKode(t)); }
+  function namaKartu(t) {
+    var k = jenisKode(t);
+    if (!k) return 'Teks ditempel ' + nextNo() + '.txt';
+    var n = 1; while (attachments.some(function (a) { return a && a.name === 'kode-' + n + '.' + k; })) n++;
+    return 'kode-' + n + '.' + k;
   }
   function used() { var u = 0; try { attachments.forEach(function (a) { if (a && a.paste) u += a.chars || 0; }); } catch (e) {} return u; }
   function nextNo() { var m = 0; try { attachments.forEach(function (a) { var x = a && NAME_RX.exec(a.name || ''); if (x && +x[1] > m) m = +x[1]; }); } catch (e) {} return m + 1; }
 
   /* ---------- 1. tempel: teks besar jadi kartu ---------- */
   function addPaste(t) {
-    return false; /* tempelan tetap teks biasa */
-    if (t.indexOf('\r') !== -1) t = t.replace(/\r\n?/g, '\n');
+        if (t.indexOf('\r') !== -1) t = t.replace(/\r\n?/g, '\n');
     var cap = ownerQ() ? CAP_MSG_O : CAP_MSG_M, left = cap - used();
     if (left < 200) { say('Batas tempelan per pesan tercapai (maks ' + fmtN(cap) + ' karakter). Kirim dulu, lalu lanjutkan di pesan berikutnya.'); return true; }
     var lim = Math.min(CAP_ONE, left), orig = t.length, cut = false;
@@ -13349,7 +13360,7 @@ window.drawAttach=function(){
       t = t.slice(0, p) + '\n\n[DIPOTONG: teks asli ' + fmtN(orig) + ' karakter, hanya ' + fmtN(p) + ' karakter pertama yang dikirim]';
       cut = true;
     }
-    var at = { name: 'Teks ditempel ' + nextNo() + '.txt', mime: 'text/plain', b64: '', url: '', txt: t, size: t.length, paste: 1, chars: t.length, lines: nlines(t), cut: cut, pv: t.slice(0, 320) };
+    var at = { name: namaKartu(t), mime: 'text/plain', b64: '', url: '', txt: t, size: t.length, paste: 1, chars: t.length, lines: nlines(t), cut: cut, pv: t.slice(0, 320) };
     if (typeof rcPush === 'function') rcPush(at); else { attachments.push(at); drawAttach(); updateSend(); }
     return true;
   }
@@ -13374,13 +13385,13 @@ window.drawAttach=function(){
       if (was === null) return;
       var old = was, v = inp.value; was = null;
       var it = e && e.inputType; if (it && /^(history|delete)/.test(it)) return;
-      if (v.length - old.length < MIN_CH) return;
+      if (v.length - old.length < 20) return;  /* ketikan biasa masuk sedikit-sedikit */
       var n = Math.min(v.length, old.length), a = 0, b = 0;
       while (a < n && v.charCodeAt(a) === old.charCodeAt(a)) a++;
       var m = n - a;
       while (b < m && v.charCodeAt(v.length - 1 - b) === old.charCodeAt(old.length - 1 - b)) b++;
       var ins = v.slice(a, v.length - b);
-      if (!isBig(ins)) return;
+      if (!jenisKode(ins)) return;  /* papan klip keyboard: teks biasa tetap teks, hanya kode jadi kartu */
       if (addPaste(ins)) {
         inp.value = old;
         try { inp.setSelectionRange(wasPos, wasPos); } catch (x) {}
@@ -25247,7 +25258,7 @@ html:not(#_):not(#__) body:has(#rc-hub) #nf-rail2{display:flex;position:fixed;z-
 </style>
 <script id="nf-rail2-js">(function(){
 var D=document,B=D.body,r=D.createElement('nav');r.id='nf-rail2';B.appendChild(r);
-function src(){return D.querySelector('#app>nav.rcy-rail');}
+function src(){return null;}
 function tutup(){D.querySelectorAll('.rcx').forEach(function(x){x.remove();});if(window.closeSettings)closeSettings();}
 r.addEventListener('click',function(e){var b=e.target.closest('#nf-rail2>*'),s=src();if(!b||!s||b.className==='sp')return;var i=[].indexOf.call(r.children,b);tutup();if(s.children[i])s.children[i].click();});
 function put(el,o){for(var k in o){if(el.style.getPropertyValue(k)!==o[k])el.style.setProperty(k,o[k],'important');}}
@@ -25280,11 +25291,11 @@ function atur(){
  put(a,{'flex-direction':'row',background:'var(--nf-luar)'});
  put(r,{order:'-2'});put(a.querySelector(':scope>#nf-list'),{order:'-1'});
  put(m,{background:'var(--nf-luar)',border:'0','border-radius':'0',flex:'1 1 0','min-width':'0'});
- put(st,{background:'var(--nf-dalam)',border:'1px solid var(--nf-garis)','border-radius':'22px',margin:kecil?'0 6px 6px 0':'0',overflow:'hidden','min-height':'0'});
+ put(st,{background:'var(--nf-dalam)',border:'1px solid var(--nf-garis)','border-radius':'22px',margin:kecil?'0 6px 6px 6px':'0',overflow:'hidden','min-height':'0'});
  put(a.querySelector('#rc-ava'),{display:'none'});
  put(m.querySelector('.topbar'),{background:'var(--nf-luar)'});
- ['#composer','#rc-bawah'].forEach(function(q){put(st.querySelector(q),{background:'transparent','box-shadow':'none','border-top':'0'});});
- if(kecil){put(r,{display:'flex','flex-direction':'column','align-items':'center',flex:'0 0 56px',width:'56px',gap:'10px',padding:'calc('+atas+' + 10px) 0 12px','box-sizing':'border-box'});put(m,{padding:'0'});
+ ['#composer','#rc-bawah'].forEach(function(q){put(st.querySelector(q),{background:'var(--nf-dalam)','box-shadow':'none','border-top':'0',left:'0',right:'0',bottom:'0',margin:'0',padding:'6px 8px 8px'});});
+ if(kecil){put(r,{display:'none','flex-direction':'column','align-items':'center',flex:'0 0 0',width:'0',gap:'10px',padding:'calc('+atas+' + 10px) 0 12px','box-sizing':'border-box'});put(m,{padding:'0'});
   var sp=r.querySelector('.sp');put(sp,{flex:'1 1 0'});
   r.querySelectorAll('.fab').forEach(function(x){put(x,{width:'42px',height:'42px','border-radius':'50%',display:'grid','place-items':'center',background:'var(--btn-inv)',color:'var(--btn-inv-text)'});});
   r.querySelectorAll('.rail-btn').forEach(function(x){put(x,{width:'46px',height:'40px','border-radius':'99px',display:'grid','place-items':'center'});});
@@ -25340,5 +25351,7 @@ html body[data-m="light"]:not(#_a):not(#_b):not(#_c):not(#_d) #chat .codebox pre
 </style>
 <style id="rc-perbaikan-terang">html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) .nf-kolom>.nf-isi{background:#f7f7f8!important;border-color:#e4e4e7!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash .name{color:#18181b!important;-webkit-text-fill-color:#18181b!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #splash{background:#fafafa!important}</style>
 <style id="rc-perbaikan-terang2">html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) button.row .ci svg.si,html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) button.row .ci svg.si *{color:#3f3f46!important;stroke:#3f3f46!important}html body[data-m="light"]:not(#_):not(#__):not(#___):not(#____):not(#_5):not(#_6):not(#_7) #nf-rail2{box-shadow:0 -100px 0 0 #f0f0f2!important}</style>
+<style id="nf-tanpa-kiri">html body #app>nav.rcy-rail#_a,html body #app>nav.rcy-rail:not(#_a):not(#_b):not(#_c):not(#_d),html body #nf-rail2:not(#_a):not(#_b):not(#_c):not(#_d){display:none!important}html body .dr-m:not(#_a){display:flex!important}</style>
+<style id="nf-atas-rata">html:has(body[data-m="light"]),html:has(body[data-m="light"]).rc-edge{background:#f0f0f2!important}</style>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 51,
+  "version": 52,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -31,14 +31,14 @@
   },
   "update": {
     "on": true,
-    "version": "apk-119",
+    "version": "apk-120",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 4.7.1 (10.8 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
     "url": "https://github.com/halahrungkadtros123-tech/redcore-gpt/releases/latest",
     "button": "Perbarui",
     "sizeMb": 10.8,
-    "sizeBytes": 11374791
+    "sizeBytes": 11374819
   },
   "audience": {
     "mode": "percent",
@@ -77,7 +77,7 @@
   },
   "app": {
     "version": "4.7.1",
-    "build": 119,
+    "build": 120,
     "releasedAt": "31 Desember 2026",
     "sizeMb": 10.8
   },

@@ -3312,7 +3312,7 @@ async function generate(chat, extraParts) {
   let full = '', failed = null, webErr = ''; TH = ''; LIVE = ''; let tampil = 0, antre = 0;
   const AR = window.rcARStart ? window.rcARStart(chat) : null;
   function tulisLagi() {
-    if (!PEND) { PEND = () => { PEND = null; MDI = -1; { tampil = Math.min(full.length, tampil + Math.max(8, Math.min(Math.ceil((full.length - tampil) / 6), Math.max(60, Math.ceil(full.length / 45))))); if ((full.slice(0, tampil).split('```').length - 1) % 2) { const _u = full.indexOf('```', tampil); tampil = _u < 0 ? full.length : _u + 3; } const _t = full.slice(0, tampil); if (tampil < full.length && !antre) antre = setTimeout(() => { antre = 0; if (holder.isConnected && holder.querySelector('.cursor') && PEND == null) { full && tulisLagi(); } }, 50); const _html = liveHTML(_t) + '<span class="cursor"></span>'; if (window.rcPaint) window.rcPaint(holder, _html); else holder.innerHTML = _html; if (window.nfPudar) window.nfPudar(holder); } { const _p = holder.querySelectorAll('.codebox pre'); if (_p.length) _p[_p.length - 1].scrollTop = 1e9; } if (box.scrollHeight - box.scrollTop - box.clientHeight < 260) box.scrollTop = box.scrollHeight; }; setTimeout(() => { if (PEND && !PRESS) PEND(); }, Math.min(160, 30 + (full.length >> 8))); }
+    if (!PEND) { PEND = () => { PEND = null; MDI = -1; { tampil = Math.min(full.length, tampil + Math.max(24, Math.min(Math.ceil((full.length - tampil) / 2), Math.max(240, Math.ceil(full.length / 20))))); if ((full.slice(0, tampil).split('```').length - 1) % 2) { const _u = full.indexOf('```', tampil); tampil = _u < 0 ? full.length : _u + 3; } const _t = full.slice(0, tampil); if (tampil < full.length && !antre) antre = setTimeout(() => { antre = 0; if (holder.isConnected && holder.querySelector('.cursor') && PEND == null) { full && tulisLagi(); } }, 50); const _html = liveHTML(_t) + '<span class="cursor"></span>'; if (window.rcPaint) window.rcPaint(holder, _html); else holder.innerHTML = _html; if (window.nfPudar) window.nfPudar(holder); } { const _p = holder.querySelectorAll('.codebox pre'); if (_p.length) _p[_p.length - 1].scrollTop = 1e9; } if (box.scrollHeight - box.scrollTop - box.clientHeight < 260) box.scrollTop = box.scrollHeight; }; setTimeout(() => { if (PEND && !PRESS) PEND(); }, Math.min(160, 30 + (full.length >> 8))); }
   }
   /* batas diam: 60 detik tanpa tanda apa pun dari server = hentikan semua percobaan ulang */
   let macet = false, jaga = 0; const ctlIni = abortCtl;
@@ -12145,13 +12145,15 @@ img.rc-wait{background:radial-gradient(circle,var(--text2) 0 3px,transparent 4px
   var HEAVY = /^(SCRIPT|STYLE|VIDEO|AUDIO|IFRAME|CANVAS|OBJECT|EMBED)$/;
   function morphKids(a, b) {
     var bk = b.childNodes, i, x, y;
+    /* titik animasi (rc-3) disisipkan dari luar: jangan dibuang atau diganti, supaya tidak kedip */
+    var ak = Array.prototype.filter.call(a.childNodes, function (n) { return n.nodeName !== 'RC-3'; });
     for (i = 0; i < bk.length; i++) {
-      y = bk[i]; x = a.childNodes[i];
+      y = bk[i]; x = ak[i];
       if (!x) { a.appendChild(y.cloneNode(true)); continue; }
       if (x.nodeType === y.nodeType && x.nodeName === y.nodeName && !(y.nodeType === 1 && HEAVY.test(y.nodeName) && !x.isEqualNode(y))) morph(x, y);
       else a.replaceChild(y.cloneNode(true), x);
     }
-    while (a.childNodes.length > bk.length) a.removeChild(a.lastChild);
+    for (i = bk.length; i < ak.length; i++) a.removeChild(ak[i]);
   }
   function morph(a, b) {
     if (a.nodeType === 3 || a.nodeType === 8) { if (a.data !== b.data) a.data = b.data; return; }
@@ -19414,10 +19416,10 @@ html body dialog.rcm-dlg.tinggi{height:min(560px,calc(100% - 40px))}
   function isi(el) { var p = el.dataset.open.split(':').map(Number), c = curChat(), m = c && c.messages[p[0]], b = m && blocksOf(m.text)[p[1]]; return b && { b: b, nama: fileNameFor(b.lang, b.code, p[1] + 1) }; }
   function rapikan() {
     t = 0;
-    chat.querySelectorAll('.fcard[data-open]:not([data-j])').forEach(function (el) {
+    chat.querySelectorAll('.msg-a:not(.rc-live) .fcard[data-open]:not([data-j])').forEach(function (el) {
       var f = isi(el); if (f) el.dataset.j = /^(html|htm)$/i.test(f.b.lang) ? 'web' : /^svg$/i.test(f.b.lang) ? 'gbr' : 'kode';
     });
-    chat.querySelectorAll('.msg-a').forEach(function (msg) {
+    chat.querySelectorAll('.msg-a:not(.rc-live)').forEach(function (msg) {
       /* baris ringkasan berikon jam, diletakkan setelah kalimat pembuka */
       var st = msg.querySelector('.stl[data-sum]:not(.live)'), pb = msg.querySelector('.body > p:first-child');
       if (st && !st.querySelector('.rc-jam')) st.insertAdjacentHTML('afterbegin', '<i class="rc-jam"></i>');
@@ -25438,5 +25440,32 @@ pre.nf-kode code{display:block;flex:none;white-space:pre-wrap;word-break:break-a
   };
 })();
 </script>
+<style id="rc-ringan">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
+<style id="rc-diamscroll">html body #chat>*,html body #chat .msg-a,html body #chat .msg-u,html body #chat .codebox{content-visibility:visible!important;contain-intrinsic-size:none!important}#chat{scroll-behavior:auto!important}</style>
+<script id="rc-jagascroll">(function(){
+function pasang(){
+  var c=document.getElementById('chat');if(!c||c.__jaga)return;c.__jaga=1;
+  var naik=false,tekan=false,sampai=0,akhir=0;
+  var d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop'),st=c.scrollTo;
+  function pos(){return d.get.call(c)}
+  function sisa(){return c.scrollHeight-pos()-c.clientHeight}
+  function tahan(y){return (tekan||naik)&&y>pos()}
+  function sentuh(){sampai=Date.now()+600}
+  c.addEventListener('touchstart',function(){tekan=true;akhir=pos();sentuh()},{passive:true});
+  ['touchend','touchcancel'].forEach(function(n){c.addEventListener(n,function(){tekan=false;sentuh()},{passive:true})});
+  c.addEventListener('wheel',sentuh,{passive:true});
+  c.addEventListener('scroll',function(){
+    var y=pos();
+    if(tekan||Date.now()<sampai){if(sisa()<40)naik=false;else if(y<akhir)naik=true;sentuh();}
+    akhir=y;
+  },{passive:true});
+  Object.defineProperty(c,'scrollTop',{configurable:true,get:pos,set:function(v){if(!tahan(v))d.set.call(c,v)}});
+  c.scrollTo=function(a,b){var y=a&&typeof a==='object'?a.top:b;if(!tahan(y))st.apply(c,arguments)};
+  function lepas(e){if(!c.contains(e.target))naik=false}
+  document.addEventListener('click',lepas,true);
+  document.addEventListener('keydown',function(e){if(e.key==='Enter')naik=false},true);
+}
+document.addEventListener('DOMContentLoaded',pasang);addEventListener('load',pasang);
+})();</script>
 </body>
 </html>

@@ -15536,7 +15536,7 @@ document.addEventListener('change',function(e){var t=e.target,k=t.dataset&&t.dat
  b.onclick=function(){closeAll();draw()};dr.insertBefore(b,dr.children[1]||null);
  var x0,y0,mode=0;
  addEventListener('touchstart',function(e){var t=e.touches[0],buka=dr.classList.contains('show');mode=0;x0=t.clientX;y0=t.clientY;
-  return; if(buka)mode=2;else if(x0<innerWidth*.35&&!document.querySelector('.sheet.show,#settings.show'))mode=1},{passive:true});
+  if(buka)mode=2;else if(x0<innerWidth*.35&&!document.querySelector('.sheet.show,#settings.show'))mode=1},{passive:true});
  addEventListener('touchmove',function(e){if(!mode)return;var t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
   if(Math.abs(dy)>Math.abs(dx)&&!dr.style.transform){mode=0;return} var w=dr.offsetWidth, p=mode===1?Math.min(0,dx-w):Math.min(0,dx);
   if(Math.abs(dx)>10){dr.style.transition='none';dr.style.visibility='visible';dr.style.transform='translateX('+p+'px)'}},{passive:true});
@@ -16673,7 +16673,7 @@ if(chat){
  var mo=new MutationObserver(function(){
   if(!userUp)requestAnimationFrame(function(){chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});});
  });
- mo.observe(chat,{childList:true,subtree:true,characterData:true});
+ /* auto-scroll paksa dimatikan */
 }
 /* NeuralFlabe di dalam Kemampuan, isi Super Intelligence saja */
 function place(){
@@ -22662,7 +22662,7 @@ html body #rc-bar,html body #rc-bar *{-webkit-user-select:none!important;user-se
   }
   function tampil() {
     var s = getSelection(), k = kotak();
-    if (!k || !k.isConnected || s.isCollapsed || !s.rangeCount || !s.getRangeAt(0).intersectsNode(k)) { if (bar) bar.style.display = 'none'; return; }
+    if (1 || !k || !k.isConnected || s.isCollapsed || !s.rangeCount || !s.getRangeAt(0).intersectsNode(k)) { if (bar) bar.style.display = 'none'; return; }
     var r = s.getRangeAt(0);
     if (!k.contains(r.startContainer) || !k.contains(r.endContainer)) { semua(); r = s.getRangeAt(0); }
     if (!bar) buat();
@@ -22692,7 +22692,7 @@ html body #rc-bar,html body #rc-bar *{-webkit-user-select:none!important;user-se
   addEventListener('scroll', function () { clearTimeout(tm); tm = setTimeout(tampil, 120); }, true);
   D.addEventListener('touchstart', function (e) {
     var t = e.target; if (!t.closest || t.closest('#rc-bar')) return;
-    try { AndroidBridge.menuSendiri(!!t.closest(ISI) && !t.closest('input,textarea')); } catch (x) {}
+    try { AndroidBridge.menuSendiri(false); } catch (x) {}
   }, { capture: true, passive: true });
   /* ketuk di luar kotak = langsung tutup (menggulir tidak menutup) */
   D.addEventListener('click', function (e) {
@@ -25441,31 +25441,5 @@ pre.nf-kode code{display:block;flex:none;white-space:pre-wrap;word-break:break-a
 })();
 </script>
 <style id="rc-ringan">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
-<style id="rc-diamscroll">html body #chat>*,html body #chat .msg-a,html body #chat .msg-u,html body #chat .codebox{content-visibility:visible!important;contain-intrinsic-size:none!important}#chat{scroll-behavior:auto!important}</style>
-<script id="rc-jagascroll">(function(){
-function pasang(){
-  var c=document.getElementById('chat');if(!c||c.__jaga)return;c.__jaga=1;
-  var naik=false,tekan=false,sampai=0,akhir=0;
-  var d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop'),st=c.scrollTo;
-  function pos(){return d.get.call(c)}
-  function sisa(){return c.scrollHeight-pos()-c.clientHeight}
-  function tahan(y){return (tekan||naik)&&y>pos()}
-  function sentuh(){sampai=Date.now()+600}
-  c.addEventListener('touchstart',function(){tekan=true;akhir=pos();sentuh()},{passive:true});
-  ['touchend','touchcancel'].forEach(function(n){c.addEventListener(n,function(){tekan=false;sentuh()},{passive:true})});
-  c.addEventListener('wheel',sentuh,{passive:true});
-  c.addEventListener('scroll',function(){
-    var y=pos();
-    if(tekan||Date.now()<sampai){if(sisa()<40)naik=false;else if(y<akhir)naik=true;sentuh();}
-    akhir=y;
-  },{passive:true});
-  Object.defineProperty(c,'scrollTop',{configurable:true,get:pos,set:function(v){if(!tahan(v))d.set.call(c,v)}});
-  c.scrollTo=function(a,b){var y=a&&typeof a==='object'?a.top:b;if(!tahan(y))st.apply(c,arguments)};
-  function lepas(e){if(!c.contains(e.target))naik=false}
-  document.addEventListener('click',lepas,true);
-  document.addEventListener('keydown',function(e){if(e.key==='Enter')naik=false},true);
-}
-document.addEventListener('DOMContentLoaded',pasang);addEventListener('load',pasang);
-})();</script>
 </body>
 </html>

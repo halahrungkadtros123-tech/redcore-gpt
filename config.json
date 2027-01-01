@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 51,
+  "version": 52,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -44,7 +44,7 @@
     "mode": "percent",
     "percent": 100
   },
-  "htmlRev": "1798815351",
+  "htmlRev": "1798817954839",
   "htmlAuto": true,
   "replyNotify": true,
   "ttsRobotFallback": true,
@@ -82,7 +82,7 @@
     "sizeMb": 9.1
   },
   "voiceName": "Algenib",
-  "voicePitch": 1.0,
+  "voicePitch": 1,
   "siteUrl": "https://pusat-bantuan-redcoregpt.vercel.app",
   "voiceStyle": "alami",
   "tierModels": {

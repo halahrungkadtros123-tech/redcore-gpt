@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 52,
+  "version": 53,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -44,7 +44,7 @@
     "mode": "percent",
     "percent": 100
   },
-  "htmlRev": "1798817982",
+  "htmlRev": "1798859024977",
   "htmlAuto": true,
   "replyNotify": true,
   "ttsRobotFallback": true,
@@ -69,7 +69,7 @@
   },
   "legal": {
     "autoDate": true,
-    "updated": "1 Januari 2027"
+    "updated": "2 Januari 2027"
   },
   "help": {
     "notes": "",

@@ -1,7 +1,7 @@
 {
   "azanUrl": "",
   "shotUrl": "https://redcore-all.kikoffth.workers.dev/shot",
-  "version": 54,
+  "version": 55,
   "enabled": true,
   "apiKey": "",
   "oblivionToken": "",
@@ -31,7 +31,7 @@
   },
   "update": {
     "on": true,
-    "version": "apk-130",
+    "version": "apk-131",
     "force": false,
     "title": "Update tersedia",
     "message": "Versi 4.7.1 (9.2 MB) sudah tersedia. Ketuk untuk mengunduh dan memasang.",
@@ -77,7 +77,7 @@
   },
   "app": {
     "version": "4.7.1",
-    "build": 130,
+    "build": 131,
     "releasedAt": "2 Januari 2027",
     "sizeMb": 9.2
   },

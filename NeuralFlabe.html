@@ -1028,7 +1028,7 @@ html body #splash#splash#splash>.nf-by{display:block!important;position:absolute
 
   <main class="main">
     <div class="topbar">
-      <button class="circ" onclick="openDrawer()" aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
+      <button class="circ" onclick="openDrawer()" aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16M4 15h10"/></svg></button>
       <div class="ttl" id="top-title"></div>
       <button class="circ" id="top-right" onclick="topRight()" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M6 20V11a6 6 0 0 1 12 0v9l-2.2-1.6L13.5 20 12 18.6 10.5 20l-2.3-1.6z"/><circle cx="10" cy="11" r=".6" fill="currentColor"/><circle cx="14" cy="11" r=".6" fill="currentColor"/></svg></button>
     </div>
@@ -26322,5 +26322,50 @@ setInterval(function(){
 .drawer,.sheet,#settings,.rcx,#chat{-webkit-overflow-scrolling:touch}</style>
 <script id="nf-halus-js">(function(){var t=0,h=document.documentElement;
 document.addEventListener('scroll',function(){if(!t)h.classList.add('nf-gulir');else clearTimeout(t);t=setTimeout(function(){t=0;h.classList.remove('nf-gulir');},160);},{capture:true,passive:true});})();</script>
+<style id="rc-halus">
+/* riwayat mendorong layar chat */
+html body:not(.rc-dock) .main{transition:translate .36s cubic-bezier(.22,1,.36,1)}
+html body:not(.rc-dock):has(#drawer.show) .main{translate:min(86vw,340px) 0}
+html body:not(.rc-dock) .drawer{transition:transform .36s cubic-bezier(.22,1,.36,1)!important}
+/* ringan: pesan lama tidak digambar saat di luar layar, tanpa blur */
+#chat>*:not(:nth-last-child(-n+4)){content-visibility:auto;contain-intrinsic-size:auto 320px}
+.scrim,.scrim.dim,#pin-ov{backdrop-filter:none!important}
+.codebox{contain:content}
+</style>
+<script id="rc-halus-js">
+(function(){
+/* kotak ketik: teks panjang tidak diukur ulang tiap ketikan */
+if(typeof window.onTypeNow==='function'){var asli=window.onTypeNow;
+ window.onTypeNow=function(){var el=document.getElementById('inp');
+  if(!el||el.value.length<1500)return asli();
+  typeRaf=0;if(el.style.height!=='160px'){el.style.height='160px';adjustPad();}updateSend();};}
+/* efek karet: mentok atas/bawah lalu digulir lagi, isi terdorong lalu membal */
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var el=null,y0=0,x0=0,awal=null,tarik=0,raf=0,lamaT='';
+function cari(n){for(;n&&n.nodeType===1&&n!==document.body;n=n.parentElement){
+ if(n.tagName==='TEXTAREA'||n.tagName==='INPUT')return null;
+ if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))
+  return getComputedStyle(n).scrollSnapType==='none'?n:null;}return null;}
+function lepas(){if(!el)return;var e=el,t=lamaT;el=null;
+ if(raf){cancelAnimationFrame(raf);raf=0;}
+ if(!tarik)return;tarik=0;
+ e.style.transition='translate .5s cubic-bezier(.22,1.4,.36,1)';e.style.translate='0 0';
+ setTimeout(function(){if(el===e)return;e.style.translate='';e.style.transition=t;},520);}
+addEventListener('touchstart',function(v){lepas();if(v.touches.length!==1)return;
+ el=cari(v.target);if(!el)return;y0=v.touches[0].clientY;x0=v.touches[0].clientX;awal=null;lamaT=el.style.transition;},{passive:true,capture:true});
+addEventListener('touchmove',function(v){if(!el)return;
+ var y=v.touches[0].clientY,d=y-y0;
+ if(awal===null&&Math.abs(v.touches[0].clientX-x0)>Math.abs(d))return;
+ var atas=el.scrollTop<=0,bawah=el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+ if((atas&&d>0)||(bawah&&d<0)){
+  if(awal===null)awal=y;
+  var j=y-awal;tarik=(atas&&j>0)||(bawah&&j<0)?j/(1+Math.abs(j)/90)*.5:0;
+ }else{awal=null;tarik=0;}
+ if(!raf)raf=requestAnimationFrame(function(){raf=0;if(el){el.style.transition='none';el.style.translate=tarik?'0 '+tarik.toFixed(1)+'px':'';}});
+},{passive:true,capture:true});
+addEventListener('touchend',lepas,{passive:true,capture:true});
+addEventListener('touchcancel',lepas,{passive:true,capture:true});
+})();
+</script>
 </body>
 </html>
